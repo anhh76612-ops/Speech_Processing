@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import io
+import json
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -13,13 +14,14 @@ from typing import Annotated
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import audio
 from ..asr import speech
 from ..asr.features import RATE as ASR_RATE
 from ..asr.recognize import Recognizer
-from ..config import CONFIG
+from ..config import CONFIG, RESULTS
 from ..pretrained import ModelUnavailable
 from ..sound import classify as sound
 from ..sound.labels import GROUPS
@@ -34,7 +36,9 @@ Ratio = Annotated[float, Field(ge=LOW, le=HIGH)]
 VOICES = {"tu_hoc": ("Tự huấn luyện (pitch + LPC)", synthesize),
           "co_san": ("Mạng có sẵn, dựng lại bằng pitch + LPC", natural.synthesize)}
 
+HERE = Path(__file__).parent
 app = FastAPI(title="Xử lý tiếng nói")
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 decoding = threading.Lock()  # các mô hình không dùng chung giữa các luồng được
 recognizer = lru_cache(maxsize=1)(Recognizer)
 
@@ -68,18 +72,22 @@ def model_unavailable(_: Request, error: ModelUnavailable) -> JSONResponse:
 
 @app.get("/")
 def index() -> FileResponse:
-    return FileResponse(Path(__file__).with_name("index.html"))
+    return FileResponse(HERE / "index.html")
 
 
 @app.get("/api/options")
 def options() -> dict:
-    """Những gì giao diện cần biết, để trang web không phải chép lại cấu hình."""
+    """Những gì giao diện cần biết, để trang web không phải chép lại cấu hình.
+
+    `wer`: tỷ lệ từ sai của Zipformer trên bản ghi giọng thật.
+    """
     return {"commands": CONFIG["asr"]["commands"]["phrases"],
             "voices": {key: label for key, (label, _) in VOICES.items()},
             "sounds": {group: list(names.values()) for group, names in GROUPS.items()},
             "ratio_range": [LOW, HIGH],
             "record_seconds": LIMITS["record_seconds"],
-            "max_characters": LIMITS["max_characters"]}
+            "max_characters": LIMITS["max_characters"],
+            "wer": json.loads((RESULTS / "tts.json").read_text())["recording"]}
 
 
 @app.post("/api/recognize")
@@ -117,12 +125,18 @@ def vocode(file: UploadFile, pitch: Ratio = 1.0, speed: Ratio = 1.0) -> Response
 
 @app.post("/api/classify")
 def classify(file: UploadFile) -> dict:
-    """Bộ phân loại chỉ biết động vật và nhiễu, nên `speech` báo riêng khi nghe ra lời nói."""
+    """Loại âm thanh, và `shares`: phần trăm giọng nói, nhiễu nền, động vật trong bản ghi.
+
+    Bộ phân loại chỉ biết động vật và nhiễu, nên phần giọng nói do mạng nhận dạng ước lượng.
+    """
     signal = read_audio(file, sound.RATE)
     try:
         result = sound.classify(signal)
     except ValueError as error:
         raise HTTPException(422, str(error))
     with decoding:
-        spoken = speech.sounds_like_speech(audio.resample(signal, sound.RATE, speech.RATE))
-    return result | {"speech": spoken}
+        spoken = speech.speech_share(audio.resample(signal, sound.RATE, speech.RATE))
+    voice = round(100 * spoken)
+    animal = round((100 - voice) * result.pop("animal"))
+    return result | {"speech": spoken > 0,
+                     "shares": {"voice": voice, "noise": 100 - voice - animal, "animal": animal}}

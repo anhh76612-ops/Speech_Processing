@@ -60,9 +60,28 @@ xltn/
   tts/lsf.py         đổi hệ số LPC sang tần số phổ vạch và ngược lại
   tts/voice.py       mô hình giọng đọc: âm vị -> tham số
   sound/             phân loại âm thanh
-  web/               FastAPI và giao diện
+  web/app.py         API bằng FastAPI
+  web/index.html     khuôn trang cho máy tính và điện thoại, lấy từ thiết kế Stitch
+  web/static/        app.js (ghi âm, bản ghi, gọi API), bubbles.js (bong bóng xà phòng),
+                     cards.js (thẻ và dây cắm), theme.js (sáng tối), audio.js, CSS và phông
 scripts/train_asr.sh huấn luyện HMM
 models/  results/  tests/
+```
+
+## Giao diện web
+
+- **Hai khuôn:** từ 768 px trở lên dùng khuôn máy tính, hẹp hơn dùng khuôn điện thoại. Kiểu dáng nằm ở `desktop.css` và `phone.css`; phần thêm ngoài thiết kế ở `app.css`.
+- **Bong bóng:** viền là tổng các dao động hình sin quanh hình tròn. Bán kính nền được tính lại mỗi khung hình để diện tích luôn bằng diện tích ban đầu. Khi vỡ, màng rách từ điểm chạm sang phía đối diện và bắn ra giọt nước. Trình duyệt không có WebGL thì bong bóng vẽ bằng CSS.
+- **Dây cắm:** cắm thẻ Đổi giọng thì bản ghi được phát lại theo cao độ và tốc độ trên thẻ. Cắm thẻ Phân loại âm thanh trước khi ghi thì trình duyệt không lọc tạp âm.
+- **Phần trăm trên thẻ Phân loại:** giọng nói là phần thời gian có tiếng động mà Zipformer nghe ra lời; phần còn lại chia cho nhiễu và động vật theo xác suất của bộ phân loại.
+- **Không cần mạng:** phông chữ (Cormorant Garamond, Mulish, Instrument Sans, Source Code Pro theo giấy phép OFL; Material Symbols theo Apache 2.0) nằm sẵn trong `static/fonts`.
+
+Chỉ khi đổi lớp Tailwind trong `index.html` hoặc `app.js` mới cần dựng lại `tailwind.css`:
+
+```bash
+cd xltn/web
+npm install --no-save tailwindcss@3.4.17 @tailwindcss/forms @tailwindcss/container-queries
+npx tailwindcss -o static/tailwind.css --minify
 ```
 
 ## Nhận dạng tiếng nói

@@ -17,7 +17,7 @@ from sklearn.svm import SVC
 from .. import audio
 from ..config import MODELS
 from .features import CLIP_FRAMES, RATE, extract, fit_length, log_mel
-from .labels import GROUP_OF, NAMES, OTHER
+from .labels import ANIMALS, GROUP_OF, NAMES, OTHER
 
 MODEL = MODELS / "sound"
 
@@ -67,7 +67,10 @@ def probabilities(signal: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def classify(signal: np.ndarray, top: int = 3) -> dict:
-    """`signal` là float mono ở tần số `RATE`. Các lớp xếp theo mức khớp giảm dần."""
+    """`signal` là float mono ở tần số `RATE`. Các lớp xếp theo mức khớp giảm dần.
+
+    `animal` là xác suất gộp của các lớp động vật.
+    """
     classes, scores = probabilities(signal)
     known = np.isin(classes, list(NAMES))
     order = [i for i in np.argsort(scores)[::-1] if known[i]][:top]
@@ -75,7 +78,9 @@ def classify(signal: np.ndarray, top: int = 3) -> dict:
     other = bool(scores[~known].sum() >= _load()[0]["other_threshold"])
     return {"group": OTHER if other else GROUP_OF[label],
             "label": OTHER if other else NAMES[label],
-            "candidates": [NAMES[str(classes[i])] for i in order]}
+            "candidates": [NAMES[str(classes[i])] for i in order],
+            "animal": float(sum(score for name, score in zip(classes, scores)
+                                if GROUP_OF.get(str(name)) == ANIMALS))}
 
 
 if __name__ == "__main__":

@@ -29,23 +29,41 @@ def _model() -> sherpa_onnx.OfflineRecognizer:
         num_threads=2)
 
 
-def transcribe(signal: np.ndarray) -> str:
-    """`signal` là float mono 16 kHz. Trả về chữ thường, không dấu câu."""
+def _decode(signal: np.ndarray) -> tuple[str, np.ndarray]:
+    """(câu nghe được, thời điểm của từng mảnh từ tính bằng giây)."""
     if len(signal) < RATE // 5:
-        return ""
+        return "", np.empty(0)
     # Câu ngắn nhận tốt hơn khi có khoảng lặng hai đầu.
     signal = np.pad(signal, RATE // 2)
     model = _model()
     stream = model.create_stream()
     stream.accept_waveform(RATE, signal.astype(np.float32))
     model.decode_stream(stream)
-    return re.sub(r"\s+", " ", stream.result.text).strip().lower()
+    text = re.sub(r"\s+", " ", stream.result.text).strip().lower()
+    return text, np.array(stream.result.timestamps) - 0.5
 
 
-def sounds_like_speech(signal: np.ndarray) -> bool:
-    """Nghe ra đủ nhiều từ khác nhau. Tiếng động vật thường chỉ ra một từ lặp lại."""
-    words = set(transcribe(signal).split())
-    return len(words) >= CONFIG["speech_detector"]["min_distinct_words"]
+def transcribe(signal: np.ndarray) -> str:
+    """`signal` là float mono 16 kHz. Trả về chữ thường, không dấu câu."""
+    return _decode(signal)[0]
+
+
+def speech_share(signal: np.ndarray) -> float:
+    """Tỷ lệ thời gian có tiếng động mà tiếng động đó là lời nói, từ 0 đến 1.
+
+    Bằng 0 khi không nghe ra đủ nhiều từ khác nhau: tiếng động vật thường chỉ ra một từ lặp lại.
+    """
+    text, times = _decode(signal)
+    settings = CONFIG["speech_detector"]
+    if len(set(text.split())) < settings["min_distinct_words"]:
+        return 0.0
+    hop = RATE // 100
+    frames = signal[:len(signal) // hop * hop].reshape(-1, hop)
+    level = np.sqrt((frames ** 2).mean(axis=1))
+    loud = level > level.max() * 10 ** (-settings["quiet_db"] / 20)
+    centers = (np.arange(len(frames)) + 0.5) / 100
+    spoken = (np.abs(centers[:, None] - times) < settings["word_reach_seconds"]).any(axis=1)
+    return float((loud & spoken).sum() / loud.sum())
 
 
 if __name__ == "__main__":

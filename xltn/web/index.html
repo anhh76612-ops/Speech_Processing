@@ -1,233 +1,637 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xử lý tiếng nói</title>
+<title>Speech Processing</title>
 <link rel="icon" href="data:,">
-<style>
-  :root { color-scheme: light dark; --bg: #f4f6f4; --card: #fff; --ink: #17211c; --soft: #56645c;
-          --line: #d5ddd7; --accent: #0b6b4f; --on-accent: #fff; --bad: #a8321f; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111714; --card: #1a221e; --ink: #e8efea; --soft: #a0afa6;
-            --line: #334039; --accent: #5cc9a0; --on-accent: #0c1a14; --bad: #f09a88; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
-  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; display: grid; gap: 1.25rem; }
-  h1 { font-size: 1.75rem; margin: 0; }
-  h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
-  p { margin: 0 0 .75rem; color: var(--soft); }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; }
-  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .75rem; }
-  button { font: inherit; font-weight: 600; padding: .55rem 1rem; border-radius: 7px; cursor: pointer;
-           border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
-  button.recording { background: var(--bad); border-color: var(--bad); }
-  button:disabled { opacity: .55; cursor: wait; }
-  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  textarea { width: 100%; min-height: 5rem; }
-  textarea, select { font: inherit; color: inherit; background: var(--bg);
-                     border: 1px solid var(--line); border-radius: 7px; padding: .55rem; }
-  input[type=file] { max-width: 100%; }
-  output { display: block; margin-top: 1rem; min-height: 1.6rem; }
-  output strong { font-size: 1.3rem; }
-  output.error { color: var(--bad); }
-  dl { margin: 0; } dt { color: var(--soft); } dd { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 600; }
-  details { margin-bottom: .75rem; color: var(--soft); }
-  audio { width: 100%; margin-top: .75rem; }
-</style>
-<main>
-  <h1>Xử lý tiếng nói</h1>
+<link rel="stylesheet" href="static/fonts.css">
+<link rel="stylesheet" href="static/desktop.css" media="(min-width: 768px)">
+<link rel="stylesheet" href="static/phone.css" media="(max-width: 767.98px)">
+<link rel="stylesheet" href="static/tailwind.css">
+<link rel="stylesheet" href="static/app.css">
+<script type="module" src="static/app.js"></script>
+</head>
+<!-- Hai khuôn dưới đây lấy từ thiết kế Stitch; app.js dựng khuôn hợp với bề ngang màn hình. -->
+<body class="bg-light-surface text-light-on-surface antialiased selection:bg-light-secondary-container">
+<div id="app"></div>
+<div id="notice" class="notice liquid-glass-card" role="status" aria-live="polite"></div>
 
-  <section id="recognize">
-    <h2>Nhận dạng tiếng nói</h2>
-    <p>Nói một câu tiếng Việt bất kỳ. Lần đầu cần chờ tải mô hình.</p>
-    <details><summary>Các lệnh mẫu của chế độ nhận lệnh</summary><p id="commands"></p></details>
-    <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
-    <output aria-live="polite"></output>
-  </section>
+<template id="desktop">
+  <div class="liquid-canvas min-h-screen w-full relative overflow-x-hidden">
+    <section class="min-h-screen w-full flex items-center justify-center p-section relative">
+      <button id="theme-toggle-btn" type="button" aria-label="Chuyển sang giao diện tối" aria-pressed="false" class="liquid-icon-btn theme-wipe-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="theme-wipe-track">
+          <span class="theme-wipe-label theme-wipe-label-light" aria-hidden="true">Sáng</span>
+          <span class="theme-wipe-label theme-wipe-label-dark" aria-hidden="true">Tối</span>
+          <span class="theme-wipe-thumb" aria-hidden="true">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-[17px]">light_mode</span>
+          </span>
+        </span>
+      </button>
+      <div class="top-brand-dock">
+        <header class="flex justify-center">
+          <h1 class="title-display-font font-semibold text-light-on-surface text-center">
+            Speech Processing
+          </h1>
+        </header>
+        <div class="compact-feature-wrap">
+          <button id="back-home-btn" type="button" title="Về giao diện chính" aria-label="Về giao diện chính" class="liquid-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+          </button>
+          <button id="feature-menu-btn" type="button" aria-label="Mở danh sách chức năng" aria-expanded="false" class="liquid-icon-btn w-10 h-10 rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
+          </button>
+          <div id="feature-popover" class="feature-popover absolute top-12 left-0 w-72 rounded-2xl p-gutter-md flex flex-col gap-gutter-xs z-40">
+            <a href="#detail-asr" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-xl hover:bg-white/60 text-label-lg font-medium text-light-on-surface">
+              <span>Nhận dạng tiếng nói &amp; câu tự do</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">graphic_eq</span>
+            </a>
+            <a href="#detail-sound" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-xl hover:bg-white/60 text-label-lg font-medium text-light-on-surface">
+              <span>Phân loại âm thanh &amp; nhiễu</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">pets</span>
+            </a>
+            <a href="#detail-tts" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-xl hover:bg-white/60 text-label-lg font-medium text-light-on-surface">
+              <span>Tổng hợp tiếng nói &amp; Đổi giọng</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">record_voice_over</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <canvas class="bubble-canvas" aria-hidden="true"></canvas>
+      <div id="feature-bubbles-stage" class="feature-bubbles-stage hidden md:block" aria-label="Các chức năng chính">
+        <button type="button" data-target-card="asr" class="liquid-bubble liquid-bubble-sky w-[136px] h-[136px] font-label text-label-lg font-medium top-[21%] left-[10%]">
+          <span class="soap-film" aria-hidden="true"></span>
+          <span class="soap-label">Nhận dạng tiếng nói</span>
+        </button>
+        <button type="button" data-target-card="asr" class="liquid-bubble liquid-bubble-lavender w-[128px] h-[128px] font-label text-label-lg font-medium top-[20%] right-[12%]">
+          <span class="soap-film" aria-hidden="true"></span>
+          <span class="soap-label">Câu nói tự do</span>
+        </button>
+        <button type="button" data-target-card="tts" data-new-text class="liquid-bubble liquid-bubble-rose w-[138px] h-[138px] font-label text-label-lg font-medium top-[51%] left-[8%]">
+          <span class="soap-film" aria-hidden="true"></span>
+          <span class="soap-label">Tổng hợp tiếng nói</span>
+        </button>
+        <button type="button" data-target-card="tts" class="liquid-bubble liquid-bubble-amber w-[112px] h-[112px] font-label text-label-lg font-medium top-[48%] right-[14%]">
+          <span class="soap-film" aria-hidden="true"></span>
+          <span class="soap-label">Đổi giọng</span>
+        </button>
+        <button type="button" data-target-card="sound" class="liquid-bubble liquid-bubble-mint w-[140px] h-[140px] font-label text-label-lg font-medium bottom-[10%] left-[18%]">
+          <span class="soap-film" aria-hidden="true"></span>
+          <span class="soap-label">Phân loại âm thanh</span>
+        </button>
+      </div>
+      <div class="floating-orbit-layer hidden lg:block absolute inset-0 pointer-events-none" aria-label="Chi tiết các chức năng xử lý">
+        <svg id="orbit-wires-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none" viewBox="0 0 1280 1024" preserveAspectRatio="none" aria-hidden="true">
+          <g id="wire-group-asr" class="wire-group">
+            <path id="wire-path-asr" fill="none" stroke="#181C20" stroke-width="2.6" stroke-linecap="round" opacity="0.9"></path>
+            <circle id="wire-dot-asr-a" r="4" fill="#181C20" opacity="0.95"></circle>
+            <circle id="wire-dot-asr-b" r="3" fill="#181C20" opacity="0.9"></circle>
+          </g>
+          <g id="wire-group-sound" class="wire-group">
+            <path id="wire-path-sound" fill="none" stroke="#181C20" stroke-width="2.6" stroke-linecap="round" opacity="0.9"></path>
+            <circle id="wire-dot-sound-a" r="4" fill="#181C20" opacity="0.95"></circle>
+            <circle id="wire-dot-sound-b" r="3" fill="#181C20" opacity="0.9"></circle>
+          </g>
+          <g id="wire-group-tts" class="wire-group">
+            <path id="wire-path-tts" fill="none" stroke="#181C20" stroke-width="2.6" stroke-linecap="round" opacity="0.9"></path>
+            <circle id="wire-dot-tts-a" r="4" fill="#181C20" opacity="0.95"></circle>
+            <circle id="wire-dot-tts-b" r="3" fill="#181C20" opacity="0.9"></circle>
+          </g>
+        </svg>
+        <article id="detail-asr" data-wire="asr" class="floating-card floating-card-delay-1 liquid-glass-card rounded-3xl p-gutter-lg w-[268px] absolute top-[11%] right-[3%] z-10 flex flex-col gap-gutter-sm">
+          <button type="button" data-plugin-for="asr" data-anchor-side="left" aria-label="Kéo giắc cắm thẻ Nhận dạng vào bản ghi" aria-pressed="false" class="card-plugin-btn top-14 -left-[22px]">
+            <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+            <span class="plug-grip" aria-hidden="true"></span>
+            <span class="plugin-led" aria-hidden="true"></span>
+          </button>
+          <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="text-label-sm font-medium text-light-primary uppercase tracking-wider">Nhận dạng</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">graphic_eq</span>
+            </div>
+            <h2 class="font-display text-body-md font-semibold text-light-on-surface">Tiếng nói &amp; Câu lệnh</h2>
+          </div>
+          <p id="asr-result" class="text-label-sm text-light-on-surface-variant leading-relaxed">
+            Zipformer câu tự do &amp; đối chiếu nhanh 15 khẩu lệnh HMM tiếng Việt.
+          </p>
+          <div class="pt-1 flex flex-wrap gap-1.5">
+            <span class="rounded-full bg-white/75 px-2.5 py-0.5 text-label-sm text-light-on-surface border border-white" id="asr-wer">WER</span>
+            <span class="rounded-full bg-white/75 px-2.5 py-0.5 text-label-sm text-light-on-surface border border-white">Câu tự do</span>
+          </div>
+        </article>
+        <article id="detail-sound" data-wire="sound" class="floating-card floating-card-delay-2 liquid-glass-card rounded-3xl p-gutter-lg w-[268px] absolute bottom-[9%] left-[3%] z-10 flex flex-col gap-gutter-sm">
+          <button type="button" data-plugin-for="sound" data-anchor-side="top" aria-label="Kéo giắc cắm thẻ Phân loại âm thanh vào bản ghi" aria-pressed="false" class="card-plugin-btn -top-[20px] right-8">
+            <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+            <span class="plug-grip" aria-hidden="true"></span>
+            <span class="plugin-led" aria-hidden="true"></span>
+          </button>
+          <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="text-label-sm font-medium text-light-primary uppercase tracking-wider">Phân loại âm thanh</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">pets</span>
+            </div>
+              <h2 id="sound-result" class="font-display text-body-md font-semibold text-light-on-surface" hidden></h2>
+</div>
+          <div class="flex flex-col gap-2 pt-0.5">
+            <div>
+              <div class="flex justify-between text-label-sm text-light-on-surface mb-1">
+                <span>Giọng nói</span>
+                <span id="stat-voice" class="font-mono tabular-nums">–</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-white/60 overflow-hidden">
+                <div id="bar-voice" class="h-full w-0 rounded-full bg-light-primary"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-label-sm text-light-on-surface-variant mb-1">
+                <span>Nhiễu nền</span>
+                <span id="stat-noise" class="font-mono tabular-nums">–</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-white/60 overflow-hidden">
+                <div id="bar-noise" class="h-full w-0 rounded-full bg-light-secondary"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-label-sm text-light-on-surface-variant mb-1">
+                <span>Động vật</span>
+                <span id="stat-animal" class="font-mono tabular-nums">–</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-white/60 overflow-hidden">
+                <div id="bar-animal" class="h-full w-0 rounded-full bg-light-outline"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article id="detail-tts" data-wire="tts" class="floating-card floating-card-delay-3 liquid-glass-card rounded-3xl p-gutter-lg w-[268px] absolute bottom-[8%] right-[3%] z-10 flex flex-col gap-gutter-sm">
+          <button type="button" data-plugin-for="tts" data-anchor-side="left" aria-label="Kéo giắc cắm thẻ Tổng hợp &amp; Đổi giọng vào bản ghi" aria-pressed="false" class="card-plugin-btn top-14 -left-[22px]">
+            <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+            <span class="plug-grip" aria-hidden="true"></span>
+            <span class="plugin-led" aria-hidden="true"></span>
+          </button>
+          <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="text-label-sm font-medium text-light-primary uppercase tracking-wider">Tổng hợp &amp; Đổi giọng</span>
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">record_voice_over</span>
+            </div>
+            <h2 class="font-display text-body-md font-semibold text-light-on-surface">Đọc &amp; Chỉnh cao độ</h2>
+          </div>
+          <div class="flex flex-col gap-gutter-sm pt-0.5">
+            <label class="flex flex-col gap-1 text-label-sm text-light-on-surface-variant">
+              <span class="flex justify-between"><span>Cao độ</span><span id="pitch-val" class="font-mono tabular-nums text-light-on-surface">1.00x</span></span>
+              <input id="pitch-slider" type="range" min="0.7" max="1.4" step="0.05" value="1.0" class="accent-light-primary cursor-pointer">
+            </label>
+            <label class="flex flex-col gap-1 text-label-sm text-light-on-surface-variant">
+              <span class="flex justify-between"><span>Tốc độ</span><span id="speed-val" class="font-mono tabular-nums text-light-on-surface">1.00x</span></span>
+              <input id="speed-slider" type="range" min="0.75" max="1.3" step="0.05" value="1.0" class="accent-light-primary cursor-pointer">
+            </label>
+            <button id="voice-btn" type="button" title="Đổi giọng đọc" class="self-start max-w-full inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-label-sm text-light-on-surface border border-white cursor-pointer">
+              <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">swap_horiz</span>
+              <span id="voice-name" class="truncate">Giọng đọc</span>
+            </button>
+          </div>
+        </article>
+      </div>
+      <div class="recording-summary-stage w-full max-w-3xl z-20 px-gutter-md flex items-center justify-center gap-gutter-md">
+        <button id="prev-record-btn" type="button" aria-label="Bản ghi trước" class="liquid-icon-btn w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+        </button>
+        <div id="active-record-card" class="liquid-glass-card rounded-3xl p-gutter-xl w-full max-w-xl flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col items-start gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-gutter-md py-1 text-label-sm font-medium text-light-primary border border-white">
+                  <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                  <span id="summary-badge-text"></span>
+                </span>
+                <span id="summary-duration" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant bg-white/55 rounded-full px-gutter-md py-1 border border-white/80">00:00</span>
+              </div>
+              <div id="summary-mode-toggle" class="mode-pill-toggle" data-mode="text" role="group" aria-label="Chuyển chế độ hiển thị">
+                <button id="mode-text-btn" type="button" class="mode-pill-btn" aria-pressed="true">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">notes</span>
+                  <span>Văn bản</span>
+                </button>
+                <button id="mode-wave-btn" type="button" class="mode-pill-btn" aria-pressed="false">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">graphic_eq</span>
+                  <span>Waveform</span>
+                </button>
+              </div>
+            </div>
+            <button id="quick-play-btn" type="button" aria-label="Nghe lại" title="Nghe lại" class="quick-play-hero-btn w-[76px] h-[76px] rounded-full shrink-0 inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span id="quick-play-icon" class="material-symbols-outlined text-[36px]" aria-hidden="true">play_arrow</span>
+            </button>
+          </div>
+          <div id="summary-view-stage" class="summary-view-stage" data-view="text">
+            <div id="transcript-view" class="summary-view-pane rounded-2xl bg-white/55 border border-white/85 p-gutter-lg">
+              <textarea id="transcript-editor" rows="3" spellcheck="false" aria-label="Nội dung nhận dạng từ bản ghi" class="w-full h-full bg-transparent border-0 p-0 resize-none text-headline-md font-display font-semibold text-light-on-surface focus:ring-0 focus:outline-none leading-relaxed"></textarea>
+            </div>
+            <div id="waveform-view" class="summary-view-pane rounded-2xl bg-white/55 border border-white/85 p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant">
+                <span>Kéo trái / phải để chỉnh vị trí</span>
+                <span id="scrub-time-readout" class="font-mono tabular-nums text-light-primary font-medium">00:00 / 00:00</span>
+              </div>
+              <div id="waveform-scrub-viewport" class="waveform-scrub-viewport" role="slider" aria-label="Vị trí phát âm thanh" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="waveform-center-playhead" aria-hidden="true"></div>
+                <div id="waveform-scrub-track" class="waveform-scrub-track"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <button id="quick-tts-btn" type="button" aria-label="Nghe đọc văn bản" title="Nghe đọc văn bản" class="liquid-icon-btn w-11 h-11 rounded-full shrink-0 inline-flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">volume_up</span>
+              </button>
+              <div id="record-share-wrap" class="relative">
+                <button id="share-record-btn" type="button" aria-label="Chia sẻ và tải về bản ghi" aria-expanded="false" aria-haspopup="true" title="Chia sẻ" class="liquid-icon-btn w-11 h-11 rounded-full shrink-0 inline-flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+                </button>
+                <div id="record-share-popover" class="feature-popover record-share-popover" role="menu" aria-label="Tùy chọn chia sẻ và tải về" aria-hidden="true">
+                  <button type="button" class="record-share-item" data-share-action="link" role="menuitem">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">link</span>
+                    <span class="truncate">Chia sẻ liên kết</span>
+                  </button>
+                  <button type="button" class="record-share-item" data-share-action="audio" role="menuitem">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">download</span>
+                    <span class="truncate">Tải về âm thanh (.wav)</span>
+                  </button>
+                  <button type="button" class="record-share-item" data-share-action="text" role="menuitem">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">description</span>
+                    <span class="truncate">Tải về văn bản (.txt)</span>
+                  </button>
+                  <button type="button" class="record-share-item" data-share-action="copy" role="menuitem">
+                    <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">content_copy</span>
+                    <span class="truncate">Sao chép nội dung</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <button id="record-list-btn" type="button" aria-label="Mở danh sách bản ghi" aria-expanded="false" class="liquid-icon-btn rounded-full px-gutter-md py-1.5 inline-flex items-center gap-1.5 text-label-sm font-medium text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">format_list_bulleted</span>
+                <span>Danh sách</span>
+              </button>
+              <span id="record-counter" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant"></span>
+            </div>
+          </div>
+        </div>
+        <div id="add-record-card" class="liquid-glass-card rounded-3xl p-gutter-xl w-full max-w-xl h-[338px] flex flex-col items-center justify-center gap-gutter-md" hidden>
+          <button id="big-plus-btn" type="button" aria-label="Tạo bản ghi âm mới" class="big-plus-orb rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[52px]" aria-hidden="true">add</span>
+          </button>
+          <span class="text-body-md font-medium text-light-on-surface-variant">Thêm bản ghi âm mới</span>
+        </div>
+        <button id="next-record-btn" type="button" aria-label="Bản ghi tiếp theo" class="liquid-icon-btn w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+        </button>
+      </div>
+      <div id="record-list-panel" class="record-list-panel" role="dialog" aria-label="Danh sách các bản ghi" aria-hidden="true">
+        <div class="record-list-header">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">format_list_bulleted</span>
+            <span class="font-display text-label-lg font-semibold text-light-on-surface">Danh sách bản ghi</span>
+            <span class="font-mono text-[11px] text-light-on-surface-variant">· Theo thời gian</span>
+          </div>
+          <button id="record-list-close" type="button" aria-label="Đóng danh sách bản ghi" class="liquid-icon-btn w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant hover:text-light-primary cursor-pointer">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div id="record-list-items" class="record-list-items"></div>
+      </div>
+      <div id="voice-control-wrapper" class="is-listening-wrapper absolute flex items-center justify-center z-30">
+        <div class="ripple-ring rounded-full absolute z-0" aria-hidden="true"></div>
+        <div class="glass-layer-outer rounded-full flex items-center justify-center relative z-0"></div>
+        <div class="glass-stage-bg rounded-full absolute z-20 flex items-center justify-center pointer-events-none" aria-hidden="true">
+          <span class="glass-specular-arc rounded-full absolute left-1/2 -translate-x-1/2"></span>
+        </div>
+        <div class="waveform-stage absolute z-30 flex flex-col items-center justify-center gap-gutter-md" aria-hidden="true">
+          <span id="recording-timer" class="font-mono text-label-lg font-medium tabular-nums text-light-primary tracking-wider">00:00</span>
+          <div class="flex items-center justify-center gap-gutter-sm">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+        <button id="mic-button" type="button" aria-label="Bắt đầu ghi âm giọng nói" aria-pressed="false" class="mic-trigger-btn rounded-full absolute z-30 flex items-center justify-center text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-4 cursor-pointer">
+          <span id="mic-icon" class="material-symbols-outlined mic-glyph relative z-10" aria-hidden="true">mic</span>
+        </button>
+      </div>
+      <div class="upload-dock">
+        <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+        <button id="upload-audio-btn" type="button" aria-label="Tải lên tệp âm thanh" class="liquid-icon-btn rounded-full px-gutter-lg py-2.5 inline-flex items-center gap-2 text-label-lg font-medium text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+          <span>Tải tệp lên</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</template>
 
-  <section id="synthesize">
-    <h2>Tổng hợp tiếng nói</h2>
-    <label for="text">Văn bản cần đọc</label>
-    <textarea id="text">Xin chào các bạn, đây là giọng đọc tổng hợp bằng cao độ và hệ số LPC.</textarea>
-    <div class="row">
-      <label>Giọng <select id="voice"></select></label>
-      <label>Tốc độ <input id="speed" type="range" step="0.1" value="1"></label>
-      <label>Cao độ <input id="voice-pitch" type="range" step="0.1" value="1"></label>
-      <button id="speak">Đọc</button></div>
-    <output aria-live="polite"></output>
-    <audio controls hidden></audio>
-  </section>
+<template id="phone">
+  <main class="min-h-screen w-full liquid-canvas flex items-center justify-center relative overflow-hidden">
+    <button id="theme-toggle-btn" type="button" aria-label="Chuyển sang giao diện tối" aria-pressed="false" class="liquid-icon-btn absolute top-4 right-4 z-40 rounded-full px-3 py-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+      <span id="theme-toggle-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+      <span id="theme-toggle-label">Tối</span>
+    </button>
+    <div class="top-brand-dock">
+      <header class="flex justify-center">
+        <h1 class="title-display-font font-semibold text-light-on-surface text-center">
+          Speech Processing
+        </h1>
+      </header>
+      <div class="compact-feature-wrap">
+        <button id="back-home-btn" type="button" title="Về giao diện chính" aria-label="Về giao diện chính" class="liquid-icon-btn w-9 h-9 rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+        </button>
+        <button id="feature-menu-btn" type="button" aria-label="Mở danh sách chức năng" aria-expanded="false" class="liquid-icon-btn w-9 h-9 rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apps</span>
+        </button>
+        <div id="feature-popover" class="feature-popover absolute top-11 left-0 w-64 rounded-2xl p-2 flex flex-col gap-1 z-40">
+          <a href="#detail-asr" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/60 text-label-sm font-medium text-light-on-surface">
+            <span>Nhận dạng tiếng nói &amp; câu tự do</span>
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">graphic_eq</span>
+          </a>
+          <a href="#detail-sound" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/60 text-label-sm font-medium text-light-on-surface">
+            <span>Phân loại âm thanh &amp; nhiễu</span>
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">pets</span>
+          </a>
+          <a href="#detail-tts" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/60 text-label-sm font-medium text-light-on-surface">
+            <span>Tổng hợp tiếng nói &amp; Đổi giọng</span>
+            <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">record_voice_over</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <canvas class="bubble-canvas" aria-hidden="true"></canvas>
+    <div id="feature-bubbles-stage" class="feature-bubbles-stage" aria-label="Các chức năng chính">
+      <button type="button" data-target-card="asr" class="liquid-bubble w-24 h-24 font-label text-label-sm font-medium top-[14%] left-[5%]">
+        <span class="soap-film" aria-hidden="true"></span>
+        <span class="soap-label">Nhận dạng tiếng nói</span>
+      </button>
+      <button type="button" data-target-card="asr" class="liquid-bubble w-[88px] h-[88px] font-label text-label-sm font-medium top-[15%] right-[5%]">
+        <span class="soap-film" aria-hidden="true"></span>
+        <span class="soap-label">Câu nói tự do</span>
+      </button>
+      <button type="button" data-target-card="tts" data-new-text class="liquid-bubble w-24 h-24 font-label text-label-sm font-medium bottom-[14%] left-[4%]">
+        <span class="soap-film" aria-hidden="true"></span>
+        <span class="soap-label">Tổng hợp tiếng nói</span>
+      </button>
+      <button type="button" data-target-card="tts" class="liquid-bubble w-20 h-20 font-label text-label-sm font-medium bottom-[15%] right-[5%]">
+        <span class="soap-film" aria-hidden="true"></span>
+        <span class="soap-label">Đổi giọng</span>
+      </button>
+      <button type="button" data-target-card="sound" class="liquid-bubble w-[96px] h-[96px] font-label text-label-sm font-medium bottom-[3%] left-[37%]">
+        <span class="soap-film" aria-hidden="true"></span>
+        <span class="soap-label">Phân loại âm thanh</span>
+      </button>
+    </div>
+    <div class="floating-orbit-layer absolute inset-0 pointer-events-none" aria-label="Chi tiết các chức năng xử lý">
+      <svg id="orbit-wires-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none" viewBox="0 0 390 884" preserveAspectRatio="none" aria-hidden="true">
+        <g id="wire-group-asr" class="wire-group">
+          <path id="wire-path-asr" fill="none" stroke="#181C20" stroke-width="2.2" stroke-linecap="round" opacity="0.9"></path>
+          <circle id="wire-dot-asr-a" r="3.5" fill="#181C20" opacity="0.95"></circle>
+          <circle id="wire-dot-asr-b" r="2.8" fill="#181C20" opacity="0.9"></circle>
+        </g>
+        <g id="wire-group-sound" class="wire-group">
+          <path id="wire-path-sound" fill="none" stroke="#181C20" stroke-width="2.2" stroke-linecap="round" opacity="0.9"></path>
+          <circle id="wire-dot-sound-a" r="3.5" fill="#181C20" opacity="0.95"></circle>
+          <circle id="wire-dot-sound-b" r="2.8" fill="#181C20" opacity="0.9"></circle>
+        </g>
+        <g id="wire-group-tts" class="wire-group">
+          <path id="wire-path-tts" fill="none" stroke="#181C20" stroke-width="2.2" stroke-linecap="round" opacity="0.9"></path>
+          <circle id="wire-dot-tts-a" r="3.5" fill="#181C20" opacity="0.95"></circle>
+          <circle id="wire-dot-tts-b" r="2.8" fill="#181C20" opacity="0.9"></circle>
+        </g>
+      </svg>
+      <article id="detail-asr" data-wire="asr" class="floating-card floating-card-delay-1 liquid-glass-card rounded-2xl p-3 w-[166px] absolute top-[10%] right-[3%] z-10 flex flex-col gap-1.5">
+        <button type="button" data-plugin-for="asr" data-anchor-side="left" aria-label="Kéo giắc cắm thẻ Nhận dạng vào bản ghi" aria-pressed="false" class="card-plugin-btn top-8 -left-[18px]">
+          <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+          <span class="plug-grip" aria-hidden="true"></span>
+          <span class="plugin-led" aria-hidden="true"></span>
+        </button>
+        <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-0.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-light-primary uppercase tracking-wider">Nhận dạng</span>
+            <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">graphic_eq</span>
+          </div>
+          <h2 class="font-display text-label-lg font-semibold text-light-on-surface leading-snug">Tiếng nói &amp; Lệnh</h2>
+        </div>
+        <p id="asr-result" class="text-[11px] text-light-on-surface-variant leading-snug">
+          Zipformer &amp; 15 khẩu lệnh HMM tiếng Việt.
+        </p>
+      </article>
+      <article id="detail-sound" data-wire="sound" class="floating-card floating-card-delay-2 liquid-glass-card rounded-2xl p-3 w-[166px] absolute bottom-[15%] left-[3%] z-10 flex flex-col gap-1.5">
+        <button type="button" data-plugin-for="sound" data-anchor-side="top" aria-label="Kéo giắc cắm thẻ Phân loại âm thanh vào bản ghi" aria-pressed="false" class="card-plugin-btn -top-[18px] right-6">
+          <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+          <span class="plug-grip" aria-hidden="true"></span>
+          <span class="plugin-led" aria-hidden="true"></span>
+        </button>
+        <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-0.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-light-primary uppercase tracking-wider">Âm thanh</span>
+            <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">pets</span>
+          </div>
+          <h2 id="sound-result" class="font-display text-label-lg font-semibold text-light-on-surface leading-snug">Động vật &amp; Nhiễu</h2>
+        </div>
+        <div class="flex flex-col gap-1.5 pt-0.5">
+          <div>
+            <div class="flex justify-between text-[11px] text-light-on-surface mb-0.5">
+              <span>Giọng nói</span>
+              <span id="stat-voice" class="font-mono tabular-nums">–</span>
+            </div>
+            <div class="h-1 w-full rounded-full bg-white/60 overflow-hidden">
+              <div id="bar-voice" class="h-full w-0 rounded-full bg-light-primary"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-light-on-surface-variant mb-0.5">
+              <span>Nhiễu nền</span>
+              <span id="stat-noise" class="font-mono tabular-nums">–</span>
+            </div>
+            <div class="h-1 w-full rounded-full bg-white/60 overflow-hidden">
+              <div id="bar-noise" class="h-full w-0 rounded-full bg-light-secondary"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article id="detail-tts" data-wire="tts" class="floating-card floating-card-delay-3 liquid-glass-card rounded-2xl p-3 w-[166px] absolute bottom-[15%] right-[3%] z-10 flex flex-col gap-1.5">
+        <button type="button" data-plugin-for="tts" data-anchor-side="top" aria-label="Kéo giắc cắm thẻ Tổng hợp &amp; Đổi giọng vào bản ghi" aria-pressed="false" class="card-plugin-btn -top-[18px] left-6">
+          <span class="plug-prongs" aria-hidden="true"><span></span><span></span></span>
+          <span class="plug-grip" aria-hidden="true"></span>
+          <span class="plugin-led" aria-hidden="true"></span>
+        </button>
+        <div class="floating-card-handle cursor-grab active:cursor-grabbing select-none flex flex-col gap-0.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-light-primary uppercase tracking-wider">Đổi giọng</span>
+            <span class="material-symbols-outlined text-[15px] text-light-primary" aria-hidden="true">record_voice_over</span>
+          </div>
+          <h2 class="font-display text-label-lg font-semibold text-light-on-surface leading-snug">Đọc &amp; Cao độ</h2>
+        </div>
+        <div class="flex flex-col gap-1.5 pt-0.5">
+          <label class="flex flex-col gap-0.5 text-[11px] text-light-on-surface-variant">
+            <span class="flex justify-between"><span>Cao độ</span><span id="pitch-val" class="font-mono tabular-nums text-light-on-surface">1.00x</span></span>
+            <input id="pitch-slider" type="range" min="0.7" max="1.4" step="0.05" value="1.0" class="accent-light-primary cursor-pointer h-1">
+          </label>
+          <label class="flex flex-col gap-0.5 text-[11px] text-light-on-surface-variant">
+            <span class="flex justify-between"><span>Tốc độ</span><span id="speed-val" class="font-mono tabular-nums text-light-on-surface">1.00x</span></span>
+            <input id="speed-slider" type="range" min="0.75" max="1.3" step="0.05" value="1.0" class="accent-light-primary cursor-pointer h-1">
+          </label>
+          <button id="voice-btn" type="button" title="Đổi giọng đọc" class="self-start max-w-full inline-flex items-center gap-1 rounded-full bg-white/75 px-2 py-0 text-[11px] text-light-on-surface border border-white cursor-pointer">
+            <span class="material-symbols-outlined text-[13px] text-light-primary" aria-hidden="true">swap_horiz</span>
+            <span id="voice-name" class="truncate">Giọng đọc</span>
+          </button>
+        </div>
+      </article>
+    </div>
+    <div class="recording-summary-stage w-full z-20 px-2 flex items-center justify-center gap-1.5">
+      <button id="prev-record-btn" type="button" aria-label="Bản ghi trước" class="liquid-icon-btn w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+      </button>
+      <div id="active-record-card" class="liquid-glass-card rounded-3xl p-4 flex-1 min-w-0 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col items-start gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-[11px] font-medium text-light-primary border border-white">
+                <span class="w-1.5 h-1.5 rounded-full bg-light-primary"></span>
+                <span id="summary-badge-text"></span>
+              </span>
+              <span id="summary-duration" class="font-mono text-[11px] tabular-nums text-light-on-surface-variant bg-white/55 rounded-full px-2 py-0.5 border border-white/80">00:00</span>
+            </div>
+            <div id="summary-mode-toggle" class="mode-pill-toggle" data-mode="text" role="group" aria-label="Chuyển chế độ hiển thị">
+              <button id="mode-text-btn" type="button" class="mode-pill-btn" aria-pressed="true">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">notes</span>
+                <span>Văn bản</span>
+              </button>
+              <button id="mode-wave-btn" type="button" class="mode-pill-btn" aria-pressed="false">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">graphic_eq</span>
+                <span>Waveform</span>
+              </button>
+            </div>
+          </div>
+          <button id="quick-play-btn" type="button" aria-label="Nghe lại" title="Nghe lại" class="quick-play-hero-btn w-14 h-14 rounded-full shrink-0 inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="quick-play-icon" class="material-symbols-outlined text-[28px]" aria-hidden="true">play_arrow</span>
+          </button>
+        </div>
+        <div id="summary-view-stage" class="summary-view-stage" data-view="text">
+          <div id="transcript-view" class="summary-view-pane rounded-2xl bg-white/55 border border-white/85 p-3">
+            <textarea id="transcript-editor" rows="3" spellcheck="false" aria-label="Nội dung nhận dạng từ bản ghi" class="w-full h-full bg-transparent border-0 p-0 resize-none text-body-md font-display font-semibold text-light-on-surface focus:ring-0 focus:outline-none leading-snug"></textarea>
+          </div>
+          <div id="waveform-view" class="summary-view-pane rounded-2xl bg-white/55 border border-white/85 p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] text-light-on-surface-variant">
+              <span>Kéo trái / phải để tua</span>
+              <span id="scrub-time-readout" class="font-mono tabular-nums text-light-primary font-medium">00:00 / 00:00</span>
+            </div>
+            <div id="waveform-scrub-viewport" class="waveform-scrub-viewport" role="slider" aria-label="Vị trí phát âm thanh" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <div class="waveform-center-playhead" aria-hidden="true"></div>
+              <div id="waveform-scrub-track" class="waveform-scrub-track"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="quick-tts-btn" type="button" aria-label="Nghe đọc văn bản" title="Nghe đọc văn bản" class="liquid-icon-btn w-10 h-10 rounded-full shrink-0 inline-flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">volume_up</span>
+            </button>
+            <div id="record-share-wrap" class="relative">
+              <button id="share-record-btn" type="button" aria-label="Chia sẻ và tải về bản ghi" aria-expanded="false" aria-haspopup="true" title="Chia sẻ" class="liquid-icon-btn w-10 h-10 rounded-full shrink-0 inline-flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              </button>
+              <div id="record-share-popover" class="feature-popover record-share-popover" role="menu" aria-label="Tùy chọn chia sẻ và tải về" aria-hidden="true">
+                <button type="button" class="record-share-item" data-share-action="link" role="menuitem">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">link</span>
+                  <span class="truncate">Chia sẻ liên kết</span>
+                </button>
+                <button type="button" class="record-share-item" data-share-action="audio" role="menuitem">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">download</span>
+                  <span class="truncate">Tải về âm thanh (.wav)</span>
+                </button>
+                <button type="button" class="record-share-item" data-share-action="text" role="menuitem">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">description</span>
+                  <span class="truncate">Tải về văn bản (.txt)</span>
+                </button>
+                <button type="button" class="record-share-item" data-share-action="copy" role="menuitem">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">content_copy</span>
+                  <span class="truncate">Sao chép nội dung</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="record-list-btn" type="button" aria-label="Mở danh sách bản ghi" aria-expanded="false" class="liquid-icon-btn rounded-full px-3 py-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">format_list_bulleted</span>
+              <span>Danh sách</span>
+            </button>
+            <span id="record-counter" class="font-mono text-[11px] tabular-nums text-light-on-surface-variant"></span>
+          </div>
+        </div>
+      </div>
+      <div id="add-record-card" hidden class="liquid-glass-card rounded-3xl p-4 flex-1 min-w-0 h-[254px] flex flex-col items-center justify-center gap-3">
+        <button id="big-plus-btn" type="button" aria-label="Tạo bản ghi âm mới" class="big-plus-orb rounded-full flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[42px]" aria-hidden="true">add</span>
+        </button>
+        <span class="text-label-lg font-medium text-light-on-surface-variant">Thêm bản ghi mới</span>
+      </div>
+      <button id="next-record-btn" type="button" aria-label="Bản ghi tiếp theo" class="liquid-icon-btn w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
+    <div id="record-list-panel" class="record-list-panel" role="dialog" aria-label="Danh sách các bản ghi" aria-hidden="true">
+      <div class="record-list-header">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">format_list_bulleted</span>
+          <span class="font-display text-label-lg font-semibold text-light-on-surface truncate">Danh sách bản ghi</span>
+        </div>
+        <button id="record-list-close" type="button" aria-label="Đóng danh sách bản ghi" class="liquid-icon-btn w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface-variant hover:text-light-primary cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="record-list-items" class="record-list-items"></div>
+    </div>
+    <div id="voice-control-wrapper" class="is-listening-wrapper absolute flex items-center justify-center z-30">
+      <div class="ripple-ring rounded-full absolute z-0" aria-hidden="true"></div>
+      <div class="glass-layer-outer rounded-full flex items-center justify-center relative z-0"></div>
+      <div class="glass-stage-bg rounded-full absolute z-20 flex items-center justify-center pointer-events-none" aria-hidden="true">
+        <span class="glass-specular-arc rounded-full absolute left-1/2 -translate-x-1/2"></span>
+      </div>
+      <div class="waveform-stage absolute z-30 flex flex-col items-center justify-center gap-gutter-md" aria-hidden="true">
+        <span id="recording-timer" class="font-mono text-label-lg font-medium tabular-nums text-light-primary tracking-wider">00:00</span>
+        <div class="flex items-center justify-center gap-gutter-sm">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+        </div>
+      </div>
+      <button id="mic-button" type="button" aria-label="Bắt đầu ghi âm giọng nói" aria-pressed="false" class="mic-trigger-btn rounded-full absolute z-30 flex items-center justify-center text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-4 cursor-pointer">
+        <span id="mic-icon" class="material-symbols-outlined mic-glyph relative z-10" aria-hidden="true">mic</span>
+      </button>
+    </div>
+    <div class="upload-dock">
+      <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+      <button id="upload-audio-btn" type="button" aria-label="Tải lên tệp âm thanh" class="liquid-icon-btn rounded-full px-4 py-2 inline-flex items-center gap-2 text-label-lg font-medium text-light-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+        <span>Tải tệp lên</span>
+      </button>
+    </div>
+  </main>
+</template>
 
-  <section id="vocode">
-    <h2>Đổi giọng</h2>
-    <p>Tách bản ghi thành cao độ và LPC, đổi cao độ rồi dựng lại.</p>
-    <label>Cao độ <input id="pitch" type="range" step="0.1" value="1.4"></label>
-    <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
-    <output aria-live="polite"></output>
-    <audio controls hidden></audio>
-  </section>
-
-  <section id="classify">
-    <h2>Phân loại âm thanh động vật và nhiễu</h2>
-    <div id="sounds"></div>
-    <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
-    <output aria-live="polite"></output>
-  </section>
-</main>
-<script>
-const $ = (selector, root = document) => root.querySelector(selector);
-
-function show(section, text, detail = "", error = false) {
-  const output = $("output", section);
-  output.className = error ? "error" : "";
-  const strong = document.createElement("strong");
-  strong.textContent = text;
-  output.replaceChildren(strong, document.createElement("br"), detail);
-}
-
-async function request(url, options) {
-  const response = await fetch(url, options);
-  if (response.ok) return response;
-  const body = await response.json().catch(() => ({}));
-  throw new Error(typeof body.detail === "string" ? body.detail : "Yêu cầu không hợp lệ");
-}
-
-async function play(section, response) {
-  const player = $("audio", section);
-  URL.revokeObjectURL(player.src);
-  player.src = URL.createObjectURL(await response.blob());
-  player.hidden = false;
-  show(section, "Đã xong");
-  player.play().catch(() => {});  // trình duyệt có thể chặn tự phát
-}
-
-const handlers = {
-  async recognize(section, body) {
-    const result = await (await request("/api/recognize", { method: "POST", body })).json();
-    const rows = [["Câu nghe được, theo mạng có sẵn", result.neural || "không nghe ra"],
-                  ["Câu nghe được, theo HMM tự huấn luyện", result.hmm || "không nghe ra"],
-                  ["Lệnh khớp, theo HMM tự huấn luyện", result.command || "không khớp lệnh nào"]];
-    const list = document.createElement("dl");
-    for (const [name, value] of rows) {
-      const term = document.createElement("dt"), detail = document.createElement("dd");
-      term.textContent = name; detail.textContent = value;
-      list.append(term, detail);
-    }
-    $("output", section).className = "";
-    $("output", section).replaceChildren(list);
-  },
-  async vocode(section, body) {
-    await play(section, await request(`/api/vocode?pitch=${$("#pitch").value}`, { method: "POST", body }));
-  },
-  async classify(section, body) {
-    const result = await (await request("/api/classify", { method: "POST", body })).json();
-    if (result.speech) {
-      show(section, "Tiếng người nói", "Mục này chỉ phân loại động vật và tiếng ồn. Hãy dùng mục Nhận dạng tiếng nói.");
-      return;
-    }
-    show(section, result.label, `Nhóm: ${result.group}. Gần nhất: ${result.candidates.join(", ")}`);
-  },
-};
-
-async function send(section, blob) {
-  const body = new FormData();
-  body.append("file", blob, "audio.wav");
-  show(section, "Đang xử lý…");
-  try { await handlers[section.id](section, body); }
-  catch (error) { show(section, error.message, "", true); }
-}
-
-function encodeWav(chunks, rate) {
-  const samples = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  const view = new DataView(new ArrayBuffer(44 + samples * 2));
-  const text = (at, value) => [...value].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-  text(0, "RIFF"); view.setUint32(4, 36 + samples * 2, true); text(8, "WAVEfmt ");
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
-  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-  text(36, "data"); view.setUint32(40, samples * 2, true);
-  let at = 44;
-  for (const chunk of chunks) for (const x of chunk) {
-    view.setInt16(at, Math.max(-1, Math.min(1, x)) * 32767, true); at += 2;
-  }
-  return new Blob([view], { type: "audio/wav" });
-}
-
-const worklet = URL.createObjectURL(new Blob([`
-  registerProcessor("tap", class extends AudioWorkletProcessor {
-    process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; }
-  });`], { type: "text/javascript" }));
-
-let active = null, options = { record_seconds: 60 };
-async function toggleRecording(button) {
-  if (active) {
-    if (active.button === button) active.stop();
-    return;
-  }
-  const section = button.closest("section");
-  active = { button, stop() {} };
-  try {
-    // Trình duyệt lọc nhiễu và tăng âm giúp nghe rõ tiếng nói, nhưng sẽ xoá mất
-    // chính âm thanh cần phân loại.
-    const clean = section.id !== "classify";
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { noiseSuppression: clean, echoCancellation: false, autoGainControl: clean } });
-    const context = new AudioContext(), chunks = [];
-    await context.audioWorklet.addModule(worklet);
-    const node = new AudioWorkletNode(context, "tap");
-    node.port.onmessage = (event) => chunks.push(event.data);
-    context.createMediaStreamSource(stream).connect(node);
-    const timer = setTimeout(() => active?.stop(), options.record_seconds * 1000);
-    active.stop = () => {
-      clearTimeout(timer);
-      stream.getTracks().forEach((track) => track.stop());
-      context.close();
-      active = null;
-      button.textContent = "Ghi âm"; button.classList.remove("recording");
-      send(section, encodeWav(chunks, context.sampleRate));
-    };
-    button.textContent = "Dừng"; button.classList.add("recording");
-    show(section, "Đang ghi…");
-  } catch {
-    active = null;
-    show(section, "Không dùng được micro. Hãy cấp quyền hoặc chọn tệp.", "", true);
-  }
-}
-
-document.querySelectorAll("[data-record]").forEach((button) =>
-  button.addEventListener("click", () => toggleRecording(button)));
-document.querySelectorAll("input[type=file]").forEach((input) =>
-  input.addEventListener("change", () => {
-    if (input.files[0]) send(input.closest("section"), input.files[0]);
-    input.value = "";
-  }));
-$("#speak").addEventListener("click", async (event) => {
-  const section = $("#synthesize"), button = event.currentTarget;
-  button.disabled = true;
-  show(section, "Đang xử lý…");
-  try {
-    await play(section, await request("/api/synthesize", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: $("#text").value, voice: $("#voice").value,
-                             speed: +$("#speed").value, pitch: +$("#voice-pitch").value }) }));
-  } catch (error) { show(section, error.message, "", true); }
-  button.disabled = false;
-});
-fetch("/api/options").then((r) => r.json()).then((loaded) => {
-  options = loaded;
-  $("#commands").textContent = options.commands.join(", ");
-  $("#text").maxLength = options.max_characters;
-  $("#voice").replaceChildren(...Object.entries(options.voices).map(([id, label]) => new Option(label, id)));
-  for (const id of ["#speed", "#voice-pitch", "#pitch"]) [$(id).min, $(id).max] = options.ratio_range;
-  $("#sounds").replaceChildren(...Object.entries(options.sounds).map(([group, names]) => {
-    const line = document.createElement("p");
-    line.textContent = `Nhóm ${group}: ${names.join(", ")}.`;
-    return line;
-  }));
-});
-</script>
+<template id="record-row">
+  <button type="button" class="record-list-row">
+    <span class="flex items-center gap-2.5 md:gap-3 min-w-0 flex-1">
+      <span class="record-list-icon-badge">
+        <span data-icon class="material-symbols-outlined text-[15px] md:text-[16px] text-light-primary" aria-hidden="true"></span>
+      </span>
+      <span data-name class="text-label-lg font-medium text-light-on-surface truncate"></span>
+    </span>
+    <span data-time class="font-mono text-[11px] tabular-nums text-light-on-surface-variant shrink-0"></span>
+  </button>
+</template>
+</body>
 </html>

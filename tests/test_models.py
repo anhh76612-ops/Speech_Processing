@@ -1,5 +1,6 @@
 """Kiểm tra mô hình đã huấn luyện và API, không cần tải bộ dữ liệu."""
 import io
+import re
 
 import av
 import numpy as np
@@ -106,6 +107,32 @@ def test_api_classify_and_vocode():
     noise = 0.3 * np.random.default_rng(0).standard_normal(16000)
     assert client.post("/api/classify", files=wav(noise)).json()["label"] in {*NAMES.values(), OTHER}
     assert client.post("/api/vocode?pitch=1.2", files=wav(noise)).status_code == 200
+
+
+def test_page_and_its_files_are_served_locally():
+    """Trang phải chạy được khi không có mạng, nên mọi tệp nằm trong web/static."""
+    page = client.get("/").text
+    assert "http" not in page.replace("http-equiv", "")
+    for path in re.findall(r'(?:href|src)="(static/[^"]+)"', page):
+        response = client.get(f"/{path}")
+        assert response.status_code == 200, path
+        for font in re.findall(r"url\((fonts/[^)]+)\)", response.text):
+            assert client.get(f"/static/{font}").status_code == 200, font
+
+
+@needs_pretrained
+def test_api_classify_reports_shares():
+    noise = 0.3 * np.random.default_rng(0).standard_normal(16000 * 3)
+    result = client.post("/api/classify", files=wav(noise)).json()
+    assert not result["speech"] and result["shares"]["voice"] == 0
+    assert sum(result["shares"].values()) == 100
+
+    text = "hôm nay trời nắng đẹp chúng tôi đi học ở trường đại học"
+    spoken = client.post("/api/synthesize", json={"text": text, "voice": "co_san"})
+    files = {"file": ("a.wav", spoken.content, "audio/wav")}
+    result = client.post("/api/classify", files=files).json()
+    assert result["speech"] and result["shares"]["voice"] > 80
+    assert sum(result["shares"].values()) == 100
 
 
 @pytest.mark.parametrize("path", ["recognize", "classify", "vocode"])

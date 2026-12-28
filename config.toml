@@ -133,6 +133,8 @@ seed = 0
 
 [speech_detector]
 min_distinct_words = 3   # nghe ra ít nhất từng này từ khác nhau thì coi là tiếng người nói
+quiet_db = 30            # khung nhỏ hơn khung to nhất từng này dB thì coi là khoảng lặng
+word_reach_seconds = 0.4 # quanh thời điểm của một mảnh từ, từng này giây là lời nói
 
 [web]
 max_upload_mb = 10
