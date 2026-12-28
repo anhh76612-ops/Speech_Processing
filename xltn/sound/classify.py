@@ -16,8 +16,8 @@ from sklearn.svm import SVC
 
 from .. import audio
 from ..config import MODELS
-from .features import CLIP_FRAMES, RATE, extract, fit_length, log_mel
-from .labels import ANIMALS, GROUP_OF, NAMES, OTHER
+from .features import CLIP_FRAMES, RATE, SETTINGS, extract, fit_length, log_mel
+from .labels import ANIMALS, GROUP_OF, GROUPS, NAMES, OTHER
 
 MODEL = MODELS / "sound"
 
@@ -69,18 +69,24 @@ def probabilities(signal: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def classify(signal: np.ndarray, top: int = 3) -> dict:
     """`signal` là float mono ở tần số `RATE`. Các lớp xếp theo mức khớp giảm dần.
 
-    `animal` là xác suất gộp của các lớp động vật.
+    `score` là xác suất của loại khớp nhất, `animal` là xác suất gộp của các lớp động vật,
+    `best` là loại khớp nhất trong từng nhóm. `key` là tên lớp trong ESC-50.
     """
     classes, scores = probabilities(signal)
     known = np.isin(classes, list(NAMES))
-    order = [i for i in np.argsort(scores)[::-1] if known[i]][:top]
-    label = str(classes[order[0]])
-    other = bool(scores[~known].sum() >= _load()[0]["other_threshold"])
-    return {"group": OTHER if other else GROUP_OF[label],
-            "label": OTHER if other else NAMES[label],
-            "candidates": [NAMES[str(classes[i])] for i in order],
-            "animal": float(sum(score for name, score in zip(classes, scores)
-                                if GROUP_OF.get(str(name)) == ANIMALS))}
+    order = [i for i in np.argsort(scores)[::-1] if known[i]]
+    keys = [str(classes[i]) for i in order]
+    other = bool((~known).any() and scores[~known].sum() >= _load()[0]["other_threshold"])
+    score = float(scores[order[0]])
+    return {"group": OTHER if other else GROUP_OF[keys[0]],
+            "label": OTHER if other else NAMES[keys[0]],
+            "key": None if other else keys[0],
+            "score": score,
+            "sure": other or score >= SETTINGS["sure_above"],
+            "candidates": [NAMES[key] for key in keys[:top]],
+            "best": {group: {"key": key, "label": NAMES[key]}
+                     for group in GROUPS for key in [next(k for k in keys if GROUP_OF[k] == group)]},
+            "animal": float(sum(scores[i] for i, key in zip(order, keys) if GROUP_OF[key] == ANIMALS))}
 
 
 if __name__ == "__main__":

@@ -70,7 +70,12 @@ def test_silence_is_not_a_command():
 
 
 def test_sound_model_knows_every_label():
-    assert set(NAMES) < set(_load()[1].classes_)
+    assert set(NAMES) <= set(_load()[1].classes_)
+
+
+def test_every_sound_has_a_picture():
+    for label in NAMES:
+        assert client.get(f"/static/sounds/{label}.svg").status_code == 200, label
 
 
 def test_options_come_from_config():

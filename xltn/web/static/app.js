@@ -2,7 +2,9 @@
 import { describe, record } from "./audio.js";
 import { Bubbles } from "./bubbles.js";
 import { Cards } from "./cards.js";
+import { Guide } from "./guide.js";
 import { setupTheme } from "./theme.js";
+import { setupTooltip } from "./tooltip.js";
 
 // Khoảng cách riêng của từng bản, lấy từ thiết kế.
 // Tốc độ bong bóng tính bằng px mỗi giây, nhanh hơn thiết kế để không giống quay chậm.
@@ -11,6 +13,7 @@ const LAYOUTS = {
     sweep: true, slide: 44, barStep: 9, barHeights: [16, 90],
     speechBadge: "Giọng nói tiếng Việt",
     bubbles: { edge: 16, speed: { start: 62, min: 42, max: 105, sway: 80 } },
+    menu: { edge: 12, wobble: 0.5, speed: { start: 40, min: 24, max: 62, sway: 44 } },
     cards: {
       holdWires: true, plugReach: 54, plugSway: 0.06, throwSpeed: 26, hang: 16,
       topPlug: 47, topLift: 2, topCord: 18, sideGap: 7, sidePlug: 74, sideCord: 52,
@@ -22,6 +25,7 @@ const LAYOUTS = {
     sweep: false, slide: 32, barStep: 7.5, barHeights: [14, 70],
     speechBadge: "Giọng nói",
     bubbles: { edge: 10, speed: { start: 42, min: 30, max: 72, sway: 52 } },
+    menu: { edge: 6, wobble: 0.5, speed: { start: 26, min: 15, max: 42, sway: 28 } },
     cards: {
       holdWires: false, plugReach: 44, plugSway: 0.08, throwSpeed: 24, hang: 14,
       topPlug: 36, topLift: 3, topCord: 14, sideGap: 6, sidePlug: 46, sideCord: 30,
@@ -33,6 +37,13 @@ const LAYOUTS = {
 const BARS = 48;
 // Rời trang chính sau khi bong bóng được bấm đã rách gần hết.
 const LEAVE_MS = 260;
+// Trang bản ghi hiện xong thì mới thả bong bóng chức năng và bắt đầu hướng dẫn.
+const ARRIVE_MS = 700;
+const MENU_BACK_SECONDS = 3;  // đóng danh sách chức năng bao lâu thì bong bóng hiện lại
+const MENU_SHY = 44;          // px; bong bóng chức năng bắt đầu né các thẻ từ khoảng cách này
+// Bộ gõ tiếng Việt có lúc xoá hết chữ rồi gõ lại, nên phải trống đủ lâu mới coi là người dùng xoá.
+const EMPTY_MS = 350;
+const NAMED_SHARE = 5;  // %; nhiễu hoặc động vật chiếm từ chừng này trở lên mới ghi rõ là tiếng gì
 
 const body = document.body;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +52,9 @@ const options = { voices: {}, record_seconds: 60, max_characters: 1000 };
 
 // Dữ liệu sống ngoài khuôn, nên đổi bề ngang cửa sổ không làm mất bản ghi.
 const state = {
-  recordings: [], index: 0, mode: "text", voice: null, pitch: 1, speed: 1,
+  recordings: [], index: 0, mode: "text", listKind: "recorded",
+  draft: null,  // văn bản đang nhập, chưa thành bản ghi; nằm ở chỗ thẻ dấu cộng, tức index ngoài danh sách
+  voice: null, pitch: 1, speed: 1,
   connected: { asr: false, sound: false, tts: false },
   recorder: null,  // { stop, startedAt } khi đang ghi
 };
@@ -49,7 +62,10 @@ const player = new Audio();
 let playing = null;  // { recording, kind: "record" | "speech" } của tệp đang nạp trong player
 let view = null;
 
-const current = () => state.recordings[state.index];
+const current = () => state.recordings[state.index] ?? state.draft;
+const kindOf = ({ source }) => (source === "text" ? "spoken" : "recorded");
+/** Chữ trong ô đã khác nội dung gốc, tức là khác với câu nghe được trong bản ghi. */
+const edited = ({ transcript, original }) => Boolean(transcript.trim()) && transcript.trim() !== original.trim();
 const clock = (seconds) => [seconds / 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -79,9 +95,14 @@ function upload(url, blob) {
 
 // ---- Bản ghi ----
 
-function addRecording(fields) {
-  const recording = { createdAt: new Date(), transcript: "", audio: null, duration: 0, levels: null,
-                      progress: 0, voiced: {}, ...fields };
+/** `transcript` là chữ trong ô, sửa được. `original` là câu nhận dạng được, hoặc câu đã đọc thành tiếng. */
+const makeRecording = (fields) => ({ transcript: "", original: "", audio: null, duration: 0, levels: null,
+                                     progress: 0, voiced: {}, ...fields });
+
+function addRecording(recording) {
+  const prefix = { mic: "Ghi âm", text: "Giọng tạo" }[recording.source];
+  recording.name ??= `${prefix} #${state.recordings.filter(({ source }) => source === recording.source).length + 1}`;
+  recording.createdAt = new Date();
   state.recordings.unshift(recording);
   state.index = 0;
   return recording;
@@ -93,30 +114,41 @@ async function setAudio(recording, blob) {
   Object.assign(recording, await describe(blob, BARS).catch(() => ({ duration: 0, levels: null })));
 }
 
-/** Nhận dạng và phân loại cùng lúc; phần nào xong trước hiện trước. */
+const picture = (key) => `static/sounds/${key}.svg`;
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+/** Tiếng động trong bản ghi không có lời nói, hoặc null khi có người nói. */
+const soundOnly = (recording) => (recording.sound && !recording.sound.speech ? recording.sound : null);
+/** Tên tiếng động để hiện ra: nói "có thể" khi bộ phân loại không chắc. */
+const soundName = ({ key, label, sure }) => (!key ? capital(label) : sure ? `Tiếng ${label}` : `Có thể là tiếng ${label}`);
+
+/** Nhận dạng và phân loại cùng lúc. Đợi cả hai mới hiện chữ, vì bộ nhận dạng chép cả tiếng động thành chữ. */
 async function analyze(recording) {
   recording.busy = true;
   view.show();
   const errors = new Set();
+  let recognized = null;
   await Promise.all([
     upload("/api/recognize", recording.audio).then((r) => r.json()).then((result) => {
-      recording.recognized = result;
-      if (!recording.transcript && result.neural) recording.transcript = result.neural[0].toUpperCase() + result.neural.slice(1);
-      view.show();
+      recognized = result;
     }).catch((error) => errors.add(error.message)),
     upload("/api/classify", recording.audio).then((r) => r.json()).then((result) => {
       recording.sound = result;
       view.show();
     }).catch((error) => errors.add(error.message)),
   ]);
+  if (recognized && !soundOnly(recording)) {
+    recording.recognized = recognized;
+    if (recognized.neural) recording.original = capital(recognized.neural);
+    if (!recording.transcript) recording.transcript = recording.original;
+  }
   recording.busy = false;
   recording.failed = errors.size > 0;
   view.show();
   if (errors.size) notify([...errors].join(". "));
 }
 
-async function openAudio(blob, name, source) {
-  const recording = addRecording({ name, source });
+async function openAudio(blob, source, name) {
+  const recording = addRecording(makeRecording({ name, source }));
   await setAudio(recording, blob);
   await analyze(recording);
 }
@@ -132,8 +164,7 @@ const synthesized = (text) => request("/api/synthesize", {
 async function audioOf(recording) {
   const { pitch, speed } = state;
   if (recording.source === "text") {
-    const text = recording.transcript.trim(), key = JSON.stringify([text, state.voice, pitch, speed]);
-    if (!text) throw new Error("Hãy nhập câu cần đọc.");
+    const text = recording.original, key = JSON.stringify([text, state.voice, pitch, speed]);
     if (recording.key !== key) {
       await setAudio(recording, await synthesized(text));
       recording.key = key;
@@ -177,7 +208,7 @@ async function playRecording() {
 
 async function readAloud() {
   const recording = current(), text = recording.transcript.trim();
-  if (recording.source === "text") { await playRecording(); return; }
+  if (recording.source === "text" && !edited(recording)) { await playRecording(); return; }
   if (!text) throw new Error("Chưa có văn bản để đọc.");
   load(await synthesized(text), { recording, kind: "speech" });
   await player.play();
@@ -209,29 +240,46 @@ function mount(name) {
   const card = $("#active-record-card"), addCard = $("#add-record-card"), editor = $("#transcript-editor");
   const playButton = $("#quick-play-btn"), readButton = $("#quick-tts-btn");
   const popovers = [];
-  const cardAt = (index) => (index < 0 || index >= state.recordings.length ? addCard : card);
+  const draftLine = $("#draft-line"), draftInput = $("#draft-input"), restoreButton = $("#restore-btn");
+  const cardAt = (index) => (state.recordings[index] ?? state.draft ? card : addCard);
   let sliding = null;
 
   // -- Bong bóng và giao diện sáng tối --
 
   const canvas = $(".bubble-canvas"), title = $(".title-display-font"), dock = $(".upload-dock");
-  const obstacles = () => {
-    const box = canvas.getBoundingClientRect(), round = mic.getBoundingClientRect();
-    const rectangle = (element) => {
-      const { left, right, top, bottom } = element.getBoundingClientRect();
-      return { left: left - box.left, right: right - box.left, top: top - box.top, bottom: bottom - box.top };
-    };
-    return [rectangle(title), rectangle(dock),
-            { x: round.left + round.width / 2 - box.left, y: round.top + round.height / 2 - box.top, radius: round.width / 2 }];
+  const homeButton = $("#back-home-btn"), menuButton = $("#feature-menu-btn");
+  // Hai canvas bong bóng cùng phủ kín khung nên dùng chung gốc toạ độ.
+  const rectangle = (element) => {
+    const box = canvas.getBoundingClientRect(), { left, right, top, bottom } = element.getBoundingClientRect();
+    return { left: left - box.left, right: right - box.left, top: top - box.top, bottom: bottom - box.top };
   };
-  let bubbles;
-  const isDark = setupTheme(root, { sweep: layout.sweep, still, bubbles: () => bubbles, signal });
-  bubbles = new Bubbles($("#feature-bubbles-stage"), canvas, { ...layout.bubbles, obstacles, isDark, still, signal });
-  on($("#theme-toggle-btn"), "click", () => bubbles.draw());
+  const circle = (element) => {
+    const { left, right, top, bottom } = rectangle(element);
+    return { x: (left + right) / 2, y: (top + bottom) / 2, radius: (right - left) / 2 };
+  };
+  // Bong bóng chức năng vỡ khi chạm thẻ hoặc chạm giắc đang kéo, còn chạm nút thì chỉ nảy ra.
+  const menuObstacles = () => {
+    const sharp = [...root.querySelectorAll(".floating-card"), card.hidden ? addCard : card]
+      .map((element) => ({ ...rectangle(element), sharp: true, shy: MENU_SHY }));
+    if (!addCard.hidden) sharp.push({ ...rectangle(draftLine), sharp: true, shy: MENU_SHY });
+    if (cards.dragging) {
+      const box = canvas.getBoundingClientRect();
+      sharp.push({ x: cards.dragging[0] - box.left, y: cards.dragging[1] - box.top, radius: 12, sharp: true });
+    }
+    const soft = [title, $("#theme-toggle-btn"), $("#prev-record-btn"), $("#next-record-btn")].map(rectangle);
+    return [...sharp, ...[...soft, circle(mic), rectangle(dock), circle(homeButton)].map((block) => ({ ...block, soft: true }))];
+  };
+  let bubbles, menu, cards;
+  const isDark = setupTheme(root, { sweep: layout.sweep, still, bubbles: () => [bubbles, menu], signal });
+  bubbles = new Bubbles($("#feature-bubbles-stage"), canvas, {
+    ...layout.bubbles, obstacles: () => [rectangle(title), rectangle(dock), circle(mic)], isDark, still, signal });
+  menu = new Bubbles($("#menu-stage"), $(".menu-canvas"), { ...layout.menu, obstacles: menuObstacles, isDark, still, signal });
+  on($("#theme-toggle-btn"), "click", () => { bubbles.draw(); menu.draw(); });
+  const guide = new Guide(root, { isDark, still, signal });
 
   // -- Thẻ nổi và dây --
 
-  const cards = new Cards(root, {
+  cards = new Cards(root, {
     size: layout.cards, connected: state.connected, signal,
     central: () => (card.hidden ? addCard : card), sliding: () => sliding !== null,
     onConnect: (key) => { if (key === "tts") changeVoice(); },
@@ -267,14 +315,14 @@ function mount(name) {
     const label = options.voices[state.voice];
     if (label) {
       $("#voice-name").textContent = label.split(/[(,]/)[0].trim();
-      $("#voice-btn").title = `${label}. Bấm để đổi giọng đọc.`;
+      $("#voice-btn").dataset.tip = `${label}. Bấm để đổi giọng đọc.`;
     }
     const wer = $("#asr-wer");
     if (wer && options.wer) {
       wer.textContent = `WER ${(options.wer * 100).toLocaleString("vi", { maximumFractionDigits: 1 })}%`;
-      wer.title = "Tỷ lệ từ sai của Zipformer trên bản ghi giọng thật (results/tts.json)";
+      wer.dataset.tip = "Tỷ lệ từ sai của Zipformer trên bản ghi giọng thật (results/tts.json)";
     }
-    editor.maxLength = options.max_characters;
+    editor.maxLength = draftInput.maxLength = options.max_characters;
   }
 
   // -- Thẻ bản ghi --
@@ -290,13 +338,15 @@ function mount(name) {
   const trackWidth = (BARS - 1) * layout.barStep;
 
   function badge({ source, name: file, sound, busy: working, failed }) {
-    if (source === "text") return "Văn bản cần đọc";
-    if (sound) return sound.speech ? `${layout.speechBadge} · ${sound.shares.voice}%` : sound.label[0].toUpperCase() + sound.label.slice(1);
+    if (source === "text") return file;
+    if (sound) return sound.speech ? `${layout.speechBadge} · ${sound.shares.voice}%` : soundName(sound);
     if (working) return "Đang nhận dạng…";
     return failed ? "Chưa xử lý được" : file;
   }
 
-  function placeholder({ source, busy: working, failed }) {
+  function placeholder({ source, original, sound, busy: working, failed }) {
+    if (original) return original;
+    if (sound && !sound.speech) return "Nhập văn bản để tạo giọng đọc…";
     if (source === "text") return "Nhập câu cần đọc…";
     if (failed) return "Chưa nhận dạng được bản ghi này";
     return working ? "Đang nghe bản ghi…" : "Không nghe ra câu nào";
@@ -304,21 +354,37 @@ function mount(name) {
 
   function show() {
     const recording = current();
-    body.classList.toggle("has-recordings", state.recordings.length > 0);
+    body.classList.toggle("has-recordings", state.recordings.length > 0 || Boolean(state.draft));
     card.hidden = !recording;
+    card.classList.toggle("is-draft", recording !== null && recording === state.draft);
     addCard.hidden = Boolean(recording);
     showCards(recording);
     showList();
     if (!recording) return;
-    $("#summary-badge-text").textContent = badge(recording);
+    if (recording !== state.draft) $("#summary-badge-text").textContent = badge(recording);
     $("#summary-duration").textContent = clock(Math.round(recording.duration));
     $("#record-counter").textContent = `${state.index + 1} / ${state.recordings.length}`;
     if (editor.value !== recording.transcript) editor.value = recording.transcript;
     editor.placeholder = placeholder(recording);
+    restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
+    showSound(recording);
     const [low, high] = layout.barHeights;
     bars.forEach((bar, i) => { bar.style.height = `${low + (high - low) * (recording.levels?.[i] ?? 0)}px`; });
     showProgress();
     showPlayer();
+  }
+
+  /** Không có lời nói thì ô văn bản hiện hình của tiếng động. Bấm vào ô vẫn gõ chữ được. */
+  function showSound(recording) {
+    const sound = soundOnly(recording), panel = $("#sound-view");
+    panel.hidden = !sound || Boolean(recording.transcript);
+    $("#transcript-view").classList.toggle("has-sound", !panel.hidden);
+    if (panel.hidden) return;
+    const image = $("#sound-picture");
+    image.hidden = !sound.key;
+    if (sound.key && image.getAttribute("src") !== picture(sound.key)) image.src = picture(sound.key);
+    $("#sound-name").textContent = soundName(sound);
+    $("#sound-note").textContent = sound.sure ? "Bản ghi này không có lời nói" : `Cũng giống: ${sound.candidates.slice(1).join(", ")}`;
   }
 
   function showCards(recording) {
@@ -326,17 +392,23 @@ function mount(name) {
     const asr = $("#asr-result");
     asr.textContent = heard
       ? `Khẩu lệnh: ${heard.command ? `“${heard.command}”` : "không khớp"}. HMM nghe: “${heard.hmm || "không rõ"}”.`
-      : asrIntro;
-    asr.title = heard ? asr.textContent : "";
-    const label = sound && (sound.speech ? "tiếng người nói" : sound.label);
-    soundTitle.textContent = label ? label[0].toUpperCase() + label.slice(1) : soundIntro;
+      : recording && soundOnly(recording) ? "Bản ghi này không có lời nói để nhận dạng." : asrIntro;
+    asr.dataset.tip = heard ? asr.textContent : "";
+    soundTitle.textContent = !sound ? soundIntro : sound.speech ? "Tiếng người nói" : soundName(sound);
+    const icon = $("#sound-icon"), key = sound && !sound.speech && sound.key;
+    icon.hidden = !key;
+    if (key) icon.src = picture(key);
     soundTitle.hidden = !soundTitle.textContent.trim();
-    soundTitle.title = sound && !sound.speech ? `Gần nhất: ${sound.candidates.join(", ")}` : "";
+    soundTitle.dataset.tip = sound && !sound.speech ? `Gần nhất: ${sound.candidates.join(", ")}` : "";
     for (const part of ["voice", "noise", "animal"]) {
       if (!$(`#stat-${part}`)) continue;  // bản điện thoại không có dòng động vật
       const share = sound?.shares[part];
       $(`#stat-${part}`).textContent = share === undefined ? "–" : `${share}%`;
       $(`#bar-${part}`).style.width = `${share ?? 0}%`;
+      const group = { noise: "nhiễu", animal: "động vật" }[part];
+      if (!group) continue;
+      const found = share >= NAMED_SHARE ? sound.best[group].label : null;
+      $(`#name-${part}`).textContent = { noise: "Nhiễu nền", animal: "Động vật" }[part] + (found ? ` · ${found}` : "");
     }
   }
 
@@ -350,12 +422,13 @@ function mount(name) {
   }
 
   function showPlayer() {
+    $("#sound-view").classList.toggle("is-playing", !player.paused && playing?.recording === current());
     const active = !player.paused && playing?.recording === current() ? playing?.kind : null;
     $("#quick-play-icon").textContent = active === "record" ? "pause" : "play_arrow";
     readButton.firstElementChild.textContent = active === "speech" ? "pause" : "volume_up";
-    const label = active === "record" ? "Tạm dừng" : "Nghe lại";
+    const label = active === "record" ? "Tạm dừng" : current() === state.draft ? "Tạo giọng đọc và nghe" : "Nghe lại";
     playButton.setAttribute("aria-label", label);
-    playButton.title = label;
+    playButton.dataset.tip = label;
   }
 
   function seek(progress) {
@@ -367,10 +440,68 @@ function mount(name) {
     showProgress();
   }
 
-  on(editor, "input", () => { if (current()) current().transcript = editor.value; });
-  on(playButton, "click", () => {
-    if (!player.paused && playing?.kind === "record") player.pause();
-    else busy(playButton, playRecording);
+  let emptied;
+  on(editor, "input", () => {
+    const recording = current();
+    if (!recording) return;
+    recording.transcript = editor.value;
+    restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
+    showSound(recording);
+    clearTimeout(emptied);
+    if (recording === state.draft && !editor.value) {
+      emptied = setTimeout(() => { if (current() === state.draft && !editor.value) dropDraft(); }, EMPTY_MS);
+    }
+  });
+
+  function restore() {
+    const recording = current();
+    recording.transcript = recording.original;
+    show();
+    editor.focus({ preventScroll: true });
+    editor.setSelectionRange(editor.value.length, editor.value.length);
+  }
+  on(restoreButton, "click", restore);
+  on(editor, "keydown", (event) => {
+    if (event.key !== "Tab" || event.shiftKey || restoreButton.hidden) return;
+    event.preventDefault();
+    restore();
+  });
+
+  /** Đọc chữ trong ô thành một bản ghi mới. Bản ghi cũ, nếu có, lấy lại nội dung gốc của nó. */
+  async function createSpoken(from) {
+    const text = from.transcript.trim(), spoken = makeRecording({ source: "text", transcript: text, original: text });
+    if (!text) throw new Error("Hãy nhập câu cần đọc.");
+    await audioOf(spoken);
+    if (current() !== from) return;  // đã sang chỗ khác hoặc xoá bản nháp trong lúc chờ
+    if (from === state.draft) {
+      spoken.transcript = from.transcript;  // có thể vừa gõ thêm
+      state.draft = null;
+      addRecording(spoken);
+      show();
+    } else {
+      from.transcript = from.original;
+      addRecording(spoken);
+      state.index = state.recordings.indexOf(from);
+      showList();
+      await slideTo(0);
+    }
+    await playRecording();
+  }
+
+  on(playButton, "click", async () => {
+    if (!player.paused && playing?.kind === "record") { player.pause(); return; }
+    if (playButton.getAttribute("aria-busy") === "true") return;
+    const recording = current();
+    let create = recording === state.draft;
+    if (!create && edited(recording)) {
+      const answer = await guide.speak(playButton, {
+        say: ["Tạo bản ghi mới chứ?", "Chữ trong ô đã khác bản gốc. Máy sẽ đọc phần chữ mới thành một bản ghi riêng."],
+        choices: [["create", "Tạo bản ghi mới"], ["original", "Nghe bản gốc"]],
+      });
+      if (!answer || signal.aborted) return;
+      create = answer === "create";
+    }
+    busy(playButton, create ? () => createSpoken(recording) : playRecording);
   });
   on(readButton, "click", () => {
     if (!player.paused && playing?.kind === "speech") player.pause();
@@ -432,14 +563,86 @@ function mount(name) {
       if (error.name !== "AbortError") throw error;  // bị một lần chuyển khác thay thế
     }
   }
+
+  // -- Dòng nhập văn bản: gõ chữ thì nảy ra thành thẻ, xoá hết thì thu về --
+
+  let settle = null;  // dừng chuyển động đang dở
+
+  /** Kính chảy từ khung `from` sang khung `to` rồi nhún về chỗ; `leaving` mờ đi, `arriving` hiện ra. */
+  function morph(from, to, leaving, arriving, text) {
+    settle?.();
+    if (still) return;
+    const glass = document.createElement("div"), stage = $(".liquid-canvas");
+    glass.className = "morph morph-text liquid-glass-card";
+    glass.textContent = text;
+    stage.append(glass, leaving);
+    const opening = to.height > from.height, frames = [];
+    // Lò xo tắt dần. Bề ngang đi trước, chiều cao theo sau nên khung như rơi xuống rồi giãn ra.
+    const spring = (t) => (t <= 0 ? 0 : 1 - Math.exp(-6 * t) * Math.cos(10.5 * t));
+    for (let i = 0; i <= 45; i++) {
+      const t = i / 45 * 1.15, across = spring(t), down = spring(t - (opening ? 0.12 : 0));
+      const hop = Math.sin(Math.min(1, t / 0.24) * Math.PI) * -12;  // nhún lên trước khi đi
+      const at = (key, share) => from[key] + (to[key] - from[key]) * share;
+      const height = Math.max(24, at("height", down));
+      frames.push({ left: `${at("left", across)}px`, top: `${at("top", down) + hop}px`, width: `${at("width", across)}px`,
+                    height: `${height}px`, borderRadius: `${Math.min(24, height / 2)}px`,
+                    opacity: t < 0.62 ? 1 : Math.max(0, 1 - (t - 0.62) / 0.3) });
+    }
+    const animations = [
+      glass.animate(frames, { duration: 900, fill: "forwards" }),
+      leaving.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.94)" }], { duration: 240, easing: "ease-out", fill: "forwards" }),
+      ...arriving.map((element) => element.animate([{ opacity: 0 }, { opacity: 0, offset: 0.42 }, { opacity: 1 }], { duration: 760 })),
+    ];
+    settle = () => {
+      settle = null;
+      animations.forEach((animation) => animation.cancel());
+      glass.remove();
+      leaving.remove();
+    };
+    animations[0].finished.then(() => settle?.()).catch(() => {});
+  }
+
+  /** Bản sao đứng yên của thẻ sắp ẩn, để nó mờ dần thay vì biến mất ngay. */
+  function ghost(element) {
+    const copy = element.cloneNode(true), { left, top, width, height } = element.getBoundingClientRect();
+    copy.querySelector("#draft-line")?.remove();
+    copy.inert = true;
+    copy.classList.add("morph");
+    Object.assign(copy.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, maxWidth: "none" });
+    return copy;
+  }
+
+  function startDraft() {
+    const text = draftInput.value, from = draftLine.getBoundingClientRect(), leaving = ghost(addCard);
+    state.draft = makeRecording({ source: "text", transcript: text });
+    setMode("text");
+    show();
+    draftInput.value = "";
+    morph(from, card.getBoundingClientRect(), leaving, [card], text);
+    editor.focus({ preventScroll: true });
+    editor.setSelectionRange(text.length, text.length);
+  }
+
+  function dropDraft() {
+    const from = card.getBoundingClientRect(), leaving = ghost(card), typing = document.activeElement === editor;
+    state.draft = null;
+    show();
+    morph(from, draftLine.getBoundingClientRect(), leaving, [addCard], "");
+    if (typing) draftInput.focus({ preventScroll: true });
+  }
+
+  on(draftInput, "input", (event) => { if (draftInput.value && !event.isComposing) startDraft(); });
+  on(draftInput, "compositionend", () => { if (draftInput.value) startDraft(); });
+
   on($("#prev-record-btn"), "click", () => slideTo(Math.max(-1, state.index - 1)));
   on($("#next-record-btn"), "click", () => slideTo(Math.min(state.recordings.length, state.index + 1)));
   on($("#big-plus-btn"), "click", () => mic.click());
 
   // -- Các bảng nổi --
 
-  function popover(button, panel, { open } = {}) {
+  function popover(button, panel, { open, close } = {}) {
     const set = (shown) => {
+      if (!shown && panel.classList.contains("is-open")) close?.();
       panel.classList.toggle("is-open", shown);
       panel.setAttribute("aria-hidden", String(!shown));
       button.setAttribute("aria-expanded", String(shown));
@@ -449,7 +652,7 @@ function mount(name) {
       event.stopPropagation();
       const shown = !panel.classList.contains("is-open");
       closePopovers();
-      if (shown) open?.();
+      if (shown) open?.(event);
       set(shown);
     });
     on(panel, "click", (event) => event.stopPropagation());
@@ -464,38 +667,87 @@ function mount(name) {
     const { left, top, width, height } = (card.hidden ? addCard : card).getBoundingClientRect();
     for (const [side, value] of Object.entries({ left, top, width, height })) list.style[side] = `${Math.round(value)}px`;
   }
+  const tabs = [...root.querySelectorAll(".record-tab")];
   function showList() {
-    rows.replaceChildren(...state.recordings.map((recording, index) => {
+    const shown = state.recordings.filter((recording) => kindOf(recording) === state.listKind);
+    for (const tab of tabs) {
+      const count = state.recordings.filter((recording) => kindOf(recording) === tab.dataset.kind).length;
+      tab.querySelector("span").textContent = `· ${count}`;
+      tab.setAttribute("aria-selected", String(tab.dataset.kind === state.listKind));
+    }
+    rows.replaceChildren(...shown.map((recording) => {
       const row = document.querySelector("template#record-row").content.firstElementChild.cloneNode(true);
-      row.classList.toggle("is-active", index === state.index);
-      row.querySelector("[data-icon]").textContent = { mic: "mic", upload: "upload_file", text: "notes" }[recording.source];
+      row.classList.toggle("is-active", recording === current());
+      row.querySelector("[data-icon]").textContent = { mic: "mic", upload: "upload_file", text: "record_voice_over" }[recording.source];
+      const key = soundOnly(recording)?.key, image = row.querySelector("[data-picture]");
+      image.hidden = !key;
+      row.querySelector("[data-icon]").hidden = Boolean(key);
+      if (key) image.src = picture(key);
       row.querySelector("[data-name]").textContent = recording.name;
       row.querySelector("[data-time]").textContent = clock(recording.createdAt.getHours() * 60 + recording.createdAt.getMinutes());
-      row.addEventListener("click", () => slideTo(index));
+      row.addEventListener("click", () => slideTo(state.recordings.indexOf(recording)));
       return row;
     }));
+    if (shown.length) return;
+    const empty = document.createElement("p");
+    empty.className = "record-list-empty";
+    empty.textContent = state.listKind === "spoken" ? "Chưa có giọng nào được tạo từ văn bản." : "Chưa có bản ghi âm nào.";
+    rows.append(empty);
   }
-  popover($("#record-list-btn"), list, { open: placeList });
+  for (const tab of tabs) on(tab, "click", () => { state.listKind = tab.dataset.kind; showList(); });
+  popover($("#record-list-btn"), list, { open: () => {
+    if (current()) state.listKind = kindOf(current());
+    showList();
+    placeList();
+  } });
   on($("#record-list-close"), "click", closePopovers);
   on(window, "resize", placeList);
 
   const features = $("#feature-popover");
-  popover($("#feature-menu-btn"), features);
+  const [menuBubble] = menu.bubbles;
+  popover(menuButton, features, {
+    // Bong bóng nổ ở chỗ bấm và danh sách bung ra từ đó.
+    open: (event) => {
+      const box = menuButton.getBoundingClientRect(), middle = [box.left + box.width / 2, box.top + box.height / 2];
+      const [x, y] = event.detail ? [event.clientX, event.clientY] : middle;  // detail = 0: bấm bằng bàn phím
+      const { offsetWidth: width, offsetHeight: height } = features;
+      const left = Math.max(12, Math.min(innerWidth - width - 12, middle[0] - width / 2));
+      const top = Math.max(12, Math.min(innerHeight - height - 12, middle[1] - 28));
+      features.style.left = `${left}px`;
+      features.style.top = `${top}px`;
+      features.style.setProperty("--from-x", `${middle[0] - left}px`);
+      features.style.setProperty("--from-y", `${middle[1] - top}px`);
+      menu.pop(menuBubble, x - middle[0], y - middle[1]);
+      if (!event.detail) setTimeout(() => features.querySelector("a").focus(), 60);
+    },
+    close: () => {
+      if (still) menu.scatter();
+      else { menuBubble.respawnIn = MENU_BACK_SECONDS; menu.start(); }
+    },
+  });
   for (const link of features.querySelectorAll("a")) {
     on(link, "click", (event) => {
       event.preventDefault();
-      cards.connect(link.hash.replace("#detail-", ""), true);
+      const key = link.hash.replace("#detail-", "");
+      cards.connect(key, true);
       closePopovers();
+      guide.explainCard(key);
     });
   }
+  on($("#guide-btn"), "click", () => { closePopovers(); guide.reset(); guide.tour(); });
 
   popover($("#share-record-btn"), $("#record-share-popover"));
+  const words = () => {
+    const text = current().transcript || current().original;
+    if (!text) throw new Error("Bản ghi này không có chữ.");
+    return text;
+  };
   const share = {
     link: async () => { await navigator.clipboard.writeText(location.href); return "Đã sao chép liên kết"; },
-    copy: async () => { await navigator.clipboard.writeText(current().transcript); return "Đã sao chép nội dung"; },
+    copy: async () => { await navigator.clipboard.writeText(words()); return "Đã sao chép nội dung"; },
     audio: async () => { save(await audioOf(current()), `${fileName(current())}.wav`); return "Đã tải tệp .wav"; },
     text: async () => {
-      save(new Blob([current().transcript], { type: "text/plain;charset=utf-8" }), `${fileName(current())}.txt`);
+      save(new Blob([words()], { type: "text/plain;charset=utf-8" }), `${fileName(current())}.txt`);
       return "Đã tải tệp .txt";
     },
   };
@@ -513,20 +765,23 @@ function mount(name) {
 
   // -- Chuyển giữa trang chính và trang bản ghi --
 
-  function openRecordings() {
+  /** Mở trang bản ghi, thả bong bóng chức năng, và hướng dẫn nếu là lần đầu. */
+  async function openRecordings() {
+    const here = body.classList.contains("has-recorded");
     body.classList.add("has-recorded");
     show();
+    if (here) return;
+    await pause(still ? 0 : ARRIVE_MS);
+    if (signal.aborted || state.recorder || !body.classList.contains("has-recorded")) return;
+    menu.scatter();
+    await guide.tour();
   }
 
   async function newText() {
-    if (current()?.source !== "text" || current().transcript) {
-      const count = state.recordings.filter((recording) => recording.source === "text").length;
-      addRecording({ name: `Văn bản #${count + 1}`, source: "text" });
-    }
+    if (!state.draft && state.recordings.length) state.index = -1;
     setMode("text");
-    openRecordings();
-    await pause(still ? 0 : LEAVE_MS);
-    editor.focus({ preventScroll: true });
+    await openRecordings();
+    (state.draft ? editor : draftInput).focus({ preventScroll: true });
   }
 
   let leaving = false;
@@ -540,7 +795,7 @@ function mount(name) {
     if (!signal.aborted && !state.recorder) open();
   }
 
-  for (const bubble of root.querySelectorAll(".liquid-bubble")) {
+  for (const bubble of root.querySelectorAll("#feature-bubbles-stage .liquid-bubble")) {
     on(bubble, "click", (event) => leaveHome(() => {
       plugIn(bubble.dataset.targetCard);
       if ("newText" in bubble.dataset) newText();
@@ -549,8 +804,9 @@ function mount(name) {
   }
   on($("#open-records-btn"), "click", () => leaveHome(openRecordings));
 
-  on($("#back-home-btn"), "click", () => {
+  on(homeButton, "click", () => {
     closePopovers();
+    menu.stop();
     stopPlaying();
     body.classList.remove("has-recorded");
     bubbles.inflate();
@@ -596,11 +852,9 @@ function mount(name) {
   function stopRecording() {
     const { stop } = state.recorder;
     state.recorder = null;
-    const count = state.recordings.filter((recording) => recording.source === "mic").length;
-    const opened = openAudio(stop(), `Ghi âm #${count + 1}`, "mic");
+    openAudio(stop(), "mic");
     view.showRecording();
-    body.classList.add("has-recorded");
-    return opened;
+    view.openRecordings();
   }
 
   let asking = false;
@@ -621,17 +875,18 @@ function mount(name) {
     closePopovers();
     stopPlaying();
     if (!body.classList.contains("has-recorded")) bubbles.popAll();
-    openAudio(file, file.name, "upload");
-    body.classList.add("has-recorded");
+    openAudio(file, "upload", file.name);
+    openRecordings();
   });
 
-  signal.addEventListener("abort", () => { clearInterval(ticking); stopPlaying(); });
-  view = { show, showPlayer, showProgress, showOptions, showRecording, unmount: () => controller.abort() };
+  signal.addEventListener("abort", () => { clearInterval(ticking); clearTimeout(emptied); settle?.(); stopPlaying(); });
+  view = { show, showPlayer, showProgress, showOptions, showRecording, openRecordings, unmount: () => controller.abort() };
   setMode(state.mode);
   showOptions();
   show();
   showRecording();
-  if (!body.classList.contains("has-recorded") && !state.recorder) bubbles.inflate();
+  if (body.classList.contains("has-recorded")) menu.scatter();
+  else if (!state.recorder) bubbles.inflate();
 }
 
 function followPlayer() {
@@ -649,6 +904,7 @@ player.addEventListener("ended", () => {
   view.showPlayer();
 });
 
+setupTooltip(document.querySelector("#tooltip"));
 const mountForWidth = () => { view?.unmount(); mount(wide.matches ? "desktop" : "phone"); };
 wide.addEventListener("change", mountForWidth);
 mountForWidth();

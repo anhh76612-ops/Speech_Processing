@@ -24,7 +24,7 @@ function save(dark) {
 }
 
 /**
- * Gắn nút đổi giao diện. `sweep` chọn hiệu ứng quét; `bubbles()` trả về các bong bóng đang vẽ.
+ * Gắn nút đổi giao diện. `sweep` chọn hiệu ứng quét; `bubbles()` trả về các nhóm bong bóng, theo thứ tự canvas trong trang.
  * Trả về hàm hỏi xem đang tối hay không.
  */
 export function setupTheme(root, { sweep, still, bubbles, signal }) {
@@ -76,13 +76,14 @@ export function setupTheme(root, { sweep, still, bubbles, signal }) {
       copies[i].style.transform = getComputedStyle(element).transform;
     });
     clone.querySelector("#theme-toggle-btn").style.visibility = "hidden";
-    for (const id of ["transcript-editor", "pitch-slider", "speed-slider"]) {
+    for (const id of ["transcript-editor", "draft-input", "pitch-slider", "speed-slider"]) {
       const real = canvas.querySelector(`#${id}`), copy = clone.querySelector(`#${id}`);
       copy.value = real.value;
       copy.scrollTop = real.scrollTop;
     }
     // Nội dung canvas không đi theo cloneNode.
-    clone.querySelector(".bubble-canvas").replaceWith(bubbles().snapshot());
+    const drawn = clone.querySelectorAll(".bubble-canvas");
+    bubbles().forEach((group, i) => drawn[i].replaceWith(group.snapshot()));
     overlay.append(clone);
     return overlay;
   }

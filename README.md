@@ -63,7 +63,8 @@ xltn/
   web/app.py         API bằng FastAPI
   web/index.html     khuôn trang cho máy tính và điện thoại, lấy từ thiết kế Stitch
   web/static/        app.js (ghi âm, bản ghi, gọi API), bubbles.js (bong bóng xà phòng),
-                     cards.js (thẻ và dây cắm), theme.js (sáng tối), audio.js, CSS và phông
+                     cards.js (thẻ và dây cắm), guide.js (hướng dẫn), tooltip.js, texts.js (lời giải thích),
+                     theme.js (sáng tối), audio.js, CSS và phông
 scripts/train_asr.sh huấn luyện HMM
 models/  results/  tests/
 ```
@@ -73,6 +74,8 @@ models/  results/  tests/
 - **Hai khuôn:** từ 768 px trở lên dùng khuôn máy tính, hẹp hơn dùng khuôn điện thoại. Kiểu dáng nằm ở `desktop.css` và `phone.css`; phần thêm ngoài thiết kế ở `app.css`.
 - **Bong bóng:** viền là tổng các dao động hình sin quanh hình tròn. Bán kính nền được tính lại mỗi khung hình để diện tích luôn bằng diện tích ban đầu. Khi vỡ, màng rách từ điểm chạm sang phía đối diện và bắn ra giọt nước. Trình duyệt không có WebGL thì bong bóng vẽ bằng CSS.
 - **Dây cắm:** cắm thẻ Đổi giọng thì bản ghi được phát lại theo cao độ và tốc độ trên thẻ. Cắm thẻ Phân loại âm thanh trước khi ghi thì trình duyệt không lọc tạp âm.
+- **Giọng tạo từ văn bản:** gõ vào dòng phía trên thẻ dấu cộng, hoặc sửa chữ của một bản ghi, rồi bấm nghe thì có bản ghi mới. Xoá hết chữ của bản ghi thì nội dung gốc hiện mờ, bấm Tab để điền lại.
+- **Hướng dẫn:** mỗi thẻ và nút Home được giải thích một lần, nút lâu chưa dùng được nhắc lại. Trình duyệt nhớ những gì đã xem; chọn "Xem lại hướng dẫn" trong danh sách chức năng để chạy lại từ đầu.
 - **Phần trăm trên thẻ Phân loại:** giọng nói là phần thời gian có tiếng động mà Zipformer nghe ra lời; phần còn lại chia cho nhiễu và động vật theo xác suất của bộ phân loại.
 - **Không cần mạng:** phông chữ (Cormorant Garamond, Mulish, Instrument Sans, Source Code Pro theo giấy phép OFL; Material Symbols theo Apache 2.0) nằm sẵn trong `static/fonts`.
 
@@ -155,9 +158,11 @@ python -m xltn.tts.evaluate build/asr
 
 ## Phân loại âm thanh động vật và nhiễu
 
-- **Dữ liệu:** [ESC-50](https://github.com/karolpiczak/ESC-50), học đủ 50 lớp, mỗi lớp 40 đoạn 5 giây. 12 lớp động vật và 20 lớp nhiễu được khai báo trong `config.toml`; gặp 18 lớp còn lại thì báo "âm thanh khác".
+- **Dữ liệu:** [ESC-50](https://github.com/karolpiczak/ESC-50), học đủ 50 lớp, mỗi lớp 40 đoạn 5 giây. 12 lớp động vật và 38 lớp nhiễu được đặt tên trong `config.toml`; lớp nào không có tên ở đó thì khi gặp sẽ báo "âm thanh khác".
 - **Mô hình:** SVM trên đặc trưng phổ và MFCC, ghép với CNN học từ đầu trên phổ log-mel.
 - **Đánh giá:** kiểm định chéo 5 phần theo cách chia gốc. Tham số SVM, trọng số ghép và ngưỡng từ chối đều dò trên các phần khác phần đang chấm. Bản cũ chọn tham số trên chính các phần đó nên số của nó hơi lạc quan.
+
+Trên cả 50 lớp, SVM + CNN đúng 80,9%. Bảng dưới đo khi mới đặt tên 32 lớp:
 
 | Trên 32 lớp động vật và nhiễu | Đúng loại | Đúng nhóm |
 |---|---|---|
@@ -166,9 +171,9 @@ python -m xltn.tts.evaluate build/asr
 | CNN | 79,8% | 95,4% |
 | **SVM + CNN** | **81,8%** | **96,6%** |
 
-Phát hiện được 92,1% âm thanh ngoài danh sách; 6,2% âm thanh trong danh sách bị báo nhầm là "âm thanh khác".
+Xác suất cao nhất dưới 0,4 thì web chỉ báo "có thể là". Nhiễu lẫn trong lời nói được xét trên những đoạn không có lời.
 
-"Âm thanh nhiễu" ở đây là *phân loại* tiếng ồn, không phải *lọc* tiếng ồn khỏi tiếng nói. Lớp yếu nhất vẫn là trực thăng (27,5%). Web báo "Tiếng người nói" khi Zipformer nghe ra ít nhất 3 từ khác nhau; câu ngắn hơn vẫn có thể bị xếp nhầm.
+"Âm thanh nhiễu" ở đây là *phân loại* tiếng ồn, không phải *lọc* tiếng ồn khỏi tiếng nói. Lớp yếu nhất vẫn là trực thăng (27,5%). Zipformer hay chép tiếng động thành một, hai từ, nên web coi là lời nói khi nghe ra từ 4 từ khác nhau; hai, ba từ mà bộ phân loại không chắc đó là tiếng khác; hoặc một từ khớp khẩu lệnh. Không phải lời nói thì web hiện hình của tiếng đó thay cho chữ. Thử với các đoạn chọn ngẫu nhiên, 99% đoạn ESC-50 không bị coi là lời nói và 94,5% khẩu lệnh VSC_FU được coi là lời nói. Con số đầu hơi lạc quan vì bộ phân loại đã học chính các đoạn đó.
 
 ```bash
 python -m xltn.sound.train data/ESC-50
@@ -178,6 +183,7 @@ python -m xltn.sound.train data/ESC-50
 
 - FLEURS: CC BY 4.0, cần ghi nguồn. Giọng VAIS-1000: CC BY 4.0, cần ghi nguồn; giọng tự huấn luyện học theo giọng này.
 - ESC-50: CC BY-NC 3.0, chỉ dùng phi thương mại. `models/sound` được học từ bộ này.
+- Hình của các loại tiếng: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), giấy phép MIT (`static/sounds/LICENSE`); quạ, bước chân, cưa máy, máy hút bụi và máy giặt được sửa hoặc vẽ thêm.
 - VSC_FU: kho gốc không ghi giấy phép. Nên hỏi tác giả trước khi công khai repo này vì `models/asr` có học từ đó.
 - [VNTC](https://github.com/duyvuleo/VNTC) (bài báo cho mô hình ngôn ngữ): bản quyền thuộc các báo. Repo chỉ chứa thống kê tần suất từ, không chứa bài viết.
 - Zipformer-30M: xem trang của mô hình trước khi dùng thương mại.

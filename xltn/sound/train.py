@@ -56,6 +56,8 @@ def choose(svm: np.ndarray, cnn: np.ndarray, y: np.ndarray, classes: np.ndarray)
     weight = float(weights[int(np.argmax(accuracy))])
     unlisted = other_probability(combine(svm, cnn, weight), classes)
     grid = np.linspace(0.05, 0.95, 37)
+    if listed.all():  # mọi lớp đều có tên thì không cần từ chối lớp nào
+        return {"cnn_weight": round(weight, 3), "other_threshold": 1.0}
     balanced = [((unlisted[listed] < t).mean() + (unlisted[~listed] >= t).mean()) / 2 for t in grid]
     return {"cnn_weight": round(weight, 3),
             "other_threshold": round(float(grid[int(np.argmax(balanced))]), 3)}
@@ -111,8 +113,9 @@ def report(scores: dict, y: np.ndarray, classes: np.ndarray) -> dict:
             "accuracy_all_classes": round(float((best_all == y).mean()), 4),
             "accuracy_listed": round(float((best == y)[listed].mean()), 4),
             "group_accuracy": round(float((group(best) == group(y))[listed].mean()), 4)}
-    result["other_detected"] = round(float(scores["rejected"][~listed].mean()), 4)
-    result["listed_wrongly_rejected"] = round(float(scores["rejected"][listed].mean()), 4)
+    if not listed.all():
+        result["other_detected"] = round(float(scores["rejected"][~listed].mean()), 4)
+        result["listed_wrongly_rejected"] = round(float(scores["rejected"][listed].mean()), 4)
     result["recall"] = {NAMES[k]: round(float((best[y == k] == k).mean()), 3) for k in NAMES}
     return result
 

@@ -56,6 +56,7 @@ mel_filters = 64
 mfcc = 25
 mel_low_hz = 30
 clip_seconds = 5.0       # mạng CNN nhìn từng đoạn dài chừng này
+sure_above = 0.4         # xác suất thấp hơn thế này thì chỉ báo "có thể là"
 
 # Lưới giá trị để dò bằng kiểm định chéo; giá trị thắng được lưu cùng mô hình.
 [sound.svm_grid]
@@ -109,6 +110,24 @@ door_wood_knock = "gõ cửa"
 keyboard_typing = "gõ bàn phím"
 crying_baby = "trẻ khóc"
 footsteps = "bước chân"
+pouring_water = "rót nước"
+toilet_flush = "xả bồn cầu"
+water_drops = "nước nhỏ giọt"
+crackling_fire = "lửa cháy"
+sneezing = "hắt hơi"
+clapping = "vỗ tay"
+breathing = "hơi thở"
+coughing = "ho"
+laughing = "cười"
+brushing_teeth = "đánh răng"
+snoring = "ngáy"
+drinking_sipping = "uống nước"
+mouse_click = "bấm chuột"
+door_wood_creaks = "cửa kẽo kẹt"
+can_opening = "mở lon"
+clock_tick = "đồng hồ tích tắc"
+church_bells = "chuông nhà thờ"
+hand_saw = "cưa tay"
 
 [tts]
 rate = 16000
@@ -132,7 +151,11 @@ held_out = 100           # số câu cuối chỉ dùng để đo sai số
 seed = 0
 
 [speech_detector]
-min_distinct_words = 3   # nghe ra ít nhất từng này từ khác nhau thì coi là tiếng người nói
+# Bộ nhận dạng thường chép tiếng động thành một, hai từ. Càng ít từ thì càng phải để ý bộ phân loại âm thanh:
+# hai, ba từ là lời nói trừ khi nó chắc chắn đó là tiếng khác; một từ thì phải khớp khẩu lệnh và nó không chắc.
+clear_words = 4          # từ chừng này từ khác nhau trở lên thì luôn là tiếng người nói
+few_words_below = 0.8    # xác suất của loại tiếng khớp nhất phải thấp hơn mức này
+command_below = 0.5
 quiet_db = 30            # khung nhỏ hơn khung to nhất từng này dB thì coi là khoảng lặng
 word_reach_seconds = 0.4 # quanh thời điểm của một mảnh từ, từng này giây là lời nói
 
@@ -142,4 +165,5 @@ max_seconds = 120        # độ dài tối đa của tệp gửi lên
 record_seconds = 60
 max_characters = 1000
 min_peak = 0.005         # dưới mức này coi như bản ghi im lặng
+min_noise_seconds = 0.5  # phần không có lời phải dài chừng này mới xét riêng xem là tiếng gì
 ratio_range = [0.5, 2.0] # khoảng cho phép của tốc độ và cao độ

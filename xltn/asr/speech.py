@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import re
 from functools import lru_cache
+from typing import NamedTuple
 
 import numpy as np
 import sherpa_onnx
@@ -48,22 +49,27 @@ def transcribe(signal: np.ndarray) -> str:
     return _decode(signal)[0]
 
 
-def speech_share(signal: np.ndarray) -> float:
-    """Tỷ lệ thời gian có tiếng động mà tiếng động đó là lời nói, từ 0 đến 1.
+class Heard(NamedTuple):
+    words: int           # số từ khác nhau; tiếng động vật thường chỉ ra một từ lặp lại
+    loud: np.ndarray     # từng khung 10 ms có tiếng động không
+    spoken: np.ndarray   # khung đó có nằm sát một từ nghe được không
 
-    Bằng 0 khi không nghe ra đủ nhiều từ khác nhau: tiếng động vật thường chỉ ra một từ lặp lại.
-    """
+    @property
+    def share(self) -> float:
+        """Tỷ lệ thời gian có tiếng động mà tiếng động đó là lời nói, từ 0 đến 1."""
+        return float((self.loud & self.spoken).sum() / max(1, self.loud.sum()))
+
+
+def listen(signal: np.ndarray) -> Heard:
     text, times = _decode(signal)
     settings = CONFIG["speech_detector"]
-    if len(set(text.split())) < settings["min_distinct_words"]:
-        return 0.0
     hop = RATE // 100
     frames = signal[:len(signal) // hop * hop].reshape(-1, hop)
     level = np.sqrt((frames ** 2).mean(axis=1))
-    loud = level > level.max() * 10 ** (-settings["quiet_db"] / 20)
+    loud = level > level.max(initial=0) * 10 ** (-settings["quiet_db"] / 20)
     centers = (np.arange(len(frames)) + 0.5) / 100
     spoken = (np.abs(centers[:, None] - times) < settings["word_reach_seconds"]).any(axis=1)
-    return float((loud & spoken).sum() / loud.sum())
+    return Heard(len(set(re.findall(r"\w+", text))), loud, spoken)
 
 
 if __name__ == "__main__":

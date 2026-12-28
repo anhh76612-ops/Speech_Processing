@@ -190,6 +190,7 @@ class Bubble {
     this.membrane = new Membrane();
     this.offset = [0, 0];
     this.glow = 0;
+    this.tilt = this.swing = 0;
     const angle = 0.5 + index * 1.32, pace = speed.start + (index % 3) * speed.start * 0.22;
     this.velocity = [Math.cos(angle) * pace, Math.sin(angle) * pace];
     this.inflate(index * 0.045);
@@ -207,6 +208,9 @@ class Bubble {
   }
 
   get live() { return !this.burst; }
+
+  /** Đang được trỏ vào hoặc đang được giải thích thì đứng yên cho người dùng bấm. */
+  get held() { return this.hovered || this.element.classList.contains("is-held"); }
 
   get size() {  // phồng lên, hơi quá cỡ rồi co về
     const t = Math.min(1, Math.max(0, this.age / INFLATE_SECONDS)) - 1;
@@ -227,6 +231,7 @@ class Bubble {
     this.element.style.setProperty("--bx", `${x.toFixed(1)}px`);
     this.element.style.setProperty("--by", `${y.toFixed(1)}px`);
     this.element.style.setProperty("--bscale", this.size.toFixed(3));
+    this.element.style.setProperty("--tilt", `${this.tilt.toFixed(1)}deg`);
   }
 }
 
@@ -235,11 +240,14 @@ class Bubble {
  * hoặc đụng vào `obstacles()`, rồi 5 giây sau hiện lại ở chỗ trống. CSS quyết định vị trí đầu
  * và cỡ; lớp này lo chuyển động và vẽ màng lên `canvas`. Không có WebGL thì giữ màng bằng CSS.
  *
+ * Vật cản có `sharp` thì chạm nhẹ cũng vỡ, có `soft` thì chỉ nảy ra, có `shy` thì bong bóng né ra từ ngần ấy px. `onCrash(bubble)` báo khi vỡ vì va chạm.
+ * `--tilt` là góc nghiêng của vật nằm trong bong bóng, đung đưa theo quán tính như con lắc.
+ * `wobble` là độ lắc của màng khi trôi, 1 là như trang chính.
  * `speed` tính bằng px mỗi giây: { start, min, max, sway }.
  */
 export class Bubbles {
-  constructor(stage, canvas, { speed, edge, obstacles = () => [], isDark = () => false, still = false, signal }) {
-    Object.assign(this, { stage, canvas, speed, edge, obstacles, isDark, still, time: 0, drops: [] });
+  constructor(stage, canvas, { speed, edge, wobble = 1, obstacles = () => [], isDark = () => false, still = false, onCrash, signal }) {
+    Object.assign(this, { stage, canvas, speed, edge, wobble, obstacles, isDark, still, onCrash, time: 0, drops: [] });
     this.bubbles = [...stage.querySelectorAll(".liquid-bubble")]
       .map((element, i) => new Bubble(element, i, speed));
     try { this.prepare(); }
@@ -247,7 +255,7 @@ export class Bubbles {
     stage.classList.toggle("has-webgl", Boolean(this.gl));
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(canvas);
-    signal?.addEventListener("abort", () => { observer.disconnect(); this.stop(); });
+    signal?.addEventListener("abort", () => { observer.disconnect(); this.stop(); this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); });
     this.resize();
   }
 
@@ -283,6 +291,18 @@ export class Bubbles {
       if (this.still) bubble.age = INFLATE_SECONDS;
     });
     this.resize();
+    if (!this.still) this.start();
+  }
+
+  /** Hiện mọi bong bóng ở chỗ trống ngẫu nhiên. */
+  scatter() {
+    this.resize();
+    this.bubbles.forEach((bubble) => {
+      this.respawn(bubble, this.obstacles());
+      if (this.still) bubble.age = INFLATE_SECONDS;
+      bubble.place();
+    });
+    this.draw();
     if (!this.still) this.start();
   }
 
@@ -370,18 +390,22 @@ export class Bubbles {
     // Luồng khí không đều làm màng lắc: mỗi mode hai nhịp lệch nhau, đẩy theo từng đợt mạnh yếu.
     const gust = 0.65 + 0.35 * Math.sin(t * 0.9 + phase * 2.1);
     MODES.forEach((n, i) => {
-      const push = 9 * gust / n, slow = 4.4 + 1.7 * i, fast = 7.9 + 3.1 * i;
+      const push = 9 * this.wobble * gust / n, slow = 4.4 + 1.7 * i, fast = 7.9 + 3.1 * i;
       membrane.speed[i][0] += push * (Math.sin(t * slow + phase * n) + 0.5 * Math.sin(t * fast + phase)) * dt;
       membrane.speed[i][1] += push * (Math.cos(t * slow * 0.87 + phase * (n + 1.3)) + 0.5 * Math.cos(t * fast * 1.13)) * dt;
     });
-    if (bubble.hovered) return;
+    // Vật bên trong đung đưa: bị quán tính kéo ngược hướng bong bóng, cộng thêm luồng khí.
+    const pull = -26 * bubble.tilt - 1.5 * bubble.swing - 0.9 * velocity[0] + 260 * gust * Math.sin(t * 1.9 + phase);
+    bubble.swing += pull * dt;
+    bubble.tilt += bubble.swing * dt;
+    if (bubble.held) return;
     const push = [Math.sin(t * 0.68 + phase) * sway, Math.cos(t * 0.61 + phase) * sway];
     velocity[0] += push[0] * dt; velocity[1] += push[1] * dt;
     const pace = Math.hypot(...velocity) || 1;
     const wanted = pace > max ? Math.max(max, pace * (1 - 2 * dt)) : pace < min ? pace * (1 + 5 * dt) : pace;
     velocity[0] *= wanted / pace; velocity[1] *= wanted / pace;
     // Trôi về hướng nào thì màng bị kéo dài nhẹ theo hướng đó.
-    membrane.press(Math.atan2(velocity[1], velocity[0]), -1.3 * dt);
+    membrane.press(Math.atan2(velocity[1], velocity[0]), -1.3 * this.wobble * dt);
     const center = bubble.center, size = [this.width, this.height];
     for (const axis of [0, 1]) {
       offset[axis] += velocity[axis] * dt;
@@ -403,11 +427,16 @@ export class Bubbles {
       const [cx, cy] = bubble.center, [dx, dy] = nearest(block, cx, cy);
       const angle = Math.atan2(dy, dx);
       const depth = bubble.radius * bubble.size * bubble.membrane.radius(angle) - Math.hypot(dx, dy);
+      if (block.shy && depth > -block.shy && depth <= 0 && !bubble.held) {
+        const push = (1 + depth / block.shy) * 90 * dt;
+        bubble.velocity[0] -= Math.cos(angle) * push;
+        bubble.velocity[1] -= Math.sin(angle) * push;
+      }
       if (depth <= 0) continue;
       bubble.membrane.press(angle, depth / bubble.radius * 120 * dt);
       bubble.velocity[0] -= Math.cos(angle) * depth * 60 * dt;
       bubble.velocity[1] -= Math.sin(angle) * depth * 60 * dt;
-      if (depth > bubble.radius * 0.12) this.crash(bubble, angle);
+      if (block.sharp || (!block.soft && depth > bubble.radius * 0.12)) this.crash(bubble, angle);
     }
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
       const a = live[i], b = live[j];
@@ -428,21 +457,25 @@ export class Bubbles {
   }
 
   crash(bubble, angle) {
-    if (bubble.hovered) return;  // đang được trỏ vào thì giữ yên để còn bấm
+    if (bubble.held) return;  // đang được trỏ vào thì giữ yên để còn bấm
     this.pop(bubble, Math.cos(angle) * bubble.radius, Math.sin(angle) * bubble.radius);
     bubble.respawnIn = RESPAWN_SECONDS;
+    this.onCrash?.(bubble);
   }
 
   respawn(bubble, blocks) {
     const { radius } = bubble, margin = this.edge + 10;
+    let best = -Infinity;
     bubble.offset = [0, 0];
-    for (let attempt = 0; attempt < 60; attempt++) {
+    // Thử nhiều chỗ, dừng khi đủ thoáng; màn hình chật thì lấy chỗ thoáng nhất.
+    for (let attempt = 0; attempt < 90 && best < margin; attempt++) {
       const x = margin + radius + Math.random() * Math.max(30, this.width - 2 * (radius + margin));
       const y = margin + radius + Math.random() * Math.max(30, this.height - 2 * (radius + margin));
-      const clear = blocks.every((block) => Math.hypot(...nearest(block, x, y)) > radius + margin)
-        && this.bubbles.every((other) => other === bubble || !other.live
-          || Math.hypot(x - other.center[0], y - other.center[1]) > radius + other.radius + margin);
-      if (clear) { bubble.center = [x, y]; break; }
+      const gaps = [...blocks.map((block) => Math.hypot(...nearest(block, x, y)) - radius),
+                    ...this.bubbles.filter((other) => other !== bubble && other.live)
+                      .map((other) => Math.hypot(x - other.center[0], y - other.center[1]) - radius - other.radius)];
+      const gap = Math.min(margin, ...gaps);
+      if (gap > best) { best = gap; bubble.center = [x, y]; }
     }
     const angle = Math.random() * Math.PI * 2;
     bubble.velocity = [Math.cos(angle) * this.speed.start, Math.sin(angle) * this.speed.start];

@@ -6,11 +6,13 @@ const inside = (box, x, y) => x >= box.left && x <= box.right && y >= box.top &&
 
 /**
  * `size` là các khoảng cách riêng của từng bản giao diện (xem LAYOUTS trong app.js).
+ * `dragging` là vị trí con trỏ khi đang kéo một giắc cắm, không kéo thì là null.
  * `central()` trả về thẻ ở giữa, `sliding()` cho biết thẻ đó có đang trượt không.
  */
 export class Cards {
   constructor(root, { size, connected, central, sliding, onConnect, signal }) {
     Object.assign(this, { size, connected, central, sliding, onConnect, signal });
+    this.dragging = null;
     const layer = root.querySelector(".floating-orbit-layer");
     this.stage = layer.parentElement;
     this.svg = root.querySelector("#orbit-wires-svg");
@@ -66,11 +68,12 @@ export class Cards {
       if (!start) return;
       moved = Math.max(moved, Math.hypot(event.clientX - start[2], event.clientY - start[3]));
       card.pull = [event.clientX - start[0], event.clientY - start[1]];
+      this.dragging = [event.clientX, event.clientY];
       this.central()?.classList.toggle("is-plug-target", Boolean(near(event, this.size.plugReach)));
     }, { signal });
     const finish = (event) => {
       if (!start) return;
-      start = card.pull = null;
+      start = card.pull = this.dragging = null;
       plug.classList.remove("is-dragging-plug");
       this.central()?.classList.remove("is-plug-target");
       if (moved < 6) { this.connect(card.key, !this.connected[card.key]); return; }

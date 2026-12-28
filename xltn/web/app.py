@@ -30,6 +30,7 @@ from ..tts.synthesize import synthesize
 from ..tts.vocoder import convert
 
 LIMITS = CONFIG["web"]
+DETECTOR = CONFIG["speech_detector"]
 LOW, HIGH = LIMITS["ratio_range"]
 Ratio = Annotated[float, Field(ge=LOW, le=HIGH)]
 # Giọng đứng đầu là mặc định.
@@ -123,20 +124,37 @@ def vocode(file: UploadFile, pitch: Ratio = 1.0, speed: Ratio = 1.0) -> Response
     return wav_response(convert(read_audio(file, lpc.RATE), pitch, speed))
 
 
+def is_speech(heard: speech.Heard, sound_score: float, wide: np.ndarray) -> bool:
+    """Có phải tiếng người nói không. `sound_score`: bộ phân loại âm thanh chắc tới đâu về loại tiếng khác."""
+    if heard.words >= DETECTOR["clear_words"]:
+        return True
+    if heard.words >= 2:
+        return sound_score < DETECTOR["few_words_below"]
+    return (heard.words == 1 and sound_score < DETECTOR["command_below"]
+            and bool(recognizer().command(audio.resample(wide, speech.RATE, ASR_RATE))))
+
+
 @app.post("/api/classify")
 def classify(file: UploadFile) -> dict:
     """Loại âm thanh, và `shares`: phần trăm giọng nói, nhiễu nền, động vật trong bản ghi.
 
     Bộ phân loại chỉ biết động vật và nhiễu, nên phần giọng nói do mạng nhận dạng ước lượng.
+    Khi có người nói thì loại âm thanh được xét trên những đoạn không có lời.
     """
     signal = read_audio(file, sound.RATE)
+    wide = audio.resample(signal, sound.RATE, speech.RATE)
     try:
         result = sound.classify(signal)
+        with decoding:
+            heard = speech.listen(wide)
+            spoken = is_speech(heard, result["score"], wide)
+        voice = round(100 * heard.share) if spoken else 0
+        if spoken and voice < 100:
+            rest = signal[~heard.spoken[np.minimum(np.arange(len(signal)) * 100 // sound.RATE, len(heard.spoken) - 1)]]
+            if len(rest) >= LIMITS["min_noise_seconds"] * sound.RATE and np.abs(rest).max() >= LIMITS["min_peak"]:
+                result = sound.classify(rest)
     except ValueError as error:
         raise HTTPException(422, str(error))
-    with decoding:
-        spoken = speech.speech_share(audio.resample(signal, sound.RATE, speech.RATE))
-    voice = round(100 * spoken)
     animal = round((100 - voice) * result.pop("animal"))
-    return result | {"speech": spoken > 0,
+    return result | {"speech": spoken,
                      "shares": {"voice": voice, "noise": 100 - voice - animal, "animal": animal}}
