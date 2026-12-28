@@ -304,6 +304,7 @@ function mount(name) {
 
   function show() {
     const recording = current();
+    body.classList.toggle("has-recordings", state.recordings.length > 0);
     card.hidden = !recording;
     addCard.hidden = Boolean(recording);
     showCards(recording);
@@ -529,19 +530,24 @@ function mount(name) {
   }
 
   let leaving = false;
+  /** Vỡ hết bong bóng, bắt đầu từ cái được bấm nếu có, rồi mới mở trang bản ghi. */
+  async function leaveHome(open, bubble, event) {
+    if (leaving) return;
+    leaving = true;
+    bubbles.popAll(bubble, event?.clientX, event?.clientY);
+    await pause(still ? 0 : LEAVE_MS);
+    leaving = false;
+    if (!signal.aborted && !state.recorder) open();
+  }
+
   for (const bubble of root.querySelectorAll(".liquid-bubble")) {
-    on(bubble, "click", async (event) => {
-      if (leaving) return;
-      leaving = true;
-      bubbles.popAll(bubble, event.clientX, event.clientY);
-      await pause(still ? 0 : LEAVE_MS);
-      leaving = false;
-      if (signal.aborted || state.recorder) return;
+    on(bubble, "click", (event) => leaveHome(() => {
       plugIn(bubble.dataset.targetCard);
       if ("newText" in bubble.dataset) newText();
       else openRecordings();
-    });
+    }, bubble, event));
   }
+  on($("#open-records-btn"), "click", () => leaveHome(openRecordings));
 
   on($("#back-home-btn"), "click", () => {
     closePopovers();

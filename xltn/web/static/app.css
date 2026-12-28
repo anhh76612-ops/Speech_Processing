@@ -27,6 +27,39 @@
 body.has-recorded .liquid-bubble,
 body.is-recording-now .liquid-bubble { pointer-events: none; }
 
+/* Nút về trang bản ghi: chỉ có ở trang chính khi đã có bản ghi. Nó chen vào bên trái nên nút tải tệp
+   dịch sang phải, cả cặp vẫn nằm giữa. */
+.upload-dock { display: flex; align-items: center; }
+#upload-audio-btn { white-space: nowrap; }
+
+#open-records-btn {
+  width: 0;
+  height: 42px;
+  margin-right: 0;
+  border-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 420ms;
+}
+body.has-recordings:not(.has-recorded):not(.is-recording-now) #open-records-btn {
+  width: 42px;
+  margin-right: 10px;
+  border-width: 1px;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (max-width: 767.98px) {
+  #open-records-btn { height: 38px; }
+  body.has-recordings:not(.has-recorded):not(.is-recording-now) #open-records-btn { width: 38px; margin-right: 8px; }
+}
+
 /* Nút nghe bằng kính lỏng: thân trong mờ, viền ngũ sắc, vệt sáng trên và quầng sáng khúc xạ ở đáy. */
 #quick-play-btn {
   --glass: linear-gradient(150deg, rgba(56, 189, 248, 0.72) 0%, rgba(0, 97, 148, 0.8) 55%, rgba(0, 67, 107, 0.88) 100%);
