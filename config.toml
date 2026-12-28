@@ -1,0 +1,143 @@
+# Mọi giá trị chọn bằng tay nằm ở đây. Những giá trị học hoặc dò được từ dữ liệu
+# (HMM, mô hình ngôn ngữ, ngưỡng giải mã, tham số SVM, giọng đọc) nằm trong models/.
+
+[pitch]
+min_hz = 60
+max_hz = 400
+window_seconds = 0.040
+candidates = 80          # số mức cao độ, cách đều trên thang log
+jump_cost = 6.0          # phạt cho mỗi quãng tám nhảy giữa hai khung liền nhau
+octave_cost = 0.05       # ưu tiên nhẹ cho cao độ cao hơn, tránh nhầm nửa tần số
+voicing_threshold = 0.45
+
+[asr]
+rate = 8000              # VSC_FU phần lớn thu ở 8 kHz
+hop_seconds = 0.010
+window_seconds = 0.025
+mel_low_hz = 100
+mel_high_hz = 3800
+mel_filters = 24
+cepstra = 13
+lifter = 22
+use_pitch = true         # thêm log F0 và độ hữu thanh vào vector đặc trưng
+trim_margin_seconds = 0.15
+decode_pad_seconds = 0.2
+
+[asr.train]
+tied_states = 1500
+densities = 16
+lda_dimension = 32       # LDA + MLLT rút vector 45 chiều về số chiều này
+warped_copies = 2        # số bản sao co giãn tần số của mỗi câu FLEURS
+warp = [0.8, 1.2]
+noise_db = [15, 40]      # tỷ số tín hiệu trên nhiễu của bản sao
+seed = 0
+dev_digit = 5            # mã người nói VSC_FU tận cùng 5 vào tập dev
+test_digit = 0           # tận cùng 0 vào tập kiểm tra
+
+[asr.language_model]
+min_word_count = 20
+min_bigram_count = 3
+min_trigram_count = 6
+
+# Bộ lệnh của chế độ nhận lệnh. Sửa được mà không cần huấn luyện lại, nhưng 15 lệnh dưới đây
+# có trong dữ liệu huấn luyện nên chính xác hơn nhiều so với lệnh mới (xem README).
+[asr.commands]
+phrases = [
+  "bật đèn", "tắt đèn", "bật điều hòa", "tắt điều hòa", "bật quạt", "tắt quạt",
+  "bật ti vi", "tắt ti vi", "mở cửa", "đóng cửa", "khóa cửa", "mở cổng",
+  "đóng cổng", "khóa cổng", "đô rê mon",
+]
+
+[sound]
+rate = 22050
+fft = 1024
+hop = 512
+mel_filters = 64
+mfcc = 25
+mel_low_hz = 30
+clip_seconds = 5.0       # mạng CNN nhìn từng đoạn dài chừng này
+
+# Lưới giá trị để dò bằng kiểm định chéo; giá trị thắng được lưu cùng mô hình.
+[sound.svm_grid]
+C = [2, 5, 10, 20]
+gamma = [0.0005, 0.001, 0.0015, 0.003]
+
+[sound.cnn]
+channels = [24, 48, 96, 160]
+dropout = 0.3
+epochs = 60
+batch = 32
+learning_rate = 0.003
+weight_decay = 0.01
+mixup = 0.3
+seed = 0
+
+# Nhóm và tên hiển thị của từng lớp ESC-50. Lớp không liệt kê vẫn được học,
+# và khi gặp thì báo là "âm thanh khác" thay vì ép vào một lớp ở đây.
+[sound.groups."động vật"]
+dog = "chó"
+cat = "mèo"
+chirping_birds = "chim hót"
+crow = "quạ"
+rooster = "gà trống"
+hen = "gà mái"
+cow = "bò"
+pig = "lợn"
+sheep = "cừu"
+frog = "ếch"
+insects = "côn trùng bay"
+crickets = "dế"
+
+[sound.groups."nhiễu"]
+rain = "mưa"
+wind = "gió"
+thunderstorm = "sấm"
+sea_waves = "sóng biển"
+engine = "động cơ"
+car_horn = "còi xe"
+siren = "còi hú"
+train = "tàu hỏa"
+helicopter = "trực thăng"
+airplane = "máy bay"
+chainsaw = "cưa máy"
+vacuum_cleaner = "máy hút bụi"
+washing_machine = "máy giặt"
+clock_alarm = "chuông báo thức"
+glass_breaking = "vỡ kính"
+fireworks = "pháo hoa"
+door_wood_knock = "gõ cửa"
+keyboard_typing = "gõ bàn phím"
+crying_baby = "trẻ khóc"
+footsteps = "bước chân"
+
+[tts]
+rate = 16000
+hop_seconds = 0.005
+window_seconds = 0.025
+order = 18               # bậc LPC, khoảng 2 hệ số mỗi kHz
+band_edges_hz = [0, 1000, 2000, 4000, 6000, 8000]
+pause_seconds = 0.25     # nghỉ ở dấu câu
+max_syllables = 300
+sharpen = 0.15           # làm rõ formant bị mờ do mạng lấy trung bình; 0 là tắt
+
+[tts.train]
+width = 192
+encoder_layers = 3
+decoder_layers = 6
+dropout = 0.1
+epochs = 40
+batch = 16
+learning_rate = 0.002
+held_out = 100           # số câu cuối chỉ dùng để đo sai số
+seed = 0
+
+[speech_detector]
+min_distinct_words = 3   # nghe ra ít nhất từng này từ khác nhau thì coi là tiếng người nói
+
+[web]
+max_upload_mb = 10
+max_seconds = 120        # độ dài tối đa của tệp gửi lên
+record_seconds = 60
+max_characters = 1000
+min_peak = 0.005         # dưới mức này coi như bản ghi im lặng
+ratio_range = [0.5, 2.0] # khoảng cho phép của tốc độ và cao độ

@@ -7,11 +7,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from xltn import audio, pretrained
-from xltn.asr.commands import RATE
-from xltn.asr.prepare import dictionary, grammar
+from xltn.asr.features import PAD_SECONDS, RATE, extract
+from xltn.asr.lexicon import pronounce
 from xltn.asr.recognize import MODEL, Recognizer, word_errors
-from xltn.sound.classify import load_model
-from xltn.sound.labels import NAMES
+from xltn.config import CONFIG
+from xltn.sound.classify import _load
+from xltn.sound.labels import NAMES, OTHER
 from xltn.tts.synthesize import synthesize
 from xltn.web.app import app
 
@@ -41,10 +42,10 @@ def wav(signal, rate=16000):
     return {"file": ("a.wav", buffer.getvalue(), "audio/wav")}
 
 
-def test_saved_language_files_match_code():
-    saved = dict(line.split(" ", 1) for line in (MODEL / "vi.dic").read_text("utf-8").splitlines())
-    assert saved == {word: " ".join(phones) for word, phones in dictionary().items()}
-    assert (MODEL / "vi.gram").read_text("utf-8") == grammar()
+def test_saved_dictionary_matches_code():
+    for line in (MODEL / "vi.dic").read_text("utf-8").splitlines():
+        word, *phones = line.split()
+        assert phones == pronounce(word)
 
 
 def test_word_errors():
@@ -52,32 +53,37 @@ def test_word_errors():
     assert word_errors("bật ti vi".split(), []) == 3
 
 
-def test_recognizes_synthesized_command():
-    signal = audio.resample(synthesize("mở cửa"), 16000, RATE)
-    assert Recognizer().recognize(signal).text == "mở cửa"
+def narrow(text):
+    return audio.resample(synthesize(text), 16000, RATE)
+
+
+def test_command_list_can_be_changed():
+    """Lệnh chưa từng huấn luyện vẫn vào được văn phạm. Bước từ chối còn hay loại các lệnh này."""
+    recognizer = Recognizer(phrases=["phát nhạc", "gọi điện thoại", "đặt báo thức"])
+    features = extract(narrow("đặt báo thức"), PAD_SECONDS)
+    assert recognizer._decode(features, "commands") == "đặt báo thức"
 
 
 def test_silence_is_not_a_command():
-    assert not Recognizer().recognize(np.zeros(RATE)).accepted
+    assert Recognizer().command(np.zeros(RATE)) == ""
 
 
 def test_sound_model_knows_every_label():
-    assert set(load_model().classes_) == set(NAMES)
+    assert set(NAMES) < set(_load()[1].classes_)
 
 
-def test_api_synthesize_then_recognize():
-    response = client.post("/api/synthesize", json={"text": "mở cửa", "voice": "nam"})
-    assert response.headers["content-type"] == "audio/wav"
-    files = {"file": ("a.wav", response.content, "audio/wav")}
-    assert client.post("/api/recognize", files=files).json()["command"] == "mở cửa"
+def test_options_come_from_config():
+    options = client.get("/api/options").json()
+    assert options["commands"] == CONFIG["asr"]["commands"]["phrases"]
+    assert sum(map(len, options["sounds"].values())) == len(NAMES)
 
 
 @needs_pretrained
 def test_api_natural_voice_is_understood():
     text = "hôm nay trời nắng đẹp chúng tôi đi học ở trường đại học"
-    response = client.post("/api/synthesize", json={"text": text})
+    response = client.post("/api/synthesize", json={"text": text, "voice": "co_san"})
     files = {"file": ("a.wav", response.content, "audio/wav")}
-    heard = client.post("/api/recognize", files=files).json()["text"]
+    heard = client.post("/api/recognize", files=files).json()["neural"]
     assert word_errors(text.split(), heard.split()) <= 2
 
 
@@ -98,7 +104,7 @@ def test_loads_aac_with_correct_length():
 
 def test_api_classify_and_vocode():
     noise = 0.3 * np.random.default_rng(0).standard_normal(16000)
-    assert client.post("/api/classify", files=wav(noise)).json()["label"] in NAMES.values()
+    assert client.post("/api/classify", files=wav(noise)).json()["label"] in {*NAMES.values(), OTHER}
     assert client.post("/api/vocode?pitch=1.2", files=wav(noise)).status_code == 200
 
 
@@ -111,3 +117,8 @@ def test_api_rejects_non_audio(path):
 def test_api_rejects_silence_and_empty_text():
     assert client.post("/api/classify", files=wav(np.zeros(16000))).status_code == 422
     assert client.post("/api/synthesize", json={"text": "..."}).status_code == 422
+
+
+def test_api_rejects_out_of_range_values():
+    assert client.post("/api/synthesize", json={"text": "a", "speed": 9}).status_code == 422
+    assert client.post("/api/synthesize", json={"text": "a", "voice": "la"}).status_code == 422

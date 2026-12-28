@@ -2,7 +2,7 @@
 
     python -m xltn.asr.speech ghi_am.wav
 
-Phần này bổ sung cho mô hình HMM tự huấn luyện (`recognize.py`), vốn chỉ hiểu 15 lệnh.
+Mô hình này do người khác huấn luyện, dùng để đối chiếu với HMM của đồ án (`recognize.py`).
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import numpy as np
 import sherpa_onnx
 
 from .. import audio
+from ..config import CONFIG
 from ..pretrained import path_of
 
 RATE = 16000
@@ -42,8 +43,9 @@ def transcribe(signal: np.ndarray) -> str:
 
 
 def sounds_like_speech(signal: np.ndarray) -> bool:
-    """Có ít nhất 3 từ khác nhau. Tiếng động vật thường chỉ ra một từ lặp lại."""
-    return len(set(transcribe(signal).split())) >= 3
+    """Nghe ra đủ nhiều từ khác nhau. Tiếng động vật thường chỉ ra một từ lặp lại."""
+    words = set(transcribe(signal).split())
+    return len(words) >= CONFIG["speech_detector"]["min_distinct_words"]
 
 
 if __name__ == "__main__":

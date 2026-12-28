@@ -1,0 +1,20 @@
+{
+  "split": "test",
+  "sentences": 857,
+  "sentence_word_error_rate": 0.6072,
+  "commands": 515,
+  "command_accuracy": 0.932,
+  "command_accepted_and_correct": 0.8621,
+  "other_speech_mistaken_for_command": 0.0058,
+  "non_speech_mistaken_for_command": 0.075,
+  "top_confusions": {
+    "tắt quạt -> bật quạt": 3,
+    "tắt đèn -> bật đèn": 3,
+    "đóng cửa -> mở cửa": 2,
+    "đóng cổng -> mở cổng": 2,
+    "tắt ti vi -> bật ti vi": 2,
+    "đô rê mon -> mở cổng": 2,
+    "khóa cửa -> khóa cổng": 2,
+    "đóng cổng -> đóng cửa": 1
+  }
+}

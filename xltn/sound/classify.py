@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -14,39 +15,67 @@ from sklearn.preprocessing import QuantileTransformer
 from sklearn.svm import SVC
 
 from .. import audio
-from .features import RATE, extract
-from .labels import GROUPS, NAMES, group_of
+from ..config import MODELS
+from .features import CLIP_FRAMES, RATE, extract, fit_length, log_mel
+from .labels import GROUP_OF, NAMES, OTHER
 
-MODEL = Path(__file__).resolve().parents[2] / "models" / "sound" / "features.npz"
+MODEL = MODELS / "sound"
 
 
-def build_model() -> Pipeline:
-    return make_pipeline(
-        QuantileTransformer(output_distribution="normal", n_quantiles=200),
-        SVC(C=5, gamma=0.0015, break_ties=True))
+def svm_pipeline(**parameters) -> Pipeline:
+    return make_pipeline(QuantileTransformer(output_distribution="normal", n_quantiles=200),
+                         SVC(break_ties=True, **parameters))
+
+
+def svm_scores(model: Pipeline, X: np.ndarray) -> np.ndarray:
+    """Đổi điểm một-chọi-tất-cả của SVM thành phân bố trên các lớp."""
+    return softmax(model.decision_function(X))
+
+
+def softmax(x: np.ndarray) -> np.ndarray:
+    x = np.exp(x - x.max(axis=1, keepdims=True))
+    return x / x.sum(axis=1, keepdims=True)
+
+
+def combine(svm: np.ndarray, cnn: np.ndarray, cnn_weight: float) -> np.ndarray:
+    """Trung bình nhân có trọng số của hai phân bố."""
+    return softmax((1 - cnn_weight) * np.log(svm + 1e-9) + cnn_weight * np.log(cnn + 1e-9))
 
 
 @lru_cache(maxsize=1)
-def load_model() -> Pipeline:
-    """Học lại SVM từ đặc trưng đã lưu (dưới một giây).
+def _load():
+    """Học lại SVM từ đặc trưng đã lưu thay vì dùng pickle, nên chạy với mọi bản scikit-learn."""
+    import onnxruntime
+    settings = json.loads((MODEL / "settings.json").read_text())
+    with np.load(MODEL / "features.npz", allow_pickle=False) as data:
+        svm = svm_pipeline(**settings["svm"]).fit(data["X"], data["y"])
+    network = onnxruntime.InferenceSession(str(MODEL / "cnn.onnx"),
+                                           providers=["CPUExecutionProvider"])
+    return settings, svm, network
 
-    Không lưu mô hình bằng pickle nên chạy được với nhiều phiên bản scikit-learn.
-    """
-    with np.load(MODEL, allow_pickle=False) as data:
-        return build_model().fit(data["X"], data["y"])
+
+def probabilities(signal: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(tên lớp, xác suất). Bản ghi dài được chia đoạn rồi lấy trung bình ở phần CNN."""
+    settings, svm, network = _load()
+    mel = log_mel(signal)
+    starts = range(0, max(1, mel.shape[1] - CLIP_FRAMES // 2), CLIP_FRAMES)
+    batch = np.stack([fit_length(mel, start) for start in starts])[:, None]
+    logits = network.run(None, {"mel": batch})[0]
+    scores = combine(svm_scores(svm, extract(signal)[None]),
+                     softmax(logits).mean(axis=0, keepdims=True), settings["cnn_weight"])
+    return svm.classes_, scores[0]
 
 
 def classify(signal: np.ndarray, top: int = 3) -> dict:
     """`signal` là float mono ở tần số `RATE`. Các lớp xếp theo mức khớp giảm dần."""
-    model = load_model()
-    scores = model.decision_function(extract(signal)[None])[0]
-    order = np.argsort(scores)[::-1][:top]
-    labels = [str(model.classes_[i]) for i in order]
-    return {
-        "group": GROUPS[group_of(labels[0])],
-        "label": NAMES[labels[0]],
-        "candidates": [NAMES[label] for label in labels],
-    }
+    classes, scores = probabilities(signal)
+    known = np.isin(classes, list(NAMES))
+    order = [i for i in np.argsort(scores)[::-1] if known[i]][:top]
+    label = str(classes[order[0]])
+    other = bool(scores[~known].sum() >= _load()[0]["other_threshold"])
+    return {"group": OTHER if other else GROUP_OF[label],
+            "label": OTHER if other else NAMES[label],
+            "candidates": [NAMES[str(classes[i])] for i in order]}
 
 
 if __name__ == "__main__":

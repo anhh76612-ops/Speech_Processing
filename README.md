@@ -2,12 +2,12 @@
 
 | Chức năng | Cách làm | Kết quả |
 |---|---|---|
-| **Nhận dạng tiếng nói tiếng Việt** (bắt buộc) | HMM-GMM, tự huấn luyện bằng CMU SphinxTrain, giải mã bằng PocketSphinx | Đúng 86,0% câu lệnh, WER 7,7% |
-| **Nhận dạng câu nói tự do** | Mạng nơ-ron Zipformer có sẵn | Đọc được câu bất kỳ |
-| **Tổng hợp tiếng nói** (bắt buộc) | Cao độ + hệ số LPC, bộ LPC tự viết | WER 2,9% với giọng tự nhiên |
-| **Phân loại âm thanh động vật và nhiễu** (làm thêm) | Log-mel, MFCC, đặc trưng phổ + SVM | Đúng 73,9% trên 32 lớp; đúng nhóm 92,7% |
+| **Nhận dạng tiếng nói tiếng Việt** (bắt buộc) | HMM-GMM từ vựng mở, tự huấn luyện bằng CMU SphinxTrain, giải mã bằng PocketSphinx | Đúng 93,2% câu lệnh; câu tự do còn yếu, sai 60,7% từ |
+| **Tổng hợp tiếng nói** (bắt buộc) | Cao độ + hệ số LPC do mô hình tự huấn luyện dự đoán, bộ tổng hợp LPC tự viết | Máy nghe sai 8,9% từ |
+| **Phân loại âm thanh động vật và nhiễu** (làm thêm) | SVM trên đặc trưng phổ, ghép với CNN học từ đầu | Đúng 81,8% trên 32 lớp; đúng nhóm 96,6% |
+| Mạng có sẵn để đối chiếu | Zipformer (nhận dạng), Piper VAIS-1000 (giọng đọc) | Không phải mô hình của đồ án |
 
-Mô hình tự huấn luyện nằm sẵn trong `models/`. Hai mô hình có sẵn (nhận dạng câu tự do, ngữ điệu giọng đọc) được tải về một lần, khoảng 95 MB.
+Mô hình tự huấn luyện nằm sẵn trong `models/`. Hai mô hình có sẵn được tải về một lần, khoảng 95 MB.
 
 ## Cài đặt và chạy
 
@@ -25,138 +25,140 @@ uvicorn xltn.web.app:app --port 8000
 Trên Linux hoặc macOS, thay dòng kích hoạt bằng `source .venv/bin/activate`.
 Mở <http://localhost:8000> để ghi âm hoặc chọn tệp. Web đọc được WAV, MP3, M4A, AAC, OGG, FLAC, WebM, kể cả khi tệp mang sai đuôi.
 
-Sau khi cập nhật mã nguồn (`git pull`), chạy lại hai lệnh `pip install` và `python -m xltn.pretrained`, rồi khởi động lại `uvicorn`.
-
-Chạy bằng dòng lệnh:
+Sau khi cập nhật mã nguồn (`git pull`), chạy lại `pip install -r requirements.txt` rồi khởi động lại `uvicorn`.
 
 ```bash
-python -m xltn.asr.speech ghi_am.wav         # câu tự do
-python -m xltn.asr.recognize ghi_am.wav      # 15 lệnh, mô hình HMM
-python -m xltn.tts.natural "Xin chào các bạn" -o chao.wav
-python -m xltn.tts.synthesize "Bạn nhận được 1.500.000đ" -o doc.wav
+python -m xltn.asr.recognize ghi_am.wav             # câu tự do, HMM tự huấn luyện
+python -m xltn.asr.recognize ghi_am.wav --commands  # chỉ các lệnh trong config.toml
+python -m xltn.asr.speech ghi_am.wav                # Zipformer, để đối chiếu
+python -m xltn.tts.synthesize "Bạn nhận được 1.500.000đ" -o doc.wav --pitch 0.9
 python -m xltn.tts.vocoder vao.wav ra.wav --pitch 1.3 --speed 0.9
 python -m xltn.sound.classify tieng_cho.wav
 python -m pytest
 ```
 
+## Giá trị nào nằm ở đâu
+
+- **Chọn bằng tay:** tất cả ở `config.toml`: bộ lệnh, tên lớp âm thanh, tần số lấy mẫu, cỡ mô hình, giới hạn của web. Thêm lệnh bằng cách sửa `phrases`, không phải huấn luyện lại, nhưng lệnh mới kém chính xác hơn (xem phần nhận dạng).
+- **Học hoặc dò từ dữ liệu:** ở `models/`: HMM, mô hình ngôn ngữ, tham số giải mã, ngưỡng từ chối, tham số SVM, trọng số ghép, mạng của giọng đọc.
+- **Vẫn nằm trong mã nguồn:** luật chính tả tiếng Việt (âm đầu, vần, dấu thanh, cách đọc số) trong `vietnamese.py`. Đây là quy tắc của ngôn ngữ, không phải giá trị được chỉnh cho đẹp kết quả.
+
 ## Cấu trúc
 
 ```
+config.toml          mọi giá trị chọn bằng tay
 xltn/
-  vietnamese.py     tách âm tiết thành âm vị và thanh điệu, đọc số
-  audio.py          đọc/ghi WAV, đổi tần số lấy mẫu, cắt khoảng lặng
-  pretrained.py     tải hai mô hình có sẵn
-  asr/recognize.py  nhận dạng 15 lệnh bằng HMM tự huấn luyện
-  asr/speech.py     nhận dạng câu tự do bằng mạng nơ-ron
-  tts/natural.py    giọng tự nhiên, dựng bằng pitch + LPC
-  tts/pitch.py      đo F0 bằng tự tương quan, đường nét sáu thanh
-  tts/lpc.py        Levinson-Durbin, nguồn kích thích, bộ lọc 1/A(z)
-  tts/phonemes.py   quy tắc âm vị -> formant -> hệ số LPC
-  sound/            phân loại âm thanh
-  web/              FastAPI và giao diện
-scripts/train_asr.sh   huấn luyện mô hình HMM
+  vietnamese.py      tách âm tiết thành âm vị và thanh điệu, đọc số
+  audio.py           đọc/ghi âm thanh, đổi tần số lấy mẫu, cắt khoảng lặng
+  pitch.py           đo F0 bằng tương quan chéo và quy hoạch động
+  asr/features.py    MFCC, log F0 và độ hữu thanh
+  asr/corpus.py      chuẩn bị dữ liệu, nhân bản giả lập nhiều người nói
+  asr/language_model.py  mô hình ngôn ngữ trigram Kneser-Ney
+  asr/recognize.py   giải mã câu tự do và lệnh
+  asr/align.py       căn thời gian âm vị
+  tts/lpc.py         Levinson-Durbin, nguồn kích thích, bộ lọc 1/A(z)
+  tts/lsf.py         đổi hệ số LPC sang tần số phổ vạch và ngược lại
+  tts/voice.py       mô hình giọng đọc: âm vị -> tham số
+  sound/             phân loại âm thanh
+  web/               FastAPI và giao diện
+scripts/train_asr.sh huấn luyện HMM
 models/  results/  tests/
 ```
 
 ## Nhận dạng tiếng nói
 
-Chưa tìm thấy mô hình tiếng Việt làm sẵn cho Sphinx, nên mô hình được huấn luyện từ đầu:
+- **Dữ liệu:** [FLEURS](https://huggingface.co/datasets/google/fleurs) tiếng Việt (câu tự do, 9 giờ huấn luyện) và [VSC_FU](https://github.com/VSC-FU2019/VSC_FU) (15 lệnh, khoảng 290 mã người nói). VSC_FU được chia theo mã người nói: 80% huấn luyện, 10% dev, 10% kiểm tra.
+- **Nhân bản dữ liệu:** 74% câu huấn luyện của FLEURS là giọng nữ, còn tập dev và kiểm tra toàn giọng nam. Mỗi câu được chép thêm 2 bản có trục tần số co giãn 0,8 đến 1,2 lần và có nhiễu nền, tổng cộng 28,6 giờ.
+- **Đặc trưng:** 13 MFCC, log F0 và độ hữu thanh, cùng delta và delta-delta, rồi rút về 32 chiều bằng LDA + MLLT. F0 giúp phân biệt thanh điệu, thứ mà MFCC không mang.
+- **Mô hình âm học:** HMM 3 trạng thái cho mỗi âm vị theo ngữ cảnh, 1.500 trạng thái dùng chung, 16 Gauss mỗi trạng thái. Thanh điệu gắn vào nguyên âm, ví dụ `bật` là `B AA6 T_C`.
+- **Mô hình ngôn ngữ:** trigram Kneser-Ney học từ 1 triệu câu báo, từ vựng 5.075 âm tiết.
+- **Lệnh:** cùng một HMM, nhưng giới hạn theo danh sách `phrases` trong `config.toml`. Lệnh bị từ chối khi câu tự do nghe được khác xa lệnh đó.
 
-- **Dữ liệu:** [VSC_FU](https://github.com/VSC-FU2019/VSC_FU), 15 lệnh nhà thông minh, khoảng 290 mã người nói. Đưa về 8 kHz vì phần lớn được thu ở tần số này.
-- **Chia tập:** theo mã người nói, 80% huấn luyện, 10% dev, 10% kiểm tra. 8 bản ghi trùng giữa hai mã người nói bị bỏ cả hai bản để không lộ dữ liệu.
-- **Đặc trưng:** 13 MFCC cùng delta và delta-delta.
-- **Mô hình:** HMM 3 trạng thái cho mỗi âm vị theo ngữ cảnh, 16 Gauss mỗi trạng thái. Thanh điệu gắn vào nguyên âm, ví dụ `bật` là `B AA6 T_C`.
-- **Từ chối:** tín hiệu được giải mã thêm một lần theo kiểu ghép từ tự do. Nếu hai kết quả khác nhau nhiều thì coi như không nhận ra lệnh.
+Tham số giải mã được dò trên tập dev; tập kiểm tra chỉ dùng để chấm (`results/asr_test.json`).
 
-Kết quả trên tập kiểm tra (515 câu, xem `results/asr.json`):
+| Chỉ số trên tập kiểm tra | Bản cũ | Bản này |
+|---|---|---|
+| Đúng cả câu lệnh (515 câu) | 86,0% | **93,2%** |
+| Đúng và không bị từ chối | 80,6% | **86,2%** |
+| Tiếng ồn bị nhận nhầm thành lệnh (200 đoạn) | 7,0% | 7,5% |
+| Lời nói khác bị nhận nhầm thành lệnh | chưa đo | 0,6% |
+| WER câu tự do (857 câu) | không làm được | 60,7% |
 
-| Chỉ số | Giá trị |
-|---|---|
-| Đúng cả câu lệnh | 86,0% |
-| WER theo văn phạm lệnh | 7,7% |
-| WER khi ghép từ tự do | 25,4% |
-| Tiếng nói bị từ chối | 9,7% |
-| Đúng cả câu và không bị từ chối | 80,6% |
-| Âm thanh không phải tiếng nói bị nhận nhầm thành lệnh | 7,0% của 200 đoạn |
+Ngưỡng từ chối được dò lại một lần sau khi lần chấm đầu cho thấy tiếng ồn bị nhận nhầm 22,5%. Các đoạn ồn dùng để dò không trùng các đoạn dùng để chấm.
 
-Phần lớn lỗi là nhầm **bật** với **tắt**: hai từ chỉ khác âm đầu, độ mở nguyên âm và thanh điệu, trong khi MFCC không chứa cao độ. Hướng cải tiến là thêm F0 vào đặc trưng.
+**Điểm yếu lớn nhất là câu tự do của người lạ.** Trên câu nằm trong dữ liệu học, mô hình lần đầu chỉ sai 21% từ, nên nguyên nhân chính là có quá ít người nói trong dữ liệu huấn luyện chứ không phải bộ giải mã. Zipformer chỉ sai 6,1% từ trên 100 câu của tập này vì được người khác huấn luyện bằng khoảng 6.000 giờ. Muốn HMM tốt hơn, cách hiệu quả nhất là thêm dữ liệu nhiều người nói, ví dụ VIVOS (65 người, 15 giờ).
 
-Mô hình HMM chỉ nhận **15 lệnh** (từ vựng 16 âm tiết). Muốn HMM nhận câu tự do cần huấn luyện với bộ dữ liệu lớn hơn, ví dụ VIVOS.
-
-### Câu nói tự do
-
-`xltn/asr/speech.py` dùng [Zipformer-30M](https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h), mạng nơ-ron **do người khác huấn luyện sẵn**. Khi báo cáo cần nói rõ đây không phải mô hình của đồ án. Web hiện kết quả của cả hai mô hình. Zipformer yếu với lệnh rất ngắn, còn HMM mạnh ở đúng phần đó: trên 220 câu lệnh của tập dev, Zipformer đúng 72%, HMM đúng 78% (đã tính câu bị từ chối).
+**Lệnh mới cũng còn yếu.** Thử 10 lệnh chưa từng huấn luyện, do hai giọng tổng hợp đọc: 13/20 lần chọn đúng lệnh, nhưng chỉ 3/20 lần qua được bước từ chối. Con số 93,2% chỉ đúng cho 15 lệnh có trong dữ liệu.
 
 ### Huấn luyện lại
 
 Cần Linux, macOS hoặc WSL, có `git`, `cmake`, `gcc`, `perl`.
 
 ```bash
-git clone --depth 1 https://github.com/VSC-FU2019/VSC_FU data/VSC_FU
-scripts/train_asr.sh data/VSC_FU
-python -m xltn.asr.evaluate build/asr
+python -m xltn.asr.corpus --fleurs data/fleurs/vi_vn --vsc data/VSC_FU --out build/asr
+python -m xltn.asr.language_model thu_muc_bai_bao
+scripts/train_asr.sh build/asr
+python -m xltn.asr.evaluate build/asr --others data/ESC-50/audio --tune
+python -m xltn.asr.evaluate build/asr --others data/ESC-50/audio
 ```
 
 ## Tổng hợp tiếng nói
-
-Mô hình nguồn - bộ lọc:
 
 ```
 s[n] = G·e[n] − a₁·s[n−1] − … − aₚ·s[n−p]
 ```
 
-- **Cao độ** quyết định nguồn `e[n]`: chuỗi xung cách nhau một chu kỳ F0 cho âm hữu thanh, nhiễu trắng cho âm vô thanh, và trộn cả hai theo từng dải tần cho âm nằm giữa. Sáu thanh điệu là sáu đường F0.
-- **Hệ số LPC** `a₁…aₚ` là hình dạng khoang miệng, lấy từ một trong ba nguồn:
-  - *Tự nhiên* (mặc định trên web): mạng nơ-ron VITS (Piper, giọng VAIS-1000, có sẵn) đọc câu mẫu, chương trình đo F0, độ hữu thanh của 5 dải tần, độ lợi và LPC của từng khung 5 ms, rồi dựng lại toàn bộ âm thanh từ các tham số đó.
-  - *Quy tắc*: không dùng mô hình nào. Mỗi formant là một cặp cực của bộ lọc, nhân lại ra `A(z)`. Đọc được mọi âm tiết nhưng giọng máy và khó nghe hơn nhiều.
-  - *Giọng thật*: phân tích bản ghi bằng Levinson-Durbin.
+1. Văn bản được đổi thành âm vị và thanh điệu.
+2. Mô hình tự huấn luyện dự đoán thời lượng từng âm vị, rồi F0, độ hữu thanh của 5 dải tần, độ lợi `G` và 18 tần số phổ vạch (LSF) cho mỗi khung. LSF đổi được qua lại với hệ số LPC và luôn cho bộ lọc ổn định.
+3. Bộ tổng hợp tự viết tạo nguồn `e[n]`: xung theo chu kỳ F0 cho âm hữu thanh, nhiễu trắng cho âm vô thanh, trộn theo từng dải tần. Nguồn đi qua bộ lọc `1/A(z)`.
 
-Để dùng giọng của mình, thu từng âm tiết **không dấu thanh** vào một thư mục, ví dụ `voices/toi/chao.wav`, `voices/toi/ban.wav`, rồi:
+Mô hình học từ 1.874 câu đã căn thời gian bằng chính HMM ở trên. **Giọng mẫu là mô hình có sẵn Piper VAIS-1000 đọc, không phải người thật thu âm.** Báo cáo cần nói rõ điểm này. Thay các tệp `.wav` trong `build/tts/wav` bằng bản thu của bạn, đọc đúng `sentences.txt`, là học được giọng bạn.
+
+Tỷ lệ từ sai khi Zipformer nghe 100 câu FLEURS không có trong dữ liệu học (`results/tts.json`):
+
+| Âm thanh | WER |
+|---|---|
+| Bản thu của người thật | 6,1% |
+| Bản thu đó, dựng lại từ pitch + LPC | 7,9% |
+| **Giọng tự huấn luyện (pitch + LPC)** | **8,9%** |
+| Mạng có sẵn, dựng lại bằng pitch + LPC | 6,4% |
+| Mạng có sẵn, chưa qua LPC | 6,4% |
+| Giọng quy tắc của bản cũ, nam / nữ | 53,7% / 45,1% |
+
+Đây là phép đo bằng máy về độ dễ hiểu, không đo độ tự nhiên. Báo cáo nên có thêm điểm do người nghe chấm.
 
 ```bash
-python -m xltn.tts.synthesize "Chào bạn" --voice voices/toi -o chao.wav
+pip install -r requirements-train.txt
+python -m xltn.tts.corpus thu_muc_bai_bao --out build/tts
+python -m xltn.tts.train build/tts
+python -m xltn.tts.evaluate build/asr
 ```
-
-Một tệp `chao.wav` dùng được cho *chào, cháo, chảo*, vì thanh điệu do cao độ tạo ra. Âm tiết chưa thu sẽ dùng quy tắc.
-
-Đo bằng chính bộ nhận dạng ở trên (`python -m xltn.tts.evaluate build/asr`):
-
-| Đầu vào | Nhận đúng |
-|---|---|
-| Bản ghi gốc | 84,9% |
-| Dựng lại từ pitch + LPC | 85,2% |
-| Đọc 15 lệnh bằng quy tắc, giọng nam / nữ | 12/15 và 12/15 |
-
-Bản ghi gốc ở đây thấp hơn bảng trên một chút vì được đổi tần số lấy mẫu lên 16 kHz rồi về lại 8 kHz. Quy tắc phát âm đã được chỉnh dựa trên 15 lệnh này với một mô hình nhận dạng trước đó, nên con số 12/15 có thể lạc quan.
-
-Tỷ lệ từ sai trên 8 câu tự do, nghe bằng Zipformer:
-
-| Giọng | WER |
-|---|---|
-| Tự nhiên (pitch + LPC) | 2,9% |
-| Mạng nơ-ron gốc, chưa qua LPC | 4,9% |
-| Quy tắc, nam / nữ | 34,0% / 35,0% |
-
-Tám câu là ít, nên chênh lệch giữa hai dòng đầu không có ý nghĩa. Báo cáo nên có thêm điểm do người nghe chấm.
 
 ## Phân loại âm thanh động vật và nhiễu
 
-- **Dữ liệu:** [ESC-50](https://github.com/karolpiczak/ESC-50), 32 trong 50 lớp, mỗi lớp 40 đoạn 5 giây.
-- **Động vật (12):** chó, mèo, chim hót, quạ, gà trống, gà mái, bò, lợn, cừu, ếch, côn trùng bay, dế.
-- **Nhiễu (20):** mưa, gió, sấm, sóng biển, động cơ, còi xe, còi hú, tàu hỏa, trực thăng, máy bay, cưa máy, máy hút bụi, máy giặt, chuông báo thức, vỡ kính, pháo hoa, gõ cửa, gõ bàn phím, trẻ khóc, bước chân.
-- **Đánh giá:** kiểm định chéo 5 phần theo cách chia gốc của ESC-50.
+- **Dữ liệu:** [ESC-50](https://github.com/karolpiczak/ESC-50), học đủ 50 lớp, mỗi lớp 40 đoạn 5 giây. 12 lớp động vật và 20 lớp nhiễu được khai báo trong `config.toml`; gặp 18 lớp còn lại thì báo "âm thanh khác".
+- **Mô hình:** SVM trên đặc trưng phổ và MFCC, ghép với CNN học từ đầu trên phổ log-mel.
+- **Đánh giá:** kiểm định chéo 5 phần theo cách chia gốc. Tham số SVM, trọng số ghép và ngưỡng từ chối đều dò trên các phần khác phần đang chấm. Bản cũ chọn tham số trên chính các phần đó nên số của nó hơi lạc quan.
 
-"Âm thanh nhiễu" ở đây là *phân loại* tiếng ồn, không phải *lọc* tiếng ồn khỏi tiếng nói.
+| Trên 32 lớp động vật và nhiễu | Đúng loại | Đúng nhóm |
+|---|---|---|
+| Bản cũ (SVM) | 73,9% | 92,7% |
+| SVM, đánh giá lại chặt hơn | 73,4% | 92,4% |
+| CNN | 79,8% | 95,4% |
+| **SVM + CNN** | **81,8%** | **96,6%** |
 
-Lớp tốt nhất là vỡ kính (92,5%), chó, gà trống, bò (90%). Yếu nhất là trực thăng (30%), máy giặt (37,5%) và côn trùng bay (47,5%). Mô hình luôn chọn một trong 32 lớp, kể cả khi âm thanh không thuộc lớp nào. Riêng lời nói được web báo là "Tiếng người nói" khi Zipformer nghe ra ít nhất 3 từ khác nhau; câu ngắn hơn vẫn có thể bị xếp nhầm.
+Phát hiện được 92,1% âm thanh ngoài danh sách; 6,2% âm thanh trong danh sách bị báo nhầm là "âm thanh khác".
+
+"Âm thanh nhiễu" ở đây là *phân loại* tiếng ồn, không phải *lọc* tiếng ồn khỏi tiếng nói. Lớp yếu nhất vẫn là trực thăng (27,5%). Web báo "Tiếng người nói" khi Zipformer nghe ra ít nhất 3 từ khác nhau; câu ngắn hơn vẫn có thể bị xếp nhầm.
 
 ```bash
-git clone --depth 1 https://github.com/karolpiczak/ESC-50 data/ESC-50
 python -m xltn.sound.train data/ESC-50
 ```
 
 ## Giấy phép dữ liệu
 
-- Giọng VAIS-1000: CC BY 4.0, cần ghi nguồn. Zipformer-30M: xem trang của mô hình trước khi dùng thương mại.
-- ESC-50: CC BY-NC 3.0, chỉ dùng phi thương mại. `models/sound/features.npz` được trích từ bộ này.
-- VSC_FU: kho gốc không ghi giấy phép. Nên hỏi tác giả trước khi công khai repo này vì `models/asr` được huấn luyện từ đó.
+- FLEURS: CC BY 4.0, cần ghi nguồn. Giọng VAIS-1000: CC BY 4.0, cần ghi nguồn; giọng tự huấn luyện học theo giọng này.
+- ESC-50: CC BY-NC 3.0, chỉ dùng phi thương mại. `models/sound` được học từ bộ này.
+- VSC_FU: kho gốc không ghi giấy phép. Nên hỏi tác giả trước khi công khai repo này vì `models/asr` có học từ đó.
+- [VNTC](https://github.com/duyvuleo/VNTC) (bài báo cho mô hình ngôn ngữ): bản quyền thuộc các báo. Repo chỉ chứa thống kê tần suất từ, không chứa bài viết.
+- Zipformer-30M: xem trang của mô hình trước khi dùng thương mại.

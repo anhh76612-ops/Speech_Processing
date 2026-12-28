@@ -31,6 +31,7 @@
   output { display: block; margin-top: 1rem; min-height: 1.6rem; }
   output strong { font-size: 1.3rem; }
   output.error { color: var(--bad); }
+  dl { margin: 0; } dt { color: var(--soft); } dd { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 600; }
   details { margin-bottom: .75rem; color: var(--soft); }
   audio { width: 100%; margin-top: .75rem; }
 </style>
@@ -40,7 +41,7 @@
   <section id="recognize">
     <h2>Nhận dạng tiếng nói</h2>
     <p>Nói một câu tiếng Việt bất kỳ. Lần đầu cần chờ tải mô hình.</p>
-    <details><summary>15 lệnh mà mô hình HMM nhận được</summary><p id="commands"></p></details>
+    <details><summary>Các lệnh mẫu của chế độ nhận lệnh</summary><p id="commands"></p></details>
     <div class="row"><button data-record>Ghi âm</button>
       <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
@@ -49,10 +50,11 @@
   <section id="synthesize">
     <h2>Tổng hợp tiếng nói</h2>
     <label for="text">Văn bản cần đọc</label>
-    <textarea id="text" maxlength="1000">Xin chào các bạn, đây là giọng đọc tổng hợp bằng cao độ và hệ số LPC.</textarea>
+    <textarea id="text">Xin chào các bạn, đây là giọng đọc tổng hợp bằng cao độ và hệ số LPC.</textarea>
     <div class="row">
-      <label>Giọng <select id="voice"><option value="tu_nhien">Tự nhiên</option><option value="nam">Quy tắc, nam</option><option value="nu">Quy tắc, nữ</option></select></label>
-      <label>Tốc độ <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+      <label>Giọng <select id="voice"></select></label>
+      <label>Tốc độ <input id="speed" type="range" step="0.1" value="1"></label>
+      <label>Cao độ <input id="voice-pitch" type="range" step="0.1" value="1"></label>
       <button id="speak">Đọc</button></div>
     <output aria-live="polite"></output>
     <audio controls hidden></audio>
@@ -61,7 +63,7 @@
   <section id="vocode">
     <h2>Đổi giọng</h2>
     <p>Tách bản ghi thành cao độ và LPC, đổi cao độ rồi dựng lại.</p>
-    <label>Cao độ <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1.4"></label>
+    <label>Cao độ <input id="pitch" type="range" step="0.1" value="1.4"></label>
     <div class="row"><button data-record>Ghi âm</button>
       <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
@@ -70,7 +72,7 @@
 
   <section id="classify">
     <h2>Phân loại âm thanh động vật và nhiễu</h2>
-    <p>Nhận 12 loại tiếng động vật và 20 loại tiếng ồn.</p>
+    <div id="sounds"></div>
     <div class="row"><button data-record>Ghi âm</button>
       <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
@@ -106,8 +108,17 @@ async function play(section, response) {
 const handlers = {
   async recognize(section, body) {
     const result = await (await request("/api/recognize", { method: "POST", body })).json();
-    show(section, result.text || "Không nghe ra câu nào",
-         result.command ? `Lệnh theo HMM: ${result.command}` : "Không khớp lệnh nào của HMM");
+    const rows = [["Câu nghe được, theo mạng có sẵn", result.neural || "không nghe ra"],
+                  ["Câu nghe được, theo HMM tự huấn luyện", result.hmm || "không nghe ra"],
+                  ["Lệnh khớp, theo HMM tự huấn luyện", result.command || "không khớp lệnh nào"]];
+    const list = document.createElement("dl");
+    for (const [name, value] of rows) {
+      const term = document.createElement("dt"), detail = document.createElement("dd");
+      term.textContent = name; detail.textContent = value;
+      list.append(term, detail);
+    }
+    $("output", section).className = "";
+    $("output", section).replaceChildren(list);
   },
   async vocode(section, body) {
     await play(section, await request(`/api/vocode?pitch=${$("#pitch").value}`, { method: "POST", body }));
@@ -151,7 +162,7 @@ const worklet = URL.createObjectURL(new Blob([`
     process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; }
   });`], { type: "text/javascript" }));
 
-let active = null;
+let active = null, options = { record_seconds: 60 };
 async function toggleRecording(button) {
   if (active) {
     if (active.button === button) active.stop();
@@ -170,7 +181,7 @@ async function toggleRecording(button) {
     const node = new AudioWorkletNode(context, "tap");
     node.port.onmessage = (event) => chunks.push(event.data);
     context.createMediaStreamSource(stream).connect(node);
-    const timer = setTimeout(() => active?.stop(), 60000);
+    const timer = setTimeout(() => active?.stop(), options.record_seconds * 1000);
     active.stop = () => {
       clearTimeout(timer);
       stream.getTracks().forEach((track) => track.stop());
@@ -201,10 +212,22 @@ $("#speak").addEventListener("click", async (event) => {
   try {
     await play(section, await request("/api/synthesize", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: $("#text").value, voice: $("#voice").value, speed: +$("#speed").value }) }));
+      body: JSON.stringify({ text: $("#text").value, voice: $("#voice").value,
+                             speed: +$("#speed").value, pitch: +$("#voice-pitch").value }) }));
   } catch (error) { show(section, error.message, "", true); }
   button.disabled = false;
 });
-fetch("/api/commands").then((r) => r.json()).then((list) => { $("#commands").textContent = list.join(", "); });
+fetch("/api/options").then((r) => r.json()).then((loaded) => {
+  options = loaded;
+  $("#commands").textContent = options.commands.join(", ");
+  $("#text").maxLength = options.max_characters;
+  $("#voice").replaceChildren(...Object.entries(options.voices).map(([id, label]) => new Option(label, id)));
+  for (const id of ["#speed", "#voice-pitch", "#pitch"]) [$(id).min, $(id).max] = options.ratio_range;
+  $("#sounds").replaceChildren(...Object.entries(options.sounds).map(([group, names]) => {
+    const line = document.createElement("p");
+    line.textContent = `Nhóm ${group}: ${names.join(", ")}.`;
+    return line;
+  }));
+});
 </script>
 </html>

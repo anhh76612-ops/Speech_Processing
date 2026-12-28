@@ -1,16 +1,5075 @@
+a A1
+ac A1 K_C
+ai A1 J_C
+am A1 M_C
+an A1 N_C
+ang A1 NG_C
+anh AW1 NH_C
+ao A1
+ap A1 P_C
+at A1 T_C
+au AW1 W_C
+ay AW1 J_C
+ba B A1
+bac B A1 K_C
+bach B AW1 K_C
+bai B A1 J_C
+bam B A1 M_C
+ban B A1 N_C
+bang B A1 NG_C
+banh B AW1 NH_C
+bao B A1
+bat B A1 T_C
+bay B AW1 J_C
+be B E1
+bec B E1 K_C
+ben B E1 N_C
+beng B E1 NG_C
+beo B E1
+bi B I1
+bia B IE1
+bin B I1 N_C
+bing B I1 NG_C
+binh B I1 NH_C
+bit B I1 T_C
+biên B IE1 N_C
+biêt B IE1 T_C
+biếc B IE5 K_C
+biếm B IE5 M_C
+biến B IE5 N_C
+biếng B IE5 NG_C
+biết B IE5 T_C
+biếu B IE5 W_C
+biền B IE2 N_C
+biển B IE4 N_C
+biểu B IE4 W_C
+biện B IE6 N_C
+biệt B IE6 T_C
+bo B O1
+boa B W A1
+bom B O1 M_C
+bon B O1 N_C
+bong B O1 NG_C
+boong B O1 NG_C
+bot B O1 T_C
+boy B O1 J_C
+bu B U1
+bua B UO1
+bum B U1 M_C
+bung B U1 NG_C
+buôn B UO1 N_C
+buông B UO1 NG_C
+buýt B W I5 T_C
+buốt B UO5 T_C
+buồm B UO2 M_C
+buồn B UO2 N_C
+buồng B UO2 NG_C
+buổi B UO4 J_C
+buộc B UO6 K_C
+buột B UO6 T_C
+by B I1
+byt B I1 T_C
+bà B A2
+bài B A2 J_C
+bàn B A2 N_C
+bàng B A2 NG_C
+bành B AW2 NH_C
+bào B A2
+bàu B AW2 W_C
+bày B AW2 J_C
+bá B A5
+bác B A5 K_C
+bách B AW5 K_C
+bái B A5 J_C
+bám B A5 M_C
+bán B A5 N_C
+báng B A5 NG_C
+bánh B AW5 NH_C
+báo B A5
+bát B A5 T_C
+báu B AW5 W_C
+bân B AA1 N_C
+bâng B AA1 NG_C
+bây B AA1 J_C
+bã B A3
+bãi B A3 J_C
+bão B A3
+bè B E2
+bèn B E2 N_C
+bèo B E2
+bé B E5
+bén B E5 N_C
+béo B E5
+bét B E5 T_C
+bê B EE1
+bên B EE1 N_C
+bênh B EE1 NH_C
+bêu B EE1 W_C
+bì B I2
+bìa B IE2
+bìm B I2 M_C
+bình B I2 NH_C
+bìu B I2 W_C
+bí B I5
+bích B I5 K_C
+bính B I5 NH_C
+bít B I5 T_C
+bò B O2
+bòn B O2 N_C
+bòng B O2 NG_C
+bó B O5
+bóc B O5 K_C
+bói B O5 J_C
+bón B O5 N_C
+bóng B O5 NG_C
+bóp B O5 P_C
+bô B OO1
+bôi B OO1 J_C
+bôn B OO1 N_C
+bông B OO1 NG_C
+bõ B O3
+bù B U2
+bùa B UO2
+bùi B U2 J_C
+bùn B U2 N_C
+bùng B U2 NG_C
+bú B U5
+búa B UO5
+búi B U5 J_C
+bún B U5 N_C
+búng B U5 NG_C
+búp B U5 P_C
+bút B U5 T_C
+băm B AW1 M_C
+băn B AW1 N_C
+băng B AW1 NG_C
+bĩnh B I3 NH_C
+bơ B OW1
+bơi B OW1 J_C
+bơm B OW1 M_C
+bưng B UW1 NG_C
+bưu B UW1 W_C
+bươn B UOW1 N_C
+bước B UOW5 K_C
+bướm B UOW5 M_C
+bướng B UOW5 NG_C
+bướu B UOW5 W_C
+bưởi B UOW4 J_C
+bạ B A6
+bạc B A6 K_C
+bạch B AW6 K_C
+bại B A6 J_C
+bạn B A6 N_C
+bạo B A6
+bạt B A6 T_C
+bả B A4
+bản B A4 N_C
+bảng B A4 NG_C
+bảnh B AW4 NH_C
+bảo B A4
+bảy B AW4 J_C
+bấc B AA5 K_C
+bấm B AA5 M_C
+bấp B AA5 P_C
+bất B AA5 T_C
+bấu B AA5 W_C
+bấy B AA5 J_C
+bầm B AA2 M_C
+bần B AA2 N_C
+bầu B AA2 W_C
+bầy B AA2 J_C
+bẩm B AA4 M_C
+bẩn B AA4 N_C
+bẩy B AA4 J_C
+bẫm B AA3 M_C
+bẫy B AA3 J_C
+bậc B AA6 K_C
+bận B AA6 N_C
+bập B AA6 P_C
 bật B AA6 T_C
+bậy B AA6 J_C
+bắc B AW5 K_C
+bắn B AW5 N_C
+bắp B AW5 P_C
+bắt B AW5 T_C
+bằm B AW2 M_C
+bằng B AW2 NG_C
+bẳn B AW4 N_C
+bẵng B AW3 NG_C
+bặm B AW6 M_C
+bặt B AW6 T_C
+bẹ B E6
+bẹn B E6 N_C
+bẹp B E6 P_C
+bẹt B E6 T_C
+bẻ B E4
+bẽ B E3
+bẽn B E3 N_C
+bẽo B E3
+bế B EE5
+bến B EE5 N_C
+bếp B EE5 P_C
+bết B EE5 T_C
+bề B EE2
+bền B EE2 N_C
+bềnh B EE2 NH_C
+bể B EE4
+bệ B EE6
+bệnh B EE6 NH_C
+bệt B EE6 T_C
+bệu B EE6 W_C
+bỉ B I4
+bỉnh B I4 NH_C
+bỉu B I4 W_C
+bị B I6
+bịa B IE6
+bịch B I6 K_C
+bịp B I6 P_C
+bịt B I6 T_C
+bịu B I6 W_C
+bọ B O6
+bọc B O6 K_C
+bọn B O6 N_C
+bọng B O6 NG_C
+bọt B O6 T_C
+bỏ B O4
+bỏng B O4 NG_C
+bố B OO5
+bốc B OO5 K_C
+bối B OO5 J_C
+bốn B OO5 N_C
+bống B OO5 NG_C
+bốt B OO5 T_C
+bồ B OO2
+bồi B OO2 J_C
+bồn B OO2 N_C
+bồng B OO2 NG_C
+bổ B OO4
+bổn B OO4 N_C
+bổng B OO4 NG_C
+bỗng B OO3 NG_C
+bộ B OO6
+bộc B OO6 K_C
+bội B OO6 J_C
+bộn B OO6 N_C
+bột B OO6 T_C
+bới B OW5 J_C
+bớt B OW5 T_C
+bờ B OW2
+bời B OW2 J_C
+bờm B OW2 M_C
+bở B OW4
+bởi B OW4 J_C
+bỡ B OW3
+bợ B OW6
+bợm B OW6 M_C
+bục B U6 K_C
+bụi B U6 J_C
+bụng B U6 NG_C
+bụt B U6 T_C
+bủa B UO4
+bủn B U4 N_C
+bức B UW5 K_C
+bứt B UW5 T_C
+bừa B UOW2
+bừng B UW2 NG_C
+bửu B UW4 W_C
+bữa B UOW3
+bự B UW6
+bựa B UOW6
+bực B UW6 K_C
+ca K A1
+cac K A1 K_C
+cach K AW1 K_C
+cai K A1 J_C
+cam K A1 M_C
+can K A1 N_C
+cang K A1 NG_C
+canh K AW1 NH_C
+cao K A1
+cap K A1 P_C
+cat K A1 T_C
+cau K AW1 W_C
+cay K AW1 J_C
+cech K E1 K_C
+cen K E1 N_C
+ceo K E1
+cha CH A1
+chai CH A1 J_C
+chan CH A1 N_C
+chang CH A1 NG_C
+chanh CH AW1 NH_C
+chao CH A1
+chat CH A1 T_C
+chau CH AW1 W_C
+chay CH AW1 J_C
+che CH E1
+chen CH E1 N_C
+cheng CH E1 NG_C
+cheo CH E1
+chi CH I1
+chia CH IE1
+chiang CH IE1 NG_C
+chim CH I1 M_C
+chin CH I1 N_C
+ching CH I1 NG_C
+chinh CH I1 NH_C
+chip CH I1 P_C
+chiu CH I1 W_C
+chiêm CH IE1 M_C
+chiên CH IE1 N_C
+chiêng CH IE1 NG_C
+chiêu CH IE1 W_C
+chiếc CH IE5 K_C
+chiếm CH IE5 M_C
+chiến CH IE5 N_C
+chiết CH IE5 T_C
+chiếu CH IE5 W_C
+chiền CH IE2 N_C
+chiều CH IE2 W_C
+chiểu CH IE4 W_C
+cho CH O1
+choai CH W A1 J_C
+choang CH W A1 NG_C
+choi CH O1 J_C
+chon CH O1 N_C
+chong CH O1 NG_C
+choàng CH W A2 NG_C
+choán CH W A5 N_C
+choáng CH W A5 NG_C
+choạc CH W A6 K_C
+choạng CH W A6 NG_C
+chu CH U1
+chua CH UO1
+chuan CH UO1 N_C
+chuc CH U1 K_C
+chui CH U1 J_C
+chum CH U1 M_C
+chun CH U1 N_C
+chung CH U1 NG_C
+chuong CH U1 NG_C
+chuyên CH W IE1 N_C
+chuyến CH W IE5 N_C
+chuyền CH W IE2 N_C
+chuyển CH W IE4 N_C
+chuyện CH W IE6 N_C
+chuông CH UO1 NG_C
+chuẩn CH W AA4 N_C
+chuốc CH UO5 K_C
+chuối CH UO5 J_C
+chuốt CH UO5 T_C
+chuồn CH UO2 N_C
+chuồng CH UO2 NG_C
+chuỗi CH UO3 J_C
+chuộc CH UO6 K_C
+chuộng CH UO6 NG_C
+chuột CH UO6 T_C
+chà CH A2
+chài CH A2 J_C
+chàm CH A2 M_C
+chàng CH A2 NG_C
+chào CH A2
+chày CH AW2 J_C
+chác CH A5 K_C
+chán CH A5 N_C
+chánh CH AW5 NH_C
+cháo CH A5
+chát CH A5 T_C
+cháu CH AW5 W_C
+cháy CH AW5 J_C
+châm CH AA1 M_C
+chân CH AA1 N_C
+châng CH AA1 NG_C
+chât CH AA1 T_C
+châu CH AA1 W_C
+chây CH AA1 J_C
+chãi CH A3 J_C
+chè CH E2
+chèn CH E2 N_C
+chèo CH E2
+chém CH E5 M_C
+chén CH E5 N_C
+chéo CH E5
+chép CH E5 P_C
+chê CH EE1
+chêm CH EE1 M_C
+chênh CH EE1 NH_C
+chì CH I2
+chìa CH IE2
+chìm CH I2 M_C
+chình CH I2 NH_C
+chí CH I5
+chích CH I5 K_C
+chín CH I5 N_C
+chính CH I5 NH_C
+chíp CH I5 P_C
+chít CH I5 T_C
+chòe CH W E2
+chòi CH O2 J_C
+chòm CH O2 M_C
+chó CH O5
+chóc CH O5 K_C
+chóe CH W E5
+chói CH O5 J_C
+chóng CH O5 NG_C
+chóp CH O5 P_C
+chót CH O5 T_C
+chôm CH OO1 M_C
+chôn CH OO1 N_C
+chông CH OO1 NG_C
+chùa CH UO2
+chùi CH U2 J_C
+chùm CH U2 M_C
+chùn CH U2 N_C
+chùng CH U2 NG_C
+chú CH U5
+chúa CH UO5
+chúc CH U5 K_C
+chúi CH U5 J_C
+chúng CH U5 NG_C
+chút CH U5 T_C
+chăm CH AW1 M_C
+chăn CH AW1 N_C
+chăng CH AW1 NG_C
+chĩa CH IE3
+chơ CH OW1
+chơi CH OW1 J_C
+chơn CH OW1 N_C
+chư CH UW1
+chưa CH UOW1
+chưng CH UW1 NG_C
+chương CH UOW1 NG_C
+chước CH UOW5 K_C
+chướng CH UOW5 NG_C
+chườm CH UOW2 M_C
+chường CH UOW2 NG_C
+chưởng CH UOW4 NG_C
+chạ CH A6
+chạc CH A6 K_C
+chạm CH A6 M_C
+chạnh CH AW6 NH_C
+chạo CH A6
+chạp CH A6 P_C
+chạy CH AW6 J_C
+chả CH A4
+chải CH A4 J_C
+chảnh CH AW4 NH_C
+chảo CH A4
+chảy CH AW4 J_C
+chấm CH AA5 M_C
+chấn CH AA5 N_C
+chấp CH AA5 P_C
+chất CH AA5 T_C
+chấu CH AA5 W_C
+chầm CH AA2 M_C
+chần CH AA2 N_C
+chầu CH AA2 W_C
+chẩn CH AA4 N_C
+chậm CH AA6 M_C
+chận CH AA6 N_C
+chập CH AA6 P_C
+chật CH AA6 T_C
+chậu CH AA6 W_C
+chắc CH AW5 K_C
+chắn CH AW5 N_C
+chắp CH AW5 P_C
+chắt CH AW5 T_C
+chằm CH AW2 M_C
+chằng CH AW2 NG_C
+chẳng CH AW4 NG_C
+chẵn CH AW3 N_C
+chặn CH AW6 N_C
+chặng CH AW6 NG_C
+chặt CH AW6 T_C
+chẹt CH E6 T_C
+chẻ CH E4
+chẽ CH E3
+chế CH EE5
+chếch CH EE5 K_C
+chết CH EE5 T_C
+chề CH EE2
+chểnh CH EE4 NH_C
+chễm CH EE3 M_C
+chệ CH EE6
+chệch CH EE6 K_C
+chỉ CH I4
+chỉn CH I4 N_C
+chỉnh CH I4 NH_C
+chị CH I6
+chịt CH I6 T_C
+chịu CH I6 W_C
+chọc CH O6 K_C
+chọi CH O6 J_C
+chọn CH O6 N_C
+chọt CH O6 T_C
+chỏ CH O4
+chỏm CH O4 M_C
+chốc CH OO5 K_C
+chối CH OO5 J_C
+chốn CH OO5 N_C
+chống CH OO5 NG_C
+chốt CH OO5 T_C
+chồi CH OO2 J_C
+chồm CH OO2 M_C
+chồn CH OO2 N_C
+chồng CH OO2 NG_C
+chổi CH OO4 J_C
+chỗ CH OO3
+chội CH OO6 J_C
+chộp CH OO6 P_C
+chột CH OO6 T_C
+chớ CH OW5
+chới CH OW5 J_C
+chớm CH OW5 M_C
+chớp CH OW5 P_C
+chờ CH OW2
+chờn CH OW2 N_C
+chở CH OW4
+chởm CH OW4 M_C
+chợ CH OW6
+chợp CH OW6 P_C
+chợt CH OW6 T_C
+chục CH U6 K_C
+chụm CH U6 M_C
+chụp CH U6 P_C
+chủ CH U4
+chủng CH U4 NG_C
+chứ CH UW5
+chứa CH UOW5
+chức CH UW5 K_C
+chứng CH UW5 NG_C
+chừ CH UW2
+chừa CH UOW2
+chừng CH UW2 NG_C
+chửa CH UOW4
+chửi CH UW4 J_C
+chửng CH UW4 NG_C
+chữ CH UW3
+chữa CH UOW3
+chững CH UW3 NG_C
+chực CH UW6 K_C
+cia K IE1
+cii K I1 J_C
+co K O1
+coi K O1 J_C
+com K O1 M_C
+con K O1 N_C
+cong K O1 NG_C
+cu K U1
+cua K UO1
+cui K U1 J_C
+cung K U1 NG_C
+cup K U1 P_C
+cuôc K UO1 K_C
+cuốc K UO5 K_C
+cuối K UO5 J_C
+cuốn K UO5 N_C
+cuống K UO5 NG_C
+cuồn K UO2 N_C
+cuồng K UO2 NG_C
+cuỗm K UO3 M_C
+cuộc K UO6 K_C
+cuội K UO6 J_C
+cuộn K UO6 N_C
+cà K A2
+cài K A2 J_C
+càn K A2 N_C
+càng K A2 NG_C
+cành K AW2 NH_C
+cào K A2
+cày K AW2 J_C
+cá K A5
+các K A5 K_C
+cách K AW5 K_C
+cái K A5 J_C
+cám K A5 M_C
+cán K A5 N_C
+cáng K A5 NG_C
+cánh K AW5 NH_C
+cáo K A5
+cáp K A5 P_C
+cát K A5 T_C
+cáu K AW5 W_C
+câm K AA1 M_C
+cân K AA1 N_C
+câp K AA1 P_C
+câu K AA1 W_C
+cây K AA1 J_C
+cãi K A3 J_C
+cò K O2
+còi K O2 J_C
+còm K O2 M_C
+còn K O2 N_C
+còng K O2 NG_C
+có K O5
+cóc K O5 K_C
+cói K O5 J_C
+cóng K O5 NG_C
+cóp K O5 P_C
+cót K O5 T_C
+cô K OO1
+côi K OO1 J_C
+côn K OO1 N_C
+công K OO1 NG_C
+cõi K O3 J_C
+cõng K O3 NG_C
+cù K U2
+cùi K U2 J_C
+cùn K U2 N_C
+cùng K U2 NG_C
+cú K U5
+cúc K U5 K_C
+cúi K U5 J_C
+cúm K U5 M_C
+cún K U5 N_C
+cúng K U5 NG_C
+cúp K U5 P_C
+cút K U5 T_C
+căm K AW1 M_C
+căn K AW1 N_C
+căng K AW1 NG_C
+cũ K U3
+cũi K U3 J_C
+cũng K U3 NG_C
+cơ K OW1
+cơi K OW1 J_C
+cơm K OW1 M_C
+cơn K OW1 N_C
+cư K UW1
+cưa K UOW1
+cưng K UW1 NG_C
+cưu K UW1 W_C
+cương K UOW1 NG_C
+cước K UOW5 K_C
+cưới K UOW5 J_C
+cướp K UOW5 P_C
+cười K UOW2 J_C
+cườm K UOW2 M_C
+cường K UOW2 NG_C
+cưỡi K UOW3 J_C
+cưỡng K UOW3 NG_C
+cược K UOW6 K_C
+cạch K AW6 K_C
+cạm K A6 M_C
+cạn K A6 N_C
+cạnh K AW6 NH_C
+cạo K A6
+cạp K A6 P_C
+cạy K AW6 J_C
+cả K A4
+cải K A4 J_C
+cảm K A4 M_C
+cản K A4 N_C
+cảng K A4 NG_C
+cảnh K AW4 NH_C
+cảo K A4
+cấm K AA5 M_C
+cấn K AA5 N_C
+cấp K AA5 P_C
+cất K AA5 T_C
+cấu K AA5 W_C
+cấy K AA5 J_C
+cầm K AA2 M_C
+cần K AA2 N_C
+cầu K AA2 W_C
+cầy K AA2 J_C
+cẩm K AA4 M_C
+cẩn K AA4 N_C
+cẩu K AA4 W_C
+cẩy K AA4 J_C
+cận K AA6 N_C
+cập K AA6 P_C
+cật K AA6 T_C
+cậu K AA6 W_C
+cậy K AA6 J_C
+cắm K AW5 M_C
+cắn K AW5 N_C
+cắp K AW5 P_C
+cắt K AW5 T_C
+cằm K AW2 M_C
+cằn K AW2 N_C
+cẳng K AW4 NG_C
+cặm K AW6 M_C
+cặn K AW6 N_C
+cặp K AW6 P_C
+cọ K O6
+cọc K O6 K_C
+cọng K O6 NG_C
+cọp K O6 P_C
+cỏ K O4
+cỏi K O4 J_C
+cỏn K O4 N_C
+cố K OO5
+cốc K OO5 K_C
+cối K OO5 J_C
+cốm K OO5 M_C
+cống K OO5 NG_C
+cốp K OO5 P_C
+cốt K OO5 T_C
+cồ K OO2
+cồn K OO2 N_C
+cồng K OO2 NG_C
+cổ K OO4
 cổng K OO4 NG_C
+cỗ K OO3
+cỗi K OO3 J_C
+cộ K OO6
+cộc K OO6 K_C
+cội K OO6 J_C
+cộm K OO6 M_C
+cộng K OO6 NG_C
+cộp K OO6 P_C
+cột K OO6 T_C
+cớ K OW5
+cờ K OW2
+cởi K OW4 J_C
+cỡ K OW3
+cỡm K OW3 M_C
+cợt K OW6 T_C
+cụ K U6
+cục K U6 K_C
+cụi K U6 J_C
+cụm K U6 M_C
+cụng K U6 NG_C
+cụt K U6 T_C
+củ K U4
+của K UO4
+củi K U4 J_C
+củng K U4 NG_C
+cứ K UW5
+cứa K UOW5
+cứng K UW5 NG_C
+cứu K UW5 W_C
+cừ K UW2
+cừu K UW2 W_C
+cử K UW4
 cửa K UOW4
+cửu K UW4 W_C
+cữ K UW3
+cữu K UW3 W_C
+cự K UW6
+cựa K UOW6
+cực K UW6 K_C
+cựu K UW6 W_C
+da Z A1
+dai Z A1 J_C
+dam Z A1 M_C
+dan Z A1 N_C
+dang Z A1 NG_C
+danh Z AW1 NH_C
+dao Z A1
+dat Z A1 T_C
+dau Z AW1 W_C
+day Z AW1 J_C
+de Z E1
+den Z E1 N_C
+deng Z E1 NG_C
+di Z I1
+dia Z IE1
+dich Z I1 K_C
+dim Z I1 M_C
+dinh Z I1 NH_C
+diêm Z IE1 M_C
+diên Z IE1 N_C
+diêu Z IE1 W_C
+diếm Z IE5 M_C
+diếp Z IE5 P_C
+diết Z IE5 T_C
+diều Z IE2 W_C
+diễm Z IE3 M_C
+diễn Z IE3 N_C
+diễu Z IE3 W_C
+diệc Z IE6 K_C
+diệm Z IE6 M_C
+diện Z IE6 N_C
+diệp Z IE6 P_C
+diệt Z IE6 T_C
+diệu Z IE6 W_C
+do Z O1
+doan Z W A1 N_C
+doanh Z W AW1 NH_C
+doc Z O1 K_C
+doi Z O1 J_C
+don Z O1 N_C
+dong Z O1 NG_C
+doãn Z W A3 N_C
+doạ Z W A6
+du Z U1
+duc Z U1 K_C
+dung Z U1 NG_C
+duo Z U1
+duong Z U1 NG_C
+duy Z W I1
+duyên Z W IE1 N_C
+duyệt Z W IE6 T_C
+duân Z W AA1 N_C
+duẩn Z W AA4 N_C
+duật Z W AA6 T_C
+duệ Z W EE6
+duỗi Z UO3 J_C
+dy Z I1
+dà Z A2
+dài Z A2 J_C
+dàn Z A2 N_C
+dàng Z A2 NG_C
+dành Z AW2 NH_C
+dào Z A2
+dày Z AW2 J_C
+dám Z A5 M_C
+dán Z A5 N_C
+dáng Z A5 NG_C
+dát Z A5 T_C
+dâm Z AA1 M_C
+dân Z AA1 N_C
+dâng Z AA1 NG_C
+dâu Z AA1 W_C
+dây Z AA1 J_C
+dã Z A3
+dãi Z A3 J_C
+dãn Z A3 N_C
+dãy Z AW3 J_C
+dè Z E2
+dép Z E5 P_C
+dê Z EE1
+dì Z I2
+dìm Z I2 M_C
+dìu Z I2 W_C
+dí Z I5
+dính Z I5 NH_C
+díu Z I5 W_C
+dò Z O2
+dòm Z O2 M_C
+dòng Z O2 NG_C
+dó Z O5
+dôi Z OO1 J_C
+dông Z OO1 NG_C
+dõi Z O3 J_C
+dõng Z O3 NG_C
+dù Z U2
+dùi Z U2 J_C
+dùm Z U2 M_C
+dùng Z U2 NG_C
+dúi Z U5 J_C
+dăm Z AW1 M_C
+dĩ Z I3
+dĩa Z IE3
+dũ Z U3
+dũa Z UO3
+dũi Z U3 J_C
+dũng Z U3 NG_C
+dơ Z OW1
+dơi Z OW1 J_C
+dư Z UW1
+dưa Z UOW1
+dưng Z UW1 NG_C
+dương Z UOW1 NG_C
+dưới Z UOW5 J_C
+dường Z UOW2 NG_C
+dưỡng Z UOW3 NG_C
+dược Z UOW6 K_C
+dượng Z UOW6 NG_C
+dượt Z UOW6 T_C
+dạ Z A6
+dại Z A6 J_C
+dạn Z A6 N_C
+dạng Z A6 NG_C
+dạo Z A6
+dạt Z A6 T_C
+dạy Z AW6 J_C
+dả Z A4
+dải Z A4 J_C
+dấm Z AA5 M_C
+dấn Z AA5 N_C
+dấp Z AA5 P_C
+dấu Z AA5 W_C
+dấy Z AA5 J_C
+dầm Z AA2 M_C
+dần Z AA2 N_C
+dầu Z AA2 W_C
+dầy Z AA2 J_C
+dẫm Z AA3 M_C
+dẫn Z AA3 N_C
+dẫu Z AA3 W_C
+dậm Z AA6 M_C
+dập Z AA6 P_C
+dật Z AA6 T_C
+dậu Z AA6 W_C
+dậy Z AA6 J_C
+dắt Z AW5 T_C
+dằn Z AW2 N_C
+dằng Z AW2 NG_C
+dẳng Z AW4 NG_C
+dặc Z AW6 K_C
+dặm Z AW6 M_C
+dặn Z AW6 N_C
+dặt Z AW6 T_C
+dẹp Z E6 P_C
+dẹt Z E6 T_C
+dẻ Z E4
+dẻo Z E4
+dế Z EE5
+dề Z EE2
+dền Z EE2 N_C
+dễ Z EE3
+dệt Z EE6 T_C
+dị Z I6
+dịch Z I6 K_C
+dịp Z I6 P_C
+dịu Z I6 W_C
+dọa Z W A6
+dọc Z O6 K_C
+dọn Z O6 N_C
+dỏm Z O4 M_C
+dốc Z OO5 K_C
+dối Z OO5 J_C
+dốt Z OO5 T_C
+dồi Z OO2 J_C
+dồn Z OO2 N_C
+dỗ Z OO3
+dỗi Z OO3 J_C
+dội Z OO6 J_C
+dộng Z OO6 NG_C
+dột Z OO6 T_C
+dớp Z OW5 P_C
+dời Z OW2 J_C
+dở Z OW4
+dỡ Z OW3
+dụ Z U6
+dục Z U6 K_C
+dụm Z U6 M_C
+dụng Z U6 NG_C
+dứa Z UOW5
+dứt Z UW5 T_C
+dừa Z UOW2
+dừng Z UW2 NG_C
+dửng Z UW4 NG_C
+dữ Z UW3
+dự Z UW6
+dựa Z UOW6
+dựng Z UW6 NG_C
+e E1
+ec E1 K_C
+em E1 M_C
+en E1 N_C
+eo E1
+et E1 T_C
+eu E1 W_C
+ga G A1
+gai G A1 J_C
+gam G A1 M_C
+gan G A1 N_C
+gang G A1 NG_C
+ganh G AW1 NH_C
+gao G A1
+gap G A1 P_C
+gay G AW1 J_C
+ge G E1
+gen G E1 N_C
+get G E1 T_C
+ghe G E1
+ghen G E1 N_C
+ghi G I1
+ghim G I1 M_C
+ghiền G IE2 N_C
+ghé G E5
+ghém G E5 M_C
+ghép G E5 P_C
+ghét G E5 T_C
+ghê G EE1
+ghì G I2
+ghìm G I2 M_C
+ghẹ G E6
+ghẹo G E6
+ghẻ G E4
+ghẽ G E3
+ghế G EE5
+ghề G EE2
+ghềnh G EE2 NH_C
+gi Z I1
+gia Z A1
+giai Z A1 J_C
+giam Z A1 M_C
+gian Z A1 N_C
+giang Z A1 NG_C
+giao Z A1
+gien Z E1 N_C
+gieo Z E1
+gio Z O1
+giong Z O1 NG_C
+giun Z U1 N_C
+giup Z U1 P_C
+giuộc Z UO6 K_C
+già Z A2
+giàn Z A2 N_C
+giàng Z A2 NG_C
+giành Z AW2 NH_C
+giàu Z AW2 W_C
+giày Z AW2 J_C
+giá Z A5
+giác Z A5 K_C
+giám Z A5 M_C
+gián Z A5 N_C
+giáng Z A5 NG_C
+giáo Z A5
+giáp Z A5 P_C
+giây Z AA1 J_C
+giã Z A3
+giãi Z A3 J_C
+giãn Z A3 N_C
+giãy Z AW3 J_C
+giêng Z IE1 NG_C
+giò Z O2
+giòn Z O2 N_C
+gió Z O5
+gióng Z O5 NG_C
+giông Z OO1 NG_C
+giùm Z U2 M_C
+giúp Z U5 P_C
+giăng Z AW1 NG_C
+giũ Z U3
+giũa Z UO3
+giơ Z OW1
+giơi Z OW1 J_C
+giương Z UOW1 NG_C
+giường Z UOW2 NG_C
+giạt Z A6 T_C
+giả Z A4
+giải Z A4 J_C
+giảm Z A4 M_C
+giản Z A4 N_C
+giảng Z A4 NG_C
+giấc Z AA5 K_C
+giấm Z AA5 M_C
+giấu Z AA5 W_C
+giấy Z AA5 J_C
+giầy Z AA2 J_C
+giẫm Z AA3 M_C
+giậm Z AA6 M_C
+giận Z AA6 N_C
+giập Z AA6 P_C
+giật Z AA6 T_C
+giằng Z AW2 NG_C
+giặc Z AW6 K_C
+giặt Z AW6 T_C
+giẻ Z E4
+giẽ Z E3
+giếm Z IE5 M_C
+giếng Z IE5 NG_C
+giết Z IE5 T_C
+giềng Z IE2 NG_C
+giễu Z IE3 W_C
+giọng Z O6 NG_C
+giọt Z O6 T_C
+giỏ Z O4
+giỏi Z O4 J_C
+giống Z OO5 NG_C
+giồng Z OO2 NG_C
+giỗ Z OO3
+giộp Z OO6 P_C
+giới Z OW5 J_C
+giờ Z OW2
+giời Z OW2 J_C
+giở Z OW4
+giỡn Z OW3 N_C
+giục Z U6 K_C
+giữ Z UW3
+giữa Z UOW3
+giựt Z UW6 T_C
+go G O1
+goi G O1 J_C
+gom G O1 M_C
+gon G O1 N_C
+gu G U1
+gui G U1 J_C
+gun G U1 N_C
+guy G W I1
+guốc G UO5 K_C
+guồng G UO2 NG_C
+gà G A2
+gài G A2 J_C
+gàng G A2 NG_C
+gành G AW2 NH_C
+gào G A2
+gàu G AW2 W_C
+gác G A5 K_C
+gái G A5 J_C
+gán G A5 N_C
+gánh G AW5 NH_C
+gáo G A5
+gáp G A5 P_C
+gáy G AW5 J_C
+gân G AA1 N_C
+gây G AA1 J_C
+gã G A3
+gãi G A3 J_C
+gãy G AW3 J_C
+gì Z I2
+gìn Z I2 N_C
+gí Z I5
+gò G O2
+gòn G O2 N_C
+góa G W A5
+góc G O5 K_C
+gói G O5 J_C
+góp G O5 P_C
+gót G O5 T_C
+gô G OO1
+gôn G OO1 N_C
+gõ G O3
+gù G U2
+gùi G U2 J_C
+gút G U5 T_C
+găm G AW1 M_C
+găng G AW1 NG_C
+gũi G U3 J_C
+gươm G UOW1 M_C
+gương G UOW1 NG_C
+gượng G UOW6 NG_C
+gạ G A6
+gạc G A6 K_C
+gạch G AW6 K_C
+gạn G A6 N_C
+gạo G A6
+gạt G A6 T_C
+gả G A4
+gấc G AA5 K_C
+gấm G AA5 M_C
+gấp G AA5 P_C
+gấu G AA5 W_C
+gầm G AA2 M_C
+gần G AA2 N_C
+gầu G AA2 W_C
+gầy G AA2 J_C
+gẫm G AA3 M_C
+gẫu G AA3 W_C
+gẫy G AA3 J_C
+gập G AA6 P_C
+gật G AA6 T_C
+gậy G AA6 J_C
+gắm G AW5 M_C
+gắn G AW5 N_C
+gắng G AW5 NG_C
+gắp G AW5 P_C
+gắt G AW5 T_C
+gặm G AW6 M_C
+gặng G AW6 NG_C
+gặp G AW6 P_C
+gặt G AW6 T_C
+gỉ Z I4
+gọi G O6 J_C
+gọn G O6 N_C
+gọng G O6 NG_C
+gọt G O6 T_C
+gỏi G O4 J_C
+gốc G OO5 K_C
+gối G OO5 J_C
+gốm G OO5 M_C
+gồ G OO2
+gồm G OO2 M_C
+gồng G OO2 NG_C
+gổ G OO4
+gỗ G OO3
+gội G OO6 J_C
+gộp G OO6 P_C
+gột G OO6 T_C
+gớm G OW5 M_C
+gờ G OW2
+gờm G OW2 M_C
+gở G OW4
+gởi G OW4 J_C
+gỡ G OW3
+gợi G OW6 J_C
+gợn G OW6 N_C
+gụ G U6
+gục G U6 K_C
+gừng G UW2 NG_C
+gửi G UW4 J_C
+ha H A1
+hai H A1 J_C
+ham H A1 M_C
+han H A1 N_C
+hang H A1 NG_C
+hanh H AW1 NH_C
+hao H A1
+hap H A1 P_C
+hat H A1 T_C
+hay H AW1 J_C
+he H E1
+hen H E1 N_C
+heo H E1
+hi H I1
+him H I1 M_C
+hing H I1 NG_C
+hinh H I1 NH_C
+hip H I1 P_C
+hit H I1 T_C
+hiu H I1 W_C
+hiên H IE1 N_C
+hiêu H IE1 W_C
+hiếm H IE5 M_C
+hiến H IE5 N_C
+hiếp H IE5 P_C
+hiếu H IE5 W_C
+hiềm H IE2 M_C
+hiền H IE2 N_C
+hiểm H IE4 M_C
+hiển H IE4 N_C
+hiểu H IE4 W_C
+hiện H IE6 N_C
+hiệp H IE6 P_C
+hiệu H IE6 W_C
+ho H O1
+hoa H W A1
+hoac H W A1 K_C
+hoan H W A1 N_C
+hoang H W A1 NG_C
+hoay H W AW1 J_C
+hoc H O1 K_C
+hoe H W E1
+hoen H W E1 N_C
+hoi H O1 J_C
+hom H O1 M_C
+hon H O1 N_C
+hong H O1 NG_C
+hop H O1 P_C
+hot H O1 T_C
+hoà H W A2
+hoài H W A2 J_C
+hoàn H W A2 N_C
+hoàng H W A2 NG_C
+hoành H W AW2 NH_C
+hoá H W A5
+hoán H W A5 N_C
+hoãn H W A3 N_C
+hoăc H W AW1 K_C
+hoạ H W A6
+hoạch H W AW6 K_C
+hoại H W A6 J_C
+hoạn H W A6 N_C
+hoạt H W A6 T_C
+hoả H W A4
+hoảng H W A4 NG_C
+hoắc H W AW5 K_C
+hoằng H W AW2 NG_C
+hoặc H W AW6 K_C
+hu H U1
+huang H UO1 NG_C
+hui H U1 J_C
+hun H U1 N_C
+hung H U1 NG_C
+huong H U1 NG_C
+huu H U1 W_C
+huy H W I1
+huynh H W I1 NH_C
+huyên H W IE1 N_C
+huyết H W IE5 T_C
+huyền H W IE2 N_C
+huyễn H W IE3 N_C
+huyện H W IE6 N_C
+huyệt H W IE6 T_C
+huân H W AA1 N_C
+huê H W EE1
+huýt H W I5 T_C
+huơ H W OW1
+huấn H W AA5 N_C
+huế H W EE5
+huề H W EE2
+huệ H W EE6
+huống H UO5 NG_C
+huỳnh H W I2 NH_C
+huỷ H W I4
+hy H I1
+hà H A2
+hài H A2 J_C
+hàm H A2 M_C
+hàn H A2 N_C
+hàng H A2 NG_C
+hành H AW2 NH_C
+hào H A2
+hàu H AW2 W_C
+há H A5
+hách H AW5 K_C
+hái H A5 J_C
+hám H A5 M_C
+hán H A5 N_C
+háng H A5 NG_C
+háo H A5
+hát H A5 T_C
+hâm H AA1 M_C
+hân H AA1 N_C
+hâu H AA1 W_C
+hây H AA1 J_C
+hãi H A3 J_C
+hãm H A3 M_C
+hãn H A3 N_C
+hãng H A3 NG_C
+hãnh H AW3 NH_C
+hão H A3
+hãy H AW3 J_C
+hè H E2
+hèn H E2 N_C
+hé H E5
+héo H E5
+hét H E5 T_C
+hê H EE1
+hên H EE1 N_C
+hênh H EE1 NH_C
+hì H I2
+hình H I2 NH_C
+hí H I5
+hích H I5 K_C
+hít H I5 T_C
+hò H O2
 hòa H W A2
+hòan H W A2 N_C
+hòe H W E2
+hòi H O2 J_C
+hòm H O2 M_C
+hòn H O2 N_C
+hòng H O2 NG_C
+hóa H W A5
+hóc H O5 K_C
+hói H O5 J_C
+hóm H O5 M_C
+hóng H O5 NG_C
+hót H O5 T_C
+hô H OO1
+hôi H OO1 J_C
+hôm H OO1 M_C
+hôn H OO1 N_C
+hông H OO1 NG_C
+hù H U2
+hùm H U2 M_C
+hùn H U2 N_C
+hùng H U2 NG_C
+hú H U5
+húc H U5 K_C
+húng H U5 NG_C
+húp H U5 P_C
+hút H U5 T_C
+hý H I5
+hăm H AW1 M_C
+hăng H AW1 NG_C
+hĩnh H I3 NH_C
+hũ H U3
+hơ H OW1
+hơi H OW1 J_C
+hơn H OW1 N_C
+hơp H OW1 P_C
+hư H UW1
+hưng H UW1 NG_C
+hưu H UW1 W_C
+hương H UOW1 NG_C
+hươu H UOW1 W_C
+hước H UOW5 K_C
+hướng H UOW5 NG_C
+hường H UOW2 NG_C
+hưởng H UOW4 NG_C
+hạ H A6
+hạc H A6 K_C
+hạch H AW6 K_C
+hại H A6 J_C
+hạm H A6 M_C
+hạn H A6 N_C
+hạng H A6 NG_C
+hạnh H AW6 NH_C
+hạo H A6
+hạt H A6 T_C
+hả H A4
+hải H A4 J_C
+hảo H A4
+hấn H AA5 N_C
+hấp H AA5 P_C
+hất H AA5 T_C
+hấu H AA5 W_C
+hầm H AA2 M_C
+hầu H AA2 W_C
+hẩm H AA4 M_C
+hẫng H AA3 NG_C
+hận H AA6 N_C
+hậu H AA6 W_C
+hắc H AW5 K_C
+hắn H AW5 N_C
+hắt H AW5 T_C
+hằn H AW2 N_C
+hằng H AW2 NG_C
+hẳn H AW4 N_C
+hẹ H E6
+hẹn H E6 N_C
+hẹp H E6 P_C
+hẻm H E4 M_C
+hẻo H E4
+hến H EE5 N_C
+hết H EE5 T_C
+hề H EE2
+hễ H EE3
+hệ H EE6
+hệt H EE6 T_C
+hỉ H I4
+hỉnh H I4 NH_C
+họ H O6
+họa H W A6
+họach H W AW6 K_C
+họat H W A6 T_C
+học H O6 K_C
+họng H O6 NG_C
+họp H O6 P_C
+hỏa H W A4
+hỏi H O4 J_C
+hỏng H O4 NG_C
+hố H OO5
+hốc H OO5 K_C
+hối H OO5 J_C
+hốt H OO5 T_C
+hồ H OO2
+hồi H OO2 J_C
+hồn H OO2 N_C
+hồng H OO2 NG_C
+hổ H OO4
+hổi H OO4 J_C
+hổng H OO4 NG_C
+hỗ H OO3
+hỗn H OO3 N_C
+hộ H OO6
+hộc H OO6 K_C
+hội H OO6 J_C
+hộp H OO6 P_C
+hột H OO6 T_C
+hớ H OW5
+hới H OW5 J_C
+hớn H OW5 N_C
+hớp H OW5 P_C
+hớt H OW5 T_C
+hờ H OW2
+hời H OW2 J_C
+hờn H OW2 N_C
+hở H OW4
+hởi H OW4 J_C
+hỡi H OW3 J_C
+hợi H OW6 J_C
+hợp H OW6 P_C
+hợt H OW6 T_C
+hục H U6 K_C
+hụi H U6 J_C
+hụt H U6 T_C
+hủ H U4
+hủi H U4 J_C
+hủy H W I4
+hứa H UOW5
+hức H UW5 K_C
+hứng H UW5 NG_C
+hừng H UW2 NG_C
+hửng H UW4 NG_C
+hững H UW3 NG_C
+hữu H UW3 W_C
+hực H UW6 K_C
+hỷ H I4
+i I1
+ia IE1
+ian IE1 N_C
+ic I1 K_C
+ii I1 J_C
+im I1 M_C
+in I1 N_C
+inh I1 NH_C
+ip I1 P_C
+it I1 T_C
+ka K A1
+kan K A1 N_C
+kang K A1 NG_C
+kao K A1
+kay K AW1 J_C
+ke K E1
+kem K E1 M_C
+ken K E1 N_C
+keo K E1
+ket K E1 T_C
+key K E1 J_C
+kha KH A1
+khac KH A1 K_C
+khai KH A1 J_C
+kham KH A1 M_C
+khan KH A1 N_C
+khang KH A1 NG_C
+khanh KH AW1 NH_C
+khao KH A1
+khau KH AW1 W_C
+khay KH AW1 J_C
+khe KH E1
+khem KH E1 M_C
+khen KH E1 N_C
+kheo KH E1
+khi KH I1
+khin KH I1 N_C
+khinh KH I1 NH_C
+khiêm KH IE1 M_C
+khiên KH IE1 N_C
+khiêng KH IE1 NG_C
+khiêu KH IE1 W_C
+khiếm KH IE5 M_C
+khiến KH IE5 N_C
+khiếp KH IE5 P_C
+khiết KH IE5 T_C
+khiếu KH IE5 W_C
+khiển KH IE4 N_C
+khiễng KH IE3 NG_C
+kho KH O1
+khoa KH W A1
+khoai KH W A1 J_C
+khoan KH W A1 N_C
+khoang KH W A1 NG_C
+khoanh KH W AW1 NH_C
+khoe KH W E1
+khoi KH O1 J_C
+khom KH O1 M_C
+khong KH O1 NG_C
+khoá KH W A5
+khoác KH W A5 K_C
+khoái KH W A5 J_C
+khoán KH W A5 N_C
+khoáng KH W A5 NG_C
+khoát KH W A5 T_C
+khoáy KH W AW5 J_C
+khoé KH W E5
+khoét KH W E5 T_C
+khoăn KH W AW1 N_C
+khoả KH W A4
+khoải KH W A4 J_C
+khoản KH W A4 N_C
+khoảng KH W A4 NG_C
+khoảnh KH W AW4 NH_C
+khoắn KH W AW5 N_C
+khoẻ KH W E4
+khu KH U1
+khua KH UO1
+khui KH U1 J_C
+khung KH U1 NG_C
+khuy KH W I1
+khuya KH W IE1
+khuynh KH W I1 NH_C
+khuyên KH W IE1 N_C
+khuyếch KH W IE5 K_C
+khuyến KH W IE5 N_C
+khuyết KH W IE5 T_C
+khuân KH W AA1 N_C
+khuâng KH W AA1 NG_C
+khuây KH W AA1 J_C
+khuê KH W EE1
+khuôn KH UO1 N_C
+khuất KH W AA5 T_C
+khuấy KH W AA5 J_C
+khuẩn KH W AA4 N_C
+khuếch KH W EE5 K_C
+khuỷu KH W I4 W_C
+khàn KH A2 N_C
+khá KH A5
+khác KH A5 K_C
+khách KH AW5 K_C
+khái KH A5 J_C
+khám KH A5 M_C
+khán KH A5 N_C
+kháng KH A5 NG_C
+khánh KH AW5 NH_C
+kháo KH A5
+khát KH A5 T_C
+kháu KH AW5 W_C
+khâm KH AA1 M_C
+khâu KH AA1 W_C
+khèn KH E2 N_C
+khéo KH E5
+khép KH E5 P_C
+khét KH E5 T_C
+khê KH EE1
+khêu KH EE1 W_C
+khí KH I5
+khía KH IE5
+khích KH I5 K_C
+khít KH I5 T_C
+khò KH O2
+khó KH O5
 khóa KH W A5
+khóc KH O5 K_C
+khóe KH W E5
+khói KH O5 J_C
+khóm KH O5 M_C
+khô KH OO1
+khôi KH OO1 J_C
+khôn KH OO1 N_C
+không KH OO1 NG_C
+khùng KH U2 NG_C
+khú KH U5
+khúc KH U5 K_C
+khăm KH AW1 M_C
+khăn KH AW1 N_C
+khăng KH AW1 NG_C
+khơi KH OW1 J_C
+khư KH UW1
+khương KH UOW1 NG_C
+khước KH UOW5 K_C
+khạc KH A6 K_C
+khạo KH A6
+khả KH A4
+khải KH A4 J_C
+khảm KH A4 M_C
+khảnh KH AW4 NH_C
+khảo KH A4
+khấm KH AA5 M_C
+khấn KH AA5 N_C
+khấp KH AA5 P_C
+khất KH AA5 T_C
+khấu KH AA5 W_C
+khẩn KH AA4 N_C
+khẩu KH AA4 W_C
+khập KH AA6 P_C
+khắc KH AW5 K_C
+khắp KH AW5 P_C
+khắt KH AW5 T_C
+khẳng KH AW4 NG_C
+khẽ KH E3
+khế KH EE5
+khỉ KH I4
+khỉnh KH I4 NH_C
+khỏa KH W A4
+khỏan KH W A4 N_C
+khỏe KH W E4
+khỏi KH O4 J_C
+khố KH OO5
+khốc KH OO5 K_C
+khối KH OO5 J_C
+khốn KH OO5 N_C
+khống KH OO5 NG_C
+khổ KH OO4
+khổng KH OO4 NG_C
+khớp KH OW5 P_C
+khờ KH OW2
+khởi KH OW4 J_C
+khủng KH U4 NG_C
+khứ KH UW5
+khứa KH UOW5
+khứu KH UW5 W_C
+khử KH UW4
+khựng KH UW6 NG_C
+ki K I1
+kia K IE1
+kim K I1 M_C
+king K I1 NG_C
+kinh K I1 NH_C
+kit K I1 T_C
+kiêm K IE1 M_C
+kiên K IE1 N_C
+kiêng K IE1 NG_C
+kiêu K IE1 W_C
+kiếm K IE5 M_C
+kiến K IE5 N_C
+kiếng K IE5 NG_C
+kiếp K IE5 P_C
+kiết K IE5 T_C
+kiềm K IE2 M_C
+kiền K IE2 N_C
+kiềng K IE2 NG_C
+kiều K IE2 W_C
+kiểm K IE4 M_C
+kiểng K IE4 NG_C
+kiểu K IE4 W_C
+kiệm K IE6 M_C
+kiện K IE6 N_C
+kiệt K IE6 T_C
+kiệu K IE6 W_C
+ko K O1
+kon K O1 N_C
+kong K O1 NG_C
+koo K O1
+kum K U1 M_C
+kun K U1 N_C
+kung K U1 NG_C
+ky K I1
+kyo K I1
+kè K E2
+kèm K E2 M_C
+kèn K E2 N_C
+kèo K E2
+ké K E5
+kém K E5 M_C
+kén K E5 N_C
+kéo K E5
+kép K E5 P_C
+két K E5 T_C
+kê K EE1
+kênh K EE1 NH_C
+kêt K EE1 T_C
+kêu K EE1 W_C
+kì K I2
+kìa K IE2
+kìm K I2 M_C
+kình K I2 NH_C
+kí K I5
+kích K I5 K_C
+kín K I5 N_C
+kính K I5 NH_C
+kíp K I5 P_C
+kôn K OO1 N_C
+kông K OO1 NG_C
+kút K U5 T_C
+ký K I5
+kĩ K I3
+kạn K A6 N_C
+kẹo K E6
+kẹp K E6 P_C
+kẹt K E6 T_C
+kẻ K E4
+kẻo K E4
+kẽ K E3
+kẽm K E3 M_C
+kế K EE5
+kếch K EE5 K_C
+kết K EE5 T_C
+kề K EE2
+kềm K EE2 M_C
+kền K EE2 N_C
+kềnh K EE2 NH_C
+kều K EE2 W_C
+kể K EE4
+kệ K EE6
+kệch K EE6 K_C
+kỉ K I4
+kỉnh K I4 NH_C
+kịch K I6 K_C
+kịp K I6 P_C
+kỳ K I2
+kỵ K I6
+kỷ K I4
+kỹ K I3
+la L A1
+lac L A1 K_C
+lai L A1 J_C
+lam L A1 M_C
+lan L A1 N_C
+lang L A1 NG_C
+lanh L AW1 NH_C
+lao L A1
+lap L A1 P_C
+lau L AW1 W_C
+lay L AW1 J_C
+le L E1
+lem L E1 M_C
+len L E1 N_C
+leo L E1
+li L I1
+lia L IE1
+liam L IE1 M_C
+lich L I1 K_C
+lim L I1 M_C
+lin L I1 N_C
+linh L I1 NH_C
+lip L I1 P_C
+liu L I1 W_C
+liêm L IE1 M_C
+liên L IE1 N_C
+liêng L IE1 NG_C
+liêu L IE1 W_C
+liếc L IE5 K_C
+liếm L IE5 M_C
+liếng L IE5 NG_C
+liềm L IE2 M_C
+liền L IE2 N_C
+liều L IE2 W_C
+liễu L IE3 W_C
+liệt L IE6 T_C
+liệu L IE6 W_C
+lo L O1
+loa L W A1
+loai L W A1 J_C
+loan L W A1 N_C
+loang L W A1 NG_C
+loanh L W AW1 NH_C
+loay L W AW1 J_C
+loi L O1 J_C
+lon L O1 N_C
+long L O1 NG_C
+loài L W A2 J_C
+loáng L W A5 NG_C
+loát L W A5 T_C
+loãng L W A3 NG_C
+loè L W E2
+loé L W E5
+loét L W E5 T_C
+loại L W A6 J_C
+loạn L W A6 N_C
+loạng L W A6 NG_C
+loạt L W A6 T_C
+loẹt L W E6 T_C
+lu L U1
+lua L UO1
+luang L UO1 NG_C
+luc L U1 K_C
+lui L U1 J_C
+lung L U1 NG_C
+luong L U1 NG_C
+luyến L W IE5 N_C
+luyện L W IE6 N_C
+luân L W AA1 N_C
+luôn L UO1 N_C
+luông L UO1 NG_C
+luẩn L W AA4 N_C
+luận L W AA6 N_C
+luật L W AA6 T_C
+luống L UO5 NG_C
+luồn L UO2 N_C
+luồng L UO2 NG_C
+luộc L UO6 K_C
+luộm L UO6 M_C
+luỹ L W I3
+ly L I1
+là L A2
+lài L A2 J_C
+làm L A2 M_C
+làn L A2 N_C
+làng L A2 NG_C
+lành L AW2 NH_C
+lào L A2
+làu L AW2 W_C
+lá L A5
+lác L A5 K_C
+lách L AW5 K_C
+lái L A5 J_C
+lán L A5 N_C
+láng L A5 NG_C
+lánh L AW5 NH_C
+láo L A5
+lát L A5 T_C
+láu L AW5 W_C
+láy L AW5 J_C
+lâm L AA1 M_C
+lân L AA1 N_C
+lâng L AA1 NG_C
+lâu L AA1 W_C
+lây L AA1 J_C
+lã L A3
+lãi L A3 J_C
+lãm L A3 M_C
+lãng L A3 NG_C
+lãnh L AW3 NH_C
+lão L A3
+lè L E2
+lèo L E2
+lén L E5 N_C
+léo L E5
+lép L E5 P_C
+lét L E5 T_C
+lê L EE1
+lên L EE1 N_C
+lênh L EE1 NH_C
+lêu L EE1 W_C
+lì L I2
+lìa L IE2
+lìm L I2 M_C
+lình L I2 NH_C
+lí L I5
+lính L I5 NH_C
+lít L I5 T_C
+líu L I5 W_C
+lò L O2
+lòa L W A2
+lòe L W E2
+lòi L O2 J_C
+lòng L O2 NG_C
+ló L O5
+lóa L W A5
+lóc L O5 K_C
+lóe L W E5
+lói L O5 J_C
+lóng L O5 NG_C
+lót L O5 T_C
+lô L OO1
+lôi L OO1 J_C
+lông L OO1 NG_C
+lõi L O3 J_C
+lõm L O3 M_C
+lõng L O3 NG_C
+lù L U2
+lùa L UO2
+lùi L U2 J_C
+lùm L U2 M_C
+lùn L U2 N_C
+lùng L U2 NG_C
+lú L U5
+lúa L UO5
+lúc L U5 K_C
+lún L U5 N_C
+lúng L U5 NG_C
+lúp L U5 P_C
+lút L U5 T_C
+lý L I5
+lăm L AW1 M_C
+lăn L AW1 N_C
+lăng L AW1 NG_C
+lĩnh L I3 NH_C
+lũ L U3
+lũi L U3 J_C
+lũng L U3 NG_C
+lũy L W I3
+lơ L OW1
+lơi L OW1 J_C
+lơn L OW1 N_C
+lư L UW1
+lưng L UW1 NG_C
+lưu L UW1 W_C
+lươn L UOW1 N_C
+lương L UOW1 NG_C
+lưới L UOW5 J_C
+lướt L UOW5 T_C
+lười L UOW2 J_C
+lường L UOW2 NG_C
+lưỡi L UOW3 J_C
+lưỡng L UOW3 NG_C
+lược L UOW6 K_C
+lượm L UOW6 M_C
+lượn L UOW6 N_C
+lượng L UOW6 NG_C
+lượt L UOW6 T_C
+lạ L A6
+lạc L A6 K_C
+lạch L AW6 K_C
+lại L A6 J_C
+lạm L A6 M_C
+lạn L A6 N_C
+lạng L A6 NG_C
+lạnh L AW6 NH_C
+lạp L A6 P_C
+lạt L A6 T_C
+lạy L AW6 J_C
+lả L A4
+lảng L A4 NG_C
+lấm L AA5 M_C
+lấn L AA5 N_C
+lấp L AA5 P_C
+lất L AA5 T_C
+lấy L AA5 J_C
+lầm L AA2 M_C
+lần L AA2 N_C
+lầu L AA2 W_C
+lầy L AA2 J_C
+lẩm L AA4 M_C
+lẩn L AA4 N_C
+lẩu L AA4 W_C
+lẫm L AA3 M_C
+lẫn L AA3 N_C
+lẫy L AA3 J_C
+lận L AA6 N_C
+lập L AA6 P_C
+lật L AA6 T_C
+lậu L AA6 W_C
+lậy L AA6 J_C
+lắc L AW5 K_C
+lắm L AW5 M_C
+lắng L AW5 NG_C
+lắp L AW5 P_C
+lắt L AW5 T_C
+lằn L AW2 N_C
+lằng L AW2 NG_C
+lẳng L AW4 NG_C
+lẵng L AW3 NG_C
+lặn L AW6 N_C
+lặng L AW6 NG_C
+lặp L AW6 P_C
+lặt L AW6 T_C
+lẹ L E6
+lẹt L E6 T_C
+lẻ L E4
+lẻn L E4 N_C
+lẻo L E4
+lẽ L E3
+lẽn L E3 N_C
+lẽo L E3
+lết L EE5 T_C
+lề L EE2
+lềnh L EE2 NH_C
+lều L EE2 W_C
+lể L EE4
+lễ L EE3
+lệ L EE6
+lệch L EE6 K_C
+lệnh L EE6 NH_C
+lỉnh L I4 NH_C
+lịch L I6 K_C
+lịm L I6 M_C
+lọ L O6
+lọai L W A6 J_C
+lọc L O6 K_C
+lọi L O6 J_C
+lọn L O6 N_C
+lọng L O6 NG_C
+lọt L O6 T_C
+lỏi L O4 J_C
+lỏng L O4 NG_C
+lố L OO5
+lốc L OO5 K_C
+lối L OO5 J_C
+lốp L OO5 P_C
+lốt L OO5 T_C
+lồ L OO2
+lồi L OO2 J_C
+lồng L OO2 NG_C
+lổ L OO4
+lổng L OO4 NG_C
+lỗ L OO3
+lỗi L OO3 J_C
+lộ L OO6
+lộc L OO6 K_C
+lội L OO6 J_C
+lộn L OO6 N_C
+lộng L OO6 NG_C
+lột L OO6 T_C
+lới L OW5 J_C
+lớn L OW5 N_C
+lớp L OW5 P_C
+lờ L OW2
+lời L OW2 J_C
+lở L OW4
+lởm L OW4 M_C
+lỡ L OW3
+lợi L OW6 J_C
+lợm L OW6 M_C
+lợn L OW6 N_C
+lợp L OW6 P_C
+lợt L OW6 T_C
+lụa L UO6
+lục L U6 K_C
+lụi L U6 J_C
+lụng L U6 NG_C
+lụp L U6 P_C
+lụt L U6 T_C
+lụy L W I6
+lủi L U4 J_C
+lủng L U4 NG_C
+lứa L UOW5
+lức L UW5 K_C
+lừ L UW2
+lừa L UOW2
+lừng L UW2 NG_C
+lửa L UOW4
+lửng L UW4 NG_C
+lữ L UW3
+lững L UW3 NG_C
+lự L UW6
+lựa L UOW6
+lực L UW6 K_C
+lựu L UW6 W_C
+lỳ L I2
+lỵ L I6
+ma M A1
+mac M A1 K_C
+mai M A1 J_C
+man M A1 N_C
+mang M A1 NG_C
+manh M AW1 NH_C
+mao M A1
+map M A1 P_C
+mat M A1 T_C
+mau M AW1 W_C
+may M AW1 J_C
+me M E1
+mei M E1 J_C
+mem M E1 M_C
+men M E1 N_C
+meo M E1
+mi M I1
+mia M IE1
+mic M I1 K_C
+min M I1 N_C
+ming M I1 NG_C
+minh M I1 NH_C
+mit M I1 T_C
+miên M IE1 N_C
+miêu M IE1 W_C
+miến M IE5 N_C
+miếng M IE5 NG_C
+miết M IE5 T_C
+miếu M IE5 W_C
+miền M IE2 N_C
+miều M IE2 W_C
+miễn M IE3 N_C
+miễu M IE3 W_C
+miện M IE6 N_C
+miệng M IE6 NG_C
+miệt M IE6 T_C
+mo M O1
+moan M W A1 N_C
+moe M W E1
+moi M O1 J_C
 mon M O1 N_C
+mong M O1 NG_C
+moo M O1
+mot M O1 T_C
+mu M U1
+mua M UO1
+muc M U1 K_C
+mui M U1 J_C
+mun M U1 N_C
+muôn M UO1 N_C
+muối M UO5 J_C
+muốn M UO5 N_C
+muống M UO5 NG_C
+muốt M UO5 T_C
+muồi M UO2 J_C
+muỗi M UO3 J_C
+muỗng M UO3 NG_C
+muội M UO6 J_C
+muộn M UO6 N_C
+my M I1
+myat M IE1 T_C
+myo M I1
+mà M A2
+mài M A2 J_C
+màn M A2 N_C
+màng M A2 NG_C
+mành M AW2 NH_C
+mào M A2
+màu M AW2 W_C
+mày M AW2 J_C
+má M A5
+mác M A5 K_C
+mách M AW5 K_C
+mái M A5 J_C
+máng M A5 NG_C
+mánh M AW5 NH_C
+mát M A5 T_C
+máu M AW5 W_C
+máy M AW5 J_C
+mâm M AA1 M_C
+mân M AA1 N_C
+mâu M AA1 W_C
+mây M AA1 J_C
+mã M A3
+mãi M A3 J_C
+mãn M A3 N_C
+mãng M A3 NG_C
+mãnh M AW3 NH_C
+mão M A3
+mè M E2
+mèm M E2 M_C
+mèo M E2
+mé M E5
+méo M E5
+mép M E5 P_C
+mét M E5 T_C
+mê M EE1
+mênh M EE1 NH_C
+mì M I2
+mìn M I2 N_C
+mình M I2 NH_C
+mí M I5
+mía M IE5
+mích M I5 K_C
+mính M I5 NH_C
+mít M I5 T_C
+mò M O2
+mòi M O2 J_C
+mòn M O2 N_C
+mó M O5
+móc M O5 K_C
+mói M O5 J_C
+móm M O5 M_C
+món M O5 N_C
+móng M O5 NG_C
+mót M O5 T_C
+mô M OO1
+môi M OO1 J_C
+môn M OO1 N_C
+mông M OO1 NG_C
+môt M OO1 T_C
+mõm M O3 M_C
+mù M U2
+mùa M UO2
+mùi M U2 J_C
+mùn M U2 N_C
+mùng M U2 NG_C
+mú M U5
+múa M UO5
+múc M U5 K_C
+múi M U5 J_C
+mún M U5 N_C
+mút M U5 T_C
+măng M AW1 NG_C
+măt M AW1 T_C
+mũ M U3
+mũi M U3 J_C
+mơ M OW1
+mơi M OW1 J_C
+mơn M OW1 N_C
+mưa M UOW1
+mưu M UW1 W_C
+mươi M UOW1 J_C
+mương M UOW1 NG_C
+mướn M UOW5 N_C
+mướp M UOW5 P_C
+mướt M UOW5 T_C
+mười M UOW2 J_C
+mường M UOW2 NG_C
+mượn M UOW6 N_C
+mượt M UOW6 T_C
+mạ M A6
+mạc M A6 K_C
+mạch M AW6 K_C
+mại M A6 J_C
+mạn M A6 N_C
+mạng M A6 NG_C
+mạnh M AW6 NH_C
+mạo M A6
+mạp M A6 P_C
+mạt M A6 T_C
+mả M A4
+mải M A4 J_C
+mảng M A4 NG_C
+mảnh M AW4 NH_C
+mảy M AW4 J_C
+mấp M AA5 P_C
+mất M AA5 T_C
+mấu M AA5 W_C
+mấy M AA5 J_C
+mầm M AA2 M_C
+mần M AA2 N_C
+mầu M AA2 W_C
+mẩn M AA4 N_C
+mẩu M AA4 W_C
+mẩy M AA4 J_C
+mẫm M AA3 M_C
+mẫn M AA3 N_C
+mẫu M AA3 W_C
+mận M AA6 N_C
+mập M AA6 P_C
+mật M AA6 T_C
+mậu M AA6 W_C
+mắc M AW5 K_C
+mắm M AW5 M_C
+mắn M AW5 N_C
+mắng M AW5 NG_C
+mắt M AW5 T_C
+mặc M AW6 K_C
+mặn M AW6 N_C
+mặt M AW6 T_C
+mẹ M E6
+mẹo M E6
+mẻ M E4
+mẽ M E3
+mến M EE5 N_C
+mếu M EE5 W_C
+mề M EE2
+mềm M EE2 M_C
+mền M EE2 N_C
+mễ M EE3
+mệnh M EE6 NH_C
+mệt M EE6 T_C
+mỉ M I4
+mỉa M IE4
+mỉm M I4 M_C
+mị M I6
+mịch M I6 K_C
+mịn M I6 N_C
+mịt M I6 T_C
+mọc M O6 K_C
+mọi M O6 J_C
+mọng M O6 NG_C
+mọt M O6 T_C
+mỏ M O4
+mỏi M O4 J_C
+mỏm M O4 M_C
+mỏng M O4 NG_C
+mố M OO5
+mốc M OO5 K_C
+mối M OO5 J_C
+mống M OO5 NG_C
+mốt M OO5 T_C
+mồ M OO2
+mồi M OO2 J_C
+mồm M OO2 M_C
+mồng M OO2 NG_C
+mổ M OO4
+mỗi M OO3 J_C
+mộ M OO6
+mộc M OO6 K_C
+mộng M OO6 NG_C
+một M OO6 T_C
+mớ M OW5
+mới M OW5 J_C
+mớm M OW5 M_C
+mờ M OW2
+mời M OW2 J_C
 mở M OW4
+mỡ M OW3
+mụ M U6
+mục M U6 K_C
+mụn M U6 N_C
+mủ M U4
+mức M UW5 K_C
+mứt M UW5 T_C
+mừng M UW2 NG_C
+mửa M UOW4
+mực M UW6 K_C
+mỳ M I2
+mỵ M I6
+mỹ M I3
+na N A1
+nai N A1 J_C
+nam N A1 M_C
+nan N A1 N_C
+nang N A1 NG_C
+nanh N AW1 NH_C
+nao N A1
+nay N AW1 J_C
+nec N E1 K_C
+nem N E1 M_C
+nen N E1 N_C
+neo N E1
+net N E1 T_C
+neu N E1 W_C
+nga NG A1
+ngai NG A1 J_C
+ngan NG A1 N_C
+ngang NG A1 NG_C
+nganh NG AW1 NH_C
+ngao NG A1
+ngay NG AW1 J_C
+nghe NG E1
+nghi NG I1
+nghiêm NG IE1 M_C
+nghiên NG IE1 N_C
+nghiêng NG IE1 NG_C
+nghiến NG IE5 N_C
+nghiền NG IE2 N_C
+nghiễm NG IE3 M_C
+nghiệm NG IE6 M_C
+nghiện NG IE6 N_C
+nghiệp NG IE6 P_C
+nghiệt NG IE6 T_C
+nghành NG AW2 NH_C
+nghè NG E2
+nghèo NG E2
+nghé NG E5
+nghén NG E5 N_C
+nghét NG E5 T_C
+nghê NG EE1
+nghênh NG EE1 NH_C
+nghêu NG EE1 W_C
+nghìn NG I2 N_C
+nghía NG IE5
+nghĩ NG I3
+nghĩa NG IE3
+nghĩnh NG I3 NH_C
+nghẹn NG E6 N_C
+nghẹt NG E6 T_C
+nghẽn NG E3 N_C
+nghếch NG EE5 K_C
+nghề NG EE2
+nghệ NG EE6
+nghệch NG EE6 K_C
+nghỉ NG I4
+nghị NG I6
+nghịch NG I6 K_C
+nghịt NG I6 T_C
+nghịu NG I6 W_C
+ngo NG O1
+ngoa NG W A1
+ngoai NG W A1 J_C
+ngoan NG W A1 N_C
+ngoc NG O1 K_C
+ngoe NG W E1
+ngoi NG O1 J_C
+ngon NG O1 N_C
+ngoài NG W A2 J_C
+ngoái NG W A5 J_C
+ngoáy NG W AW5 J_C
+ngoãn NG W A3 N_C
+ngoèo NG W E2
+ngoạc NG W A6 K_C
+ngoại NG W A6 J_C
+ngoạn NG W A6 N_C
+ngoảnh NG W AW4 NH_C
+ngoắt NG W AW5 T_C
+ngoằn NG W AW2 N_C
+ngoặc NG W AW6 K_C
+ngoặt NG W AW6 T_C
+ngu NG U1
+nguy NG W I1
+nguyên NG W IE1 N_C
+nguyền NG W IE2 N_C
+nguyễn NG W IE3 N_C
+nguyện NG W IE6 N_C
+nguyệt NG W IE6 T_C
+nguôi NG UO1 J_C
+nguệch NG W EE6 K_C
+nguồn NG UO2 N_C
+nguội NG UO6 J_C
+nguời NG W OW2 J_C
+nguỵ NG W I6
+ngà NG A2
+ngài NG A2 J_C
+ngàn NG A2 N_C
+ngàng NG A2 NG_C
+ngành NG AW2 NH_C
+ngào NG A2
+ngày NG AW2 J_C
+ngác NG A5 K_C
+ngách NG AW5 K_C
+ngái NG A5 J_C
+ngán NG A5 N_C
+ngáng NG A5 NG_C
+ngáo NG A5
+ngáp NG A5 P_C
+ngát NG A5 T_C
+ngáy NG AW5 J_C
+ngâm NG AA1 M_C
+ngân NG AA1 N_C
+ngâu NG AA1 W_C
+ngây NG AA1 J_C
+ngã NG A3
+ngãi NG A3 J_C
+ngò NG O2
+ngòai NG W A2 J_C
+ngòi NG O2 J_C
+ngòm NG O2 M_C
+ngó NG O5
+ngóc NG O5 K_C
+ngói NG O5 J_C
+ngón NG O5 N_C
+ngóng NG O5 NG_C
+ngót NG O5 T_C
+ngô NG OO1
+ngôi NG OO1 J_C
+ngôn NG OO1 N_C
+ngông NG OO1 NG_C
+ngõ NG O3
+ngùi NG U2 J_C
+ngùng NG U2 NG_C
+ngút NG U5 T_C
+ngăm NG AW1 M_C
+ngăn NG AW1 N_C
+ngũ NG U3
+ngơ NG OW1
+ngơi NG OW1 J_C
+ngư NG UW1
+ngưng NG UW1 NG_C
+ngưu NG UW1 W_C
+ngươi NG UOW1 J_C
+ngước NG UOW5 K_C
+người NG UOW2 J_C
+ngưởng NG UOW4 NG_C
+ngưỡng NG UOW3 NG_C
+ngược NG UOW6 K_C
+ngượng NG UOW6 NG_C
+ngạc NG A6 K_C
+ngạch NG AW6 K_C
+ngại NG A6 J_C
+ngạn NG A6 N_C
+ngạnh NG AW6 NH_C
+ngạo NG A6
+ngạt NG A6 T_C
+ngả NG A4
+ngải NG A4 J_C
+ngấm NG AA5 M_C
+ngấp NG AA5 P_C
+ngất NG AA5 T_C
+ngấu NG AA5 W_C
+ngấy NG AA5 J_C
+ngầm NG AA2 M_C
+ngần NG AA2 N_C
+ngầu NG AA2 W_C
+ngẩm NG AA4 M_C
+ngẩn NG AA4 N_C
+ngẩng NG AA4 NG_C
+ngẫm NG AA3 M_C
+ngẫu NG AA3 W_C
+ngậm NG AA6 M_C
+ngập NG AA6 P_C
+ngậy NG AA6 J_C
+ngắm NG AW5 M_C
+ngắn NG AW5 N_C
+ngắt NG AW5 T_C
+ngặt NG AW6 T_C
+ngọ NG O6
+ngọa NG W A6
+ngọc NG O6 K_C
+ngọn NG O6 N_C
+ngọng NG O6 NG_C
+ngọt NG O6 T_C
+ngỏ NG O4
+ngốc NG OO5 K_C
+ngốn NG OO5 N_C
+ngồi NG OO2 J_C
+ngồn NG OO2 N_C
+ngổ NG OO4
+ngổn NG OO4 N_C
+ngỗ NG OO3
+ngỗng NG OO3 NG_C
+ngộ NG OO6
+ngộn NG OO6 N_C
+ngộp NG OO6 P_C
+ngột NG OO6 T_C
+ngớ NG OW5
+ngớt NG OW5 T_C
+ngờ NG OW2
+ngời NG OW2 J_C
+ngỡ NG OW3
+ngợi NG OW6 J_C
+ngợm NG OW6 M_C
+ngợp NG OW6 P_C
+ngụ NG U6
+ngục NG U6 K_C
+ngụm NG U6 M_C
+ngụp NG U6 P_C
+ngụy NG W I6
+ngủ NG U4
+ngủi NG U4 J_C
+ngứa NG UOW5
+ngừ NG UW2
+ngừa NG UOW2
+ngừng NG UW2 NG_C
+ngửa NG UOW4
+ngửi NG UW4 J_C
+ngữ NG UW3
+ngự NG UW6
+ngựa NG UOW6
+ngực NG UW6 K_C
+nha NH A1
+nhac NH A1 K_C
+nhai NH A1 J_C
+nham NH A1 M_C
+nhan NH A1 N_C
+nhang NH A1 NG_C
+nhanh NH AW1 NH_C
+nhao NH A1
+nhat NH A1 T_C
+nhau NH AW1 W_C
+nhe NH E1
+nhem NH E1 M_C
+nhen NH E1 N_C
+nheo NH E1
+nhi NH I1
+nhin NH I1 N_C
+nhiên NH IE1 N_C
+nhiêu NH IE1 W_C
+nhiếc NH IE5 K_C
+nhiếp NH IE5 P_C
+nhiều NH IE2 W_C
+nhiễm NH IE3 M_C
+nhiễu NH IE3 W_C
+nhiệm NH IE6 M_C
+nhiệt NH IE6 T_C
+nho NH O1
+nhoi NH O1 J_C
+nhom NH O1 M_C
+nhoà NH W A2
+nhoài NH W A2 J_C
+nhoáng NH W A5 NG_C
+nhu NH U1
+nhung NH U1 NG_C
+nhuyễn NH W IE3 N_C
+nhuần NH W AA2 N_C
+nhuận NH W AA6 N_C
+nhuệ NH W EE6
+nhuốm NH UO5 M_C
+nhuộm NH UO6 M_C
+nhà NH A2
+nhài NH A2 J_C
+nhàm NH A2 M_C
+nhàn NH A2 N_C
+nhàng NH A2 NG_C
+nhành NH AW2 NH_C
+nhào NH A2
+nhàu NH AW2 W_C
+nhày NH AW2 J_C
+nhá NH A5
+nhác NH A5 K_C
+nhái NH A5 J_C
+nhám NH A5 M_C
+nhánh NH AW5 NH_C
+nháo NH A5
+nháp NH A5 P_C
+nhát NH A5 T_C
+nháy NH AW5 J_C
+nhâm NH AA1 M_C
+nhân NH AA1 N_C
+nhât NH AA1 T_C
+nhã NH A3
+nhãn NH A3 N_C
+nhãng NH A3 NG_C
+nhão NH A3
+nhè NH E2
+nhé NH E5
+nhép NH E5 P_C
+nhét NH E5 T_C
+nhì NH I2
+nhìn NH I2 N_C
+nhí NH I5
+nhích NH I5 K_C
+nhím NH I5 M_C
+nhíp NH I5 P_C
+nhòa NH W A2
+nhòe NH W E2
+nhòm NH O2 M_C
+nhó NH O5
+nhóc NH O5 K_C
+nhói NH O5 J_C
+nhóm NH O5 M_C
+nhót NH O5 T_C
+nhô NH OO1
+nhôm NH OO1 M_C
+nhõm NH O3 M_C
+nhõng NH O3 NG_C
+nhùng NH U2 NG_C
+nhúc NH U5 K_C
+nhúm NH U5 M_C
+nhún NH U5 N_C
+nhúng NH U5 NG_C
+nhút NH U5 T_C
+nhăm NH AW1 M_C
+nhăn NH AW1 N_C
+nhăng NH AW1 NG_C
+nhĩ NH I3
+nhũ NH U3
+nhũn NH U3 N_C
+nhũng NH U3 NG_C
+nhơ NH OW1
+nhơn NH OW1 N_C
+như NH UW1
+nhưng NH UW1 NG_C
+nhường NH UOW2 NG_C
+nhưỡng NH UOW3 NG_C
+nhược NH UOW6 K_C
+nhượng NH UOW6 NG_C
+nhạc NH A6 K_C
+nhại NH A6 J_C
+nhạn NH A6 N_C
+nhạnh NH AW6 NH_C
+nhạo NH A6
+nhạt NH A6 T_C
+nhạy NH AW6 J_C
+nhả NH A4
+nhảm NH A4 M_C
+nhản NH A4 N_C
+nhảnh NH AW4 NH_C
+nhảu NH AW4 W_C
+nhảy NH AW4 J_C
+nhấc NH AA5 K_C
+nhấm NH AA5 M_C
+nhấn NH AA5 N_C
+nhấp NH AA5 P_C
+nhất NH AA5 T_C
+nhầm NH AA2 M_C
+nhầy NH AA2 J_C
+nhẩm NH AA4 M_C
+nhẩn NH AA4 N_C
+nhẫn NH AA3 N_C
+nhậm NH AA6 M_C
+nhận NH AA6 N_C
+nhập NH AA6 P_C
+nhật NH AA6 T_C
+nhậu NH AA6 W_C
+nhắc NH AW5 K_C
+nhắm NH AW5 M_C
+nhắn NH AW5 N_C
+nhắp NH AW5 P_C
+nhằm NH AW2 M_C
+nhằn NH AW2 N_C
+nhằng NH AW2 NG_C
+nhẵn NH AW3 N_C
+nhặn NH AW6 N_C
+nhặt NH AW6 T_C
+nhẹ NH E6
+nhẹm NH E6 M_C
+nhẹn NH E6 N_C
+nhẹt NH E6 T_C
+nhẽ NH E3
+nhẽo NH E3
+nhếch NH EE5 K_C
+nhễ NH EE3
+nhện NH EE6 N_C
+nhỉ NH I4
+nhỉnh NH I4 NH_C
+nhị NH I6
+nhịn NH I6 N_C
+nhịp NH I6 P_C
+nhọ NH O6
+nhọc NH O6 K_C
+nhọn NH O6 N_C
+nhọt NH O6 T_C
+nhỏ NH O4
+nhố NH OO5
+nhối NH OO5 J_C
+nhốn NH OO5 N_C
+nhốt NH OO5 T_C
+nhồi NH OO2 J_C
+nhổ NH OO4
+nhổm NH OO4 M_C
+nhổn NH OO4 N_C
+nhộn NH OO6 N_C
+nhộng NH OO6 NG_C
+nhớ NH OW5
+nhớp NH OW5 P_C
+nhớt NH OW5 T_C
+nhờ NH OW2
+nhờn NH OW2 N_C
+nhở NH OW4
+nhởn NH OW4 N_C
+nhỡ NH OW3
+nhợt NH OW6 T_C
+nhục NH U6 K_C
+nhụt NH U6 T_C
+nhủ NH U4
+nhức NH UW5 K_C
+nhứt NH UW5 T_C
+nhừ NH UW2
+nhử NH UW4
+nhữ NH UW3
+những NH UW3 NG_C
+nhựa NH UOW6
+nhựt NH UW6 T_C
+ni N I1
+nia N IE1
+nic N I1 K_C
+ning N I1 NG_C
+ninh N I1 NH_C
+niu N I1 W_C
+niêm N IE1 M_C
+niên N IE1 N_C
+niêu N IE1 W_C
+niềm N IE2 M_C
+niệm N IE6 M_C
+niệu N IE6 W_C
+no N O1
+noi N O1 J_C
+nom N O1 M_C
+non N O1 N_C
+nong N O1 NG_C
+not N O1 T_C
+nou N O1 W_C
+noãn N W A3 N_C
+nu N U1
+nua N UO1
+nung N U1 NG_C
+nuy N W I1
+nuôi N UO1 J_C
+nuông N UO1 NG_C
+nuối N UO5 J_C
+nuốt N UO5 T_C
+nà N A2
+nài N A2 J_C
+nàn N A2 N_C
+nàng N A2 NG_C
+nành N AW2 NH_C
+nào N A2
+này N AW2 J_C
+ná N A5
+nách N AW5 K_C
+nái N A5 J_C
+nám N A5 M_C
+nán N A5 N_C
+náo N A5
+nát N A5 T_C
+náu N AW5 W_C
+náy N AW5 J_C
+nâng N AA1 NG_C
+nâu N AA1 W_C
+nã N A3
+não N A3
+nãy N AW3 J_C
+nè N E2
+né N E5
+ném N E5 M_C
+nén N E5 N_C
+nép N E5 P_C
+nét N E5 T_C
+nê N EE1
+nêm N EE1 M_C
+nên N EE1 N_C
+nêu N EE1 W_C
+ních N I5 K_C
+nín N I5 N_C
+nít N I5 T_C
+níu N I5 W_C
+nòi N O2 J_C
+nòng N O2 NG_C
+nó N O5
+nóc N O5 K_C
+nói N O5 J_C
+nón N O5 N_C
+nóng N O5 NG_C
+nót N O5 T_C
+nô N OO1
+nôi N OO1 J_C
+nôm N OO1 M_C
+nôn N OO1 N_C
+nông N OO1 NG_C
+nõn N O3 N_C
+núc N U5 K_C
+núi N U5 J_C
+núm N U5 M_C
+núng N U5 NG_C
+núp N U5 P_C
+nút N U5 T_C
+năm N AW1 M_C
+năn N AW1 N_C
+năng N AW1 NG_C
+nũng N U3 NG_C
+nơ N OW1
+nơi N OW1 J_C
+nơm N OW1 M_C
+nưa N UOW1
+nươc N UOW1 K_C
+nương N UOW1 NG_C
+nước N UOW5 K_C
+nướng N UOW5 NG_C
+nướu N UOW5 W_C
+nườm N UOW2 M_C
+nượp N UOW6 P_C
+nạ N A6
+nạc N A6 K_C
+nại N A6 J_C
+nạm N A6 M_C
+nạn N A6 N_C
+nạng N A6 NG_C
+nạo N A6
+nạp N A6 P_C
+nạt N A6 T_C
+nải N A4 J_C
+nản N A4 N_C
+nảy N AW4 J_C
+nấc N AA5 K_C
+nấm N AA5 M_C
+nấng N AA5 NG_C
+nấp N AA5 P_C
+nấu N AA5 W_C
+nấy N AA5 J_C
+nần N AA2 N_C
+nẩy N AA4 J_C
+nẫm N AA3 M_C
+nẫng N AA3 NG_C
+nậm N AA6 M_C
+nập N AA6 P_C
+nậu N AA6 W_C
+nắm N AW5 M_C
+nắn N AW5 N_C
+nắng N AW5 NG_C
+nắp N AW5 P_C
+nằm N AW2 M_C
+nằng N AW2 NG_C
+nẵng N AW3 NG_C
+nặc N AW6 K_C
+nặn N AW6 N_C
+nặng N AW6 NG_C
+nẹp N E6 P_C
+nẹt N E6 T_C
+nẻ N E4
+nẻo N E4
+nếm N EE5 M_C
+nến N EE5 N_C
+nếp N EE5 P_C
+nết N EE5 T_C
+nếu N EE5 W_C
+nề N EE2
+nền N EE2 N_C
+nể N EE4
+nệ N EE6
+nệm N EE6 M_C
+nện N EE6 N_C
+nỉ N I4
+nịch N I6 K_C
+nịnh N I6 NH_C
+nịt N I6 T_C
+nịu N I6 W_C
+nọ N O6
+nọc N O6 K_C
+nốc N OO5 K_C
+nối N OO5 J_C
+nốt N OO5 T_C
+nồi N OO2 J_C
+nồng N OO2 NG_C
+nổ N OO4
+nổi N OO4 J_C
+nỗ N OO3
+nỗi N OO3 J_C
+nộ N OO6
+nội N OO6 J_C
+nộm N OO6 M_C
+nộp N OO6 P_C
+nới N OW5 J_C
+nớp N OW5 P_C
+nớt N OW5 T_C
+nở N OW4
+nỡ N OW3
+nợ N OW6
+nụ N U6
+nục N U6 K_C
+nứa N UOW5
+nức N UW5 K_C
+nứt N UW5 T_C
+nửa N UOW4
+nữ N UW3
+nữa N UOW3
+nực N UW6 K_C
+nựng N UW6 NG_C
+o O1
+oai W A1 J_C
+oan W A1 N_C
+oang W A1 NG_C
+oanh W AW1 NH_C
+oc O1 K_C
+oe W E1
+oi O1 J_C
+om O1 M_C
+on O1 N_C
+ong O1 NG_C
+oo O1
+op O1 P_C
+oà W A2
+oái W A5 J_C
+oán W A5 N_C
+oánh W AW5 NH_C
+oăm W AW1 M_C
+oải W A4 J_C
+oằn W AW2 N_C
+pa P A1
+pan P A1 N_C
+pao P A1
+pap P A1 P_C
+pat P A1 T_C
+pen P E1 N_C
+peng P E1 NG_C
+penh P E1 NH_C
+pha F A1
+phai F A1 J_C
+pham F A1 M_C
+phan F A1 N_C
+phang F A1 NG_C
+phanh F AW1 NH_C
+phao F A1
+phap F A1 P_C
+phat F A1 T_C
+phau F AW1 W_C
+phay F AW1 J_C
+phe F E1
+phen F E1 N_C
+phep F E1 P_C
+phi F I1
+phim F I1 M_C
+phin F I1 N_C
+phiên F IE1 N_C
+phiêu F IE1 W_C
+phiếm F IE5 M_C
+phiến F IE5 N_C
+phiếu F IE5 W_C
+phiền F IE2 N_C
+phiện F IE6 N_C
+phiệt F IE6 T_C
+pho F O1
+phong F O1 NG_C
+phu F U1
+phuc F U1 K_C
+phui F U1 J_C
+phun F U1 N_C
+phung F U1 NG_C
+phuong F U1 NG_C
+phà F A2
+phàm F A2 M_C
+phàn F A2 N_C
+phàng F A2 NG_C
+phào F A2
+phá F A5
+phác F A5 K_C
+phách F AW5 K_C
+phái F A5 J_C
+phán F A5 N_C
+pháo F A5
+pháp F A5 P_C
+phát F A5 T_C
+phâm F AA1 M_C
+phân F AA1 N_C
+phèn F E2 N_C
+phèo F E2
+phép F E5 P_C
+phê F EE1
+phì F I2
+phình F I2 NH_C
+phí F I5
+phía F IE5
+phích F I5 K_C
+phím F I5 M_C
+phòng F O2 NG_C
+phó F O5
+phóng F O5 NG_C
+phô F OO1
+phôi F OO1 J_C
+phông F OO1 NG_C
+phù F U2
+phùn F U2 N_C
+phùng F U2 NG_C
+phú F U5
+phúc F U5 K_C
+phút F U5 T_C
+phăng F AW1 NG_C
+phũ F U3
+phơ F OW1
+phơi F OW1 J_C
+phương F UOW1 NG_C
+phước F UOW5 K_C
+phường F UOW2 NG_C
+phượng F UOW6 NG_C
+phạc F A6 K_C
+phạm F A6 M_C
+phạt F A6 T_C
+phả F A4
+phải F A4 J_C
+phản F A4 N_C
+phảng F A4 NG_C
+phấn F AA5 N_C
+phấp F AA5 P_C
+phất F AA5 T_C
+phần F AA2 N_C
+phẩm F AA4 M_C
+phẩy F AA4 J_C
+phẫn F AA3 N_C
+phẫu F AA3 W_C
+phận F AA6 N_C
+phập F AA6 P_C
+phật F AA6 T_C
+phắt F AW5 T_C
+phẳng F AW4 NG_C
+phế F EE5
+phết F EE5 T_C
+phễu F EE3 W_C
+phỉ F I4
+phỉnh F I4 NH_C
+phỏng F O4 NG_C
+phố F OO5
+phối F OO5 J_C
+phốt F OO5 T_C
+phồn F OO2 N_C
+phồng F OO2 NG_C
+phổ F OO4
+phổi F OO4 J_C
+phộng F OO6 NG_C
+phới F OW5 J_C
+phớt F OW5 T_C
+phờ F OW2
+phở F OW4
+phụ F U6
+phục F U6 K_C
+phụng F U6 NG_C
+phụt F U6 T_C
+phủ F U4
+phủi F U4 J_C
+phức F UW5 K_C
+pi P I1
+pin P I1 N_C
+ping P I1 NG_C
+pit P I1 T_C
+poe P W E1
+pop P O1 P_C
+pu P U1
+put P U1 T_C
+py P I1
+pyo P I1
+pê P EE1
+pênh P EE1 NH_C
+pô P OO1
+qua K W A1
+quai K W A1 J_C
+quan K W A1 N_C
+quang K W A1 NG_C
+quanh K W AW1 NH_C
+quat K W A1 T_C
+quay K W AW1 J_C
+que K W E1
+quen K W E1 N_C
+queo K W E1
+qui K W I1
+quoc K W O1 K_C
+quy K W I1
+quynh K W I1 NH_C
+quyên K W IE1 N_C
+quyến K W IE5 N_C
+quyết K W IE5 T_C
+quyền K W IE2 N_C
+quyển K W IE4 N_C
+quyện K W IE6 N_C
+quyệt K W IE6 T_C
+quà K W A2
+quàng K W A2 NG_C
+quá K W A5
+quách K W AW5 K_C
+quái K W A5 J_C
+quán K W A5 N_C
+quáng K W A5 NG_C
+quánh K W AW5 NH_C
+quát K W A5 T_C
+quân K W AA1 N_C
+quây K W AA1 J_C
+quãng K W A3 NG_C
+què K W E2
+quét K W E5 T_C
+quê K W EE1
+quên K W EE1 N_C
+quí K W I5
+quít K W I5 T_C
+quôc K UO1 K_C
+quý K W I5
+quýnh K W I5 NH_C
+quýt K W I5 T_C
+quăn K W AW1 N_C
+quăng K W AW1 NG_C
+quĩ K W I3
+quơ K W OW1
+quạ K W A6
+quại K W A6 J_C
+quạnh K W AW6 NH_C
 quạt K W A6 T_C
+quả K W A4
+quản K W A4 N_C
+quảng K W A4 NG_C
+quấn K W AA5 N_C
+quất K W AA5 T_C
+quấy K W AA5 J_C
+quần K W AA2 N_C
+quầng K W AA2 NG_C
+quầy K W AA2 J_C
+quẩn K W AA4 N_C
+quẫn K W AA3 N_C
+quận K W AA6 N_C
+quật K W AA6 T_C
+quậy K W AA6 J_C
+quắc K W AW5 K_C
+quắt K W AW5 T_C
+quằn K W AW2 N_C
+quẳng K W AW4 NG_C
+quặc K W AW6 K_C
+quặn K W AW6 N_C
+quặng K W AW6 NG_C
+quặt K W AW6 T_C
+quẹo K W E6
+quẹt K W E6 T_C
+quẻ K W E4
+quế K W EE5
+quết K W EE5 T_C
+quệ K W EE6
+quệt K W EE6 T_C
+quị K W I6
+quốc K UO5 K_C
+quới K W OW5 J_C
+quỳ K W I2
+quỳnh K W I2 NH_C
+quỵ K W I6
+quỵt K W I6 T_C
+quỷ K W I4
+quỹ K W I3
+qủa K W A4
+ra R A1
+rai R A1 J_C
+ram R A1 M_C
+ran R A1 N_C
+rang R A1 NG_C
+ranh R AW1 NH_C
+rao R A1
+rap R A1 P_C
+rat R A1 T_C
+rau R AW1 W_C
+ray R AW1 J_C
+re R E1
+ren R E1 N_C
+reo R E1
+ri R I1
+ria R IE1
+rich R I1 K_C
+rim R I1 M_C
+rinh R I1 NH_C
+rio R I1
+rit R I1 T_C
+riu R I1 W_C
+riêng R IE1 NG_C
+riêu R IE1 W_C
+riết R IE5 T_C
+riềng R IE2 NG_C
+ro R O1
+roi R O1 J_C
+rom R O1 M_C
+ron R O1 N_C
+rong R O1 NG_C
+roy R O1 J_C
+ru R U1
+rui R U1 J_C
+run R U1 N_C
+rung R U1 NG_C
+ruy R W I1
+ruệ R W EE6
+ruốc R UO5 K_C
+ruồi R UO2 J_C
+ruồng R UO2 NG_C
+ruổi R UO4 J_C
+ruộng R UO6 NG_C
+ruột R UO6 T_C
+ryan R IE1 N_C
+ryu R I1 W_C
+rà R A2
+ràng R A2 NG_C
+rành R AW2 NH_C
+rào R A2
+rác R A5 K_C
+rách R AW5 K_C
+rái R A5 J_C
+rám R A5 M_C
+rán R A5 N_C
+ráng R A5 NG_C
+ráo R A5
+ráp R A5 P_C
+rát R A5 T_C
+ráy R AW5 J_C
+râm R AA1 M_C
+rât R AA1 T_C
+râu R AA1 W_C
+rây R AA1 J_C
+rã R A3
+rãi R A3 J_C
+rãnh R AW3 NH_C
+rè R E2
+rèm R E2 M_C
+rèn R E2 N_C
+ré R E5
+réo R E5
+rét R E5 T_C
 rê R EE1
+rên R EE1 N_C
+rêu R EE1 W_C
+rì R I2
+rìa R IE2
+rình R I2 NH_C
+rìu R I2 W_C
+rích R I5 K_C
+rít R I5 T_C
+ríu R I5 W_C
+rò R O2
+ròi R O2 J_C
+ròng R O2 NG_C
+róc R O5 K_C
+rói R O5 J_C
+rót R O5 T_C
+rô R OO1
+rôi R OO1 J_C
+rôm R OO1 M_C
+rôn R OO1 N_C
+rông R OO1 NG_C
+rõ R O3
+rùa R UO2
+rùm R U2 M_C
+rùng R U2 NG_C
+rú R U5
+rúc R U5 K_C
+rúng R U5 NG_C
+rúp R U5 P_C
+rút R U5 T_C
+răm R AW1 M_C
+răn R AW1 N_C
+răng R AW1 NG_C
+rĩ R I3
+rũ R U3
+rơ R OW1
+rơi R OW1 J_C
+rơm R OW1 M_C
+rưng R UW1 NG_C
+rươi R UOW1 J_C
+rước R UOW5 K_C
+rưới R UOW5 J_C
+rướn R UOW5 N_C
+rườm R UOW2 M_C
+rường R UOW2 NG_C
+rưởi R UOW4 J_C
+rưỡi R UOW3 J_C
+rượi R UOW6 J_C
+rượt R UOW6 T_C
+rượu R UOW6 W_C
+rạ R A6
+rạc R A6 K_C
+rạch R AW6 K_C
+rạn R A6 N_C
+rạng R A6 NG_C
+rạo R A6
+rạp R A6 P_C
+rả R A4
+rải R A4 J_C
+rảnh R AW4 NH_C
+rảo R A4
+rất R AA5 T_C
+rầm R AA2 M_C
+rần R AA2 N_C
+rầu R AA2 W_C
+rầy R AA2 J_C
+rẩy R AA4 J_C
+rẫy R AA3 J_C
+rậm R AA6 M_C
+rập R AA6 P_C
+rắc R AW5 K_C
+rắm R AW5 M_C
+rắn R AW5 N_C
+rắp R AW5 P_C
+rắt R AW5 T_C
+rằm R AW2 M_C
+rằn R AW2 N_C
+rằng R AW2 NG_C
+rặn R AW6 N_C
+rặng R AW6 NG_C
+rặt R AW6 T_C
+rẻ R E4
+rẽ R E3
+rết R EE5 T_C
+rền R EE2 N_C
+rể R EE4
+rễ R EE3
+rệp R EE6 P_C
+rệt R EE6 T_C
+rệu R EE6 W_C
+rỉ R I4
+rỉnh R I4 NH_C
+rịa R IE6
+rịch R I6 K_C
+rọ R O6
+rọc R O6 K_C
+rọi R O6 J_C
+rỏi R O4 J_C
+rối R OO5 J_C
+rốn R OO5 N_C
+rốt R OO5 T_C
+rồ R OO2
+rồi R OO2 J_C
+rồng R OO2 NG_C
+rổ R OO4
+rỗi R OO3 J_C
+rỗng R OO3 NG_C
+rộ R OO6
+rộn R OO6 N_C
+rộng R OO6 NG_C
+rộp R OO6 P_C
+rớm R OW5 M_C
+rớt R OW5 T_C
+rờ R OW2
+rời R OW2 J_C
+rờn R OW2 N_C
+rởm R OW4 M_C
+rỡ R OW3
+rợ R OW6
+rợn R OW6 N_C
+rợp R OW6 P_C
+rục R U6 K_C
+rụi R U6 J_C
+rụng R U6 NG_C
+rụt R U6 T_C
+rủ R U4
+rủa R UO4
+rủi R U4 J_C
+rủng R U4 NG_C
+rứa R UOW5
+rứt R UW5 T_C
+rừng R UW2 NG_C
+rửa R UOW4
+rữa R UOW3
+rựa R UOW6
+rực R UW6 K_C
+sa SH A1
+sach SH AW1 K_C
+sai SH A1 J_C
+sam SH A1 M_C
+san SH A1 N_C
+sang SH A1 NG_C
+sanh SH AW1 NH_C
+sao SH A1
+sap SH A1 P_C
+sat SH A1 T_C
+sau SH AW1 W_C
+say SH AW1 J_C
+se SH E1
+sen SH E1 N_C
+seng SH E1 NG_C
+seo SH E1
+seong SH E1 NG_C
+set SH E1 T_C
+si SH I1
+sim SH I1 M_C
+sin SH I1 N_C
+sing SH I1 NG_C
+sinh SH I1 NH_C
+siu SH I1 W_C
+siêng SH IE1 NG_C
+siêu SH IE1 W_C
+siết SH IE5 T_C
+so SH O1
+soe SH W E1
+soi SH O1 J_C
+son SH O1 N_C
+song SH O1 NG_C
+soo SH O1
+soái SH W A5 J_C
+soán SH W A5 N_C
+soát SH W A5 T_C
+soạn SH W A6 N_C
+su SH U1
+sua SH UO1
+sui SH U1 J_C
+sum SH U1 M_C
+sun SH U1 N_C
+sung SH U1 NG_C
+suy SH W I1
+suyễn SH W IE3 N_C
+suôn SH UO1 N_C
+suông SH UO1 NG_C
+suýt SH W I5 T_C
+suất SH W AA5 T_C
+suối SH UO5 J_C
+suốt SH UO5 T_C
+sà SH A2
+sài SH A2 J_C
+sàm SH A2 M_C
+sàn SH A2 N_C
+sàng SH A2 NG_C
+sành SH AW2 NH_C
+sào SH A2
+sá SH A5
+sác SH A5 K_C
+sách SH AW5 K_C
+sái SH A5 J_C
+sám SH A5 M_C
+sán SH A5 N_C
+sáng SH A5 NG_C
+sánh SH AW5 NH_C
+sáo SH A5
+sáp SH A5 P_C
+sát SH A5 T_C
+sáu SH AW5 W_C
+sâm SH AA1 M_C
+sân SH AA1 N_C
+sâu SH AA1 W_C
+séc SH E5 K_C
+sét SH E5 T_C
+sê SH EE1
+sên SH EE1 N_C
+sình SH I2 NH_C
+sính SH I5 NH_C
+síp SH I5 P_C
+sít SH I5 T_C
+sò SH O2
+sòng SH O2 NG_C
+sóc SH O5 K_C
+sói SH O5 J_C
+sóng SH O5 NG_C
+sót SH O5 T_C
+sô SH OO1
+sôi SH OO1 J_C
+sông SH OO1 NG_C
+sõi SH O3 J_C
+sùi SH U2 J_C
+sùng SH U2 NG_C
+sú SH U5
+súc SH U5 K_C
+súng SH U5 NG_C
+súp SH U5 P_C
+sút SH U5 T_C
+săm SH AW1 M_C
+săn SH AW1 N_C
+sĩ SH I3
+sũng SH U3 NG_C
+sơ SH OW1
+sơn SH OW1 N_C
+sư SH UW1
+sưa SH UOW1
+sưc SH UW1 K_C
+sưng SH UW1 NG_C
+sưu SH UW1 W_C
+sương SH UOW1 NG_C
+sướng SH UOW5 NG_C
+sườn SH UOW2 N_C
+sưởi SH UOW4 J_C
+sượng SH UOW6 NG_C
+sượt SH UOW6 T_C
+sạc SH A6 K_C
+sạch SH AW6 K_C
+sạm SH A6 M_C
+sạn SH A6 N_C
+sạp SH A6 P_C
+sạt SH A6 T_C
+sả SH A4
+sải SH A4 J_C
+sản SH A4 N_C
+sảng SH A4 NG_C
+sảnh SH AW4 NH_C
+sảo SH A4
+sảy SH AW4 J_C
+sấm SH AA5 M_C
+sấp SH AA5 P_C
+sấu SH AA5 W_C
+sấy SH AA5 J_C
+sầm SH AA2 M_C
+sần SH AA2 N_C
+sầu SH AA2 W_C
+sẩn SH AA4 N_C
+sẩy SH AA4 J_C
+sẫm SH AA3 M_C
+sậm SH AA6 M_C
+sập SH AA6 P_C
+sắc SH AW5 K_C
+sắm SH AW5 M_C
+sắn SH AW5 N_C
+sắng SH AW5 NG_C
+sắp SH AW5 P_C
+sắt SH AW5 T_C
+sẵn SH AW3 N_C
+sặc SH AW6 K_C
+sẹo SH E6
+sẻ SH E4
+sẻn SH E4 N_C
+sẽ SH E3
+sến SH EE5 N_C
+sếp SH EE5 P_C
+sếu SH EE5 W_C
+sền SH EE2 N_C
+sệ SH EE6
+sệt SH EE6 T_C
+sỉ SH I4
+sọ SH O6
+sọc SH O6 K_C
+sọt SH O6 T_C
+sỏ SH O4
+sỏi SH O4 J_C
+số SH OO5
+sốc SH OO5 K_C
+sống SH OO5 NG_C
+sốt SH OO5 T_C
+sồn SH OO2 N_C
+sổ SH OO4
+sộ SH OO6
+sộp SH OO6 P_C
+sới SH OW5 J_C
+sớm SH OW5 M_C
+sờ SH OW2
+sở SH OW4
+sởi SH OW4 J_C
+sỡ SH OW3
+sợ SH OW6
+sợi SH OW6 J_C
+sục SH U6 K_C
+sụn SH U6 N_C
+sụp SH U6 P_C
+sụt SH U6 T_C
+sủa SH UO4
+sủi SH U4 J_C
+sủng SH U4 NG_C
+sứ SH UW5
+sứa SH UOW5
+sức SH UW5 K_C
+sứt SH UW5 T_C
+sừng SH UW2 NG_C
+sử SH UW4
+sửa SH UOW4
+sửng SH UW4 NG_C
+sửu SH UW4 W_C
+sữa SH UOW3
+sững SH UW3 NG_C
+sự SH UW6
+sực SH UW6 K_C
+sỹ SH I3
+ta T A1
+tac T A1 K_C
+tai T A1 J_C
+tam T A1 M_C
+tan T A1 N_C
+tang T A1 NG_C
+tanh T AW1 NH_C
+tao T A1
+tap T A1 P_C
+tat T A1 T_C
+tau T AW1 W_C
+tay T AW1 J_C
+te T E1
+tech T E1 K_C
+tem T E1 M_C
+ten T E1 N_C
+teo T E1
+tha TH A1
+thai TH A1 J_C
+tham TH A1 M_C
+than TH A1 N_C
+thang TH A1 NG_C
+thanh TH AW1 NH_C
+thao TH A1
+that TH A1 T_C
+thau TH AW1 W_C
+thay TH AW1 J_C
+the TH E1
+them TH E1 M_C
+then TH E1 N_C
+theo TH E1
+thi TH I1
+thia TH IE1
+thich TH I1 K_C
+thinh TH I1 NH_C
+thiu TH I1 W_C
+thiêm TH IE1 M_C
+thiên TH IE1 N_C
+thiêng TH IE1 NG_C
+thiêt TH IE1 T_C
+thiêu TH IE1 W_C
+thiếc TH IE5 K_C
+thiếp TH IE5 P_C
+thiết TH IE5 T_C
+thiếu TH IE5 W_C
+thiền TH IE2 N_C
+thiều TH IE2 W_C
+thiểm TH IE4 M_C
+thiển TH IE4 N_C
+thiểu TH IE4 W_C
+thiện TH IE6 N_C
+thiệp TH IE6 P_C
+thiệt TH IE6 T_C
+thiệu TH IE6 W_C
+tho TH O1
+thoa TH W A1
+thoai TH W A1 J_C
+thoan TH W A1 N_C
+thoang TH W A1 NG_C
+thoi TH O1 J_C
+thon TH O1 N_C
+thong TH O1 NG_C
+thoong TH O1 NG_C
+thoái TH W A5 J_C
+thoáng TH W A5 NG_C
+thoát TH W A5 T_C
+thoăn TH W AW1 N_C
+thoại TH W A6 J_C
+thoạt TH W A6 T_C
+thoả TH W A4
+thoải TH W A4 J_C
+thoảng TH W A4 NG_C
+thoắt TH W AW5 T_C
+thu TH U1
+thua TH UO1
+thuat TH UO1 T_C
+thuc TH U1 K_C
+thui TH U1 J_C
+thun TH U1 N_C
+thung TH U1 NG_C
+thuong TH U1 NG_C
+thuy TH W I1
+thuyên TH W IE1 N_C
+thuyết TH W IE5 T_C
+thuyền TH W IE2 N_C
+thuê TH W EE1
+thuý TH W I5
+thuấn TH W AA5 N_C
+thuần TH W AA2 N_C
+thuẫn TH W AA3 N_C
+thuận TH W AA6 N_C
+thuật TH W AA6 T_C
+thuế TH W EE5
+thuốc TH UO5 K_C
+thuộc TH UO6 K_C
+thuộm TH UO6 M_C
+thuột TH UO6 T_C
+thuở TH W OW4
+thuỳ TH W I2
+thuỵ TH W I6
+thuỷ TH W I4
+thy TH I1
+thà TH A2
+thành TH AW2 NH_C
+thào TH A2
+thày TH AW2 J_C
+thác TH A5 K_C
+thách TH AW5 K_C
+thái TH A5 J_C
+thám TH A5 M_C
+thán TH A5 N_C
+tháng TH A5 NG_C
+thánh TH AW5 NH_C
+tháo TH A5
+tháp TH A5 P_C
+thâm TH AA1 M_C
+thân TH AA1 N_C
+thât TH AA1 T_C
+thâu TH AA1 W_C
+thây TH AA1 J_C
+thèm TH E2 M_C
+thép TH E5 P_C
+thét TH E5 T_C
+thê TH EE1
+thêm TH EE1 M_C
+thênh TH EE1 NH_C
+thêu TH EE1 W_C
+thì TH I2
+thìa TH IE2
+thìn TH I2 N_C
+thình TH I2 NH_C
+thí TH I5
+thía TH IE5
+thích TH I5 K_C
+thính TH I5 NH_C
+thít TH I5 T_C
+thò TH O2
+thòi TH O2 J_C
+thòng TH O2 NG_C
+thóc TH O5 K_C
+thói TH O5 J_C
+thóp TH O5 P_C
+thót TH O5 T_C
+thô TH OO1
+thôi TH OO1 J_C
+thôn TH OO1 N_C
+thông TH OO1 NG_C
+thù TH U2
+thùng TH U2 NG_C
+thùy TH W I2
+thú TH U5
+thúc TH U5 K_C
+thúng TH U5 NG_C
+thúy TH W I5
+thăm TH AW1 M_C
+thăn TH AW1 N_C
+thăng TH AW1 NG_C
+thũng TH U3 NG_C
+thơ TH OW1
+thơi TH OW1 J_C
+thơm TH OW1 M_C
+thư TH UW1
+thưa TH UOW1
+thưc TH UW1 K_C
+thương TH UOW1 NG_C
+thước TH UOW5 K_C
+thướt TH UOW5 T_C
+thường TH UOW2 NG_C
+thưởng TH UOW4 NG_C
+thược TH UOW6 K_C
+thượng TH UOW6 NG_C
+thạc TH A6 K_C
+thạch TH AW6 K_C
+thạnh TH AW6 NH_C
+thạo TH A6
+thả TH A4
+thải TH A4 J_C
+thảm TH A4 M_C
+thản TH A4 N_C
+thảng TH A4 NG_C
+thảnh TH AW4 NH_C
+thảo TH A4
+thảy TH AW4 J_C
+thấm TH AA5 M_C
+thấp TH AA5 P_C
+thất TH AA5 T_C
+thấu TH AA5 W_C
+thấy TH AA5 J_C
+thầm TH AA2 M_C
+thần TH AA2 N_C
+thầu TH AA2 W_C
+thầy TH AA2 J_C
+thẩm TH AA4 M_C
+thẩn TH AA4 N_C
+thẫm TH AA3 M_C
+thẫn TH AA3 N_C
+thậm TH AA6 M_C
+thận TH AA6 N_C
+thập TH AA6 P_C
+thật TH AA6 T_C
+thắc TH AW5 K_C
+thắm TH AW5 M_C
+thắn TH AW5 N_C
+thắng TH AW5 NG_C
+thắp TH AW5 P_C
+thắt TH AW5 T_C
+thằn TH AW2 N_C
+thằng TH AW2 NG_C
+thẳm TH AW4 M_C
+thẳng TH AW4 NG_C
+thặng TH AW6 NG_C
+thẹn TH E6 N_C
+thẻ TH E4
+thế TH EE5
+thề TH EE2
+thềm TH EE2 M_C
+thể TH EE4
+thệ TH EE6
+thỉ TH I4
+thỉnh TH I4 NH_C
+thỉu TH I4 W_C
+thị TH I6
+thịnh TH I6 NH_C
+thịt TH I6 T_C
+thọ TH O6
+thọai TH W A6 J_C
+thọc TH O6 K_C
+thỏ TH O4
+thỏa TH W A4
+thỏi TH O4 J_C
+thỏm TH O4 M_C
+thố TH OO5
+thối TH OO5 J_C
+thốn TH OO5 N_C
+thống TH OO5 NG_C
+thốt TH OO5 T_C
+thồ TH OO2
+thổ TH OO4
+thổi TH OO4 J_C
+thổn TH OO4 N_C
+thớ TH OW5
+thới TH OW5 J_C
+thớt TH OW5 T_C
+thờ TH OW2
+thời TH OW2 J_C
+thở TH OW4
+thợ TH OW6
+thụ TH U6
+thục TH U6 K_C
+thụt TH U6 T_C
+thụy TH W I6
+thủ TH U4
+thủa TH UO4
+thủi TH U4 J_C
+thủng TH U4 NG_C
+thủy TH W I4
+thứ TH UW5
+thức TH UW5 K_C
+thừa TH UOW2
+thừng TH UW2 NG_C
+thử TH UW4
+thửa TH UOW4
+thự TH UW6
+thực TH UW6 K_C
 ti T I1
+tia T IE1
+tim T I1 M_C
+tin T I1 N_C
+ting T I1 NG_C
+tinh T I1 NH_C
+tiêm T IE1 M_C
+tiên T IE1 N_C
+tiêng T IE1 NG_C
+tiêu T IE1 W_C
+tiếc T IE5 K_C
+tiến T IE5 N_C
+tiếng T IE5 NG_C
+tiếp T IE5 P_C
+tiết T IE5 T_C
+tiếu T IE5 W_C
+tiềm T IE2 M_C
+tiền T IE2 N_C
+tiều T IE2 W_C
+tiểu T IE4 W_C
+tiễn T IE3 N_C
+tiệc T IE6 K_C
+tiệm T IE6 M_C
+tiện T IE6 N_C
+tiệp T IE6 P_C
+tiệt T IE6 T_C
+to T O1
+toa T W A1
+toan T W A1 N_C
+toang T W A1 NG_C
+toanh T W AW1 NH_C
+toc T O1 K_C
+toe T W E1
+toi T O1 J_C
+tom T O1 M_C
+ton T O1 N_C
+tong T O1 NG_C
+top T O1 P_C
+tot T O1 T_C
+toà T W A2
+toàn T W A2 N_C
+toàng T W A2 NG_C
+toác T W A5 K_C
+toái T W A5 J_C
+toán T W A5 N_C
+toáng T W A5 NG_C
+toát T W A5 T_C
+toạ T W A6
+toại T W A6 J_C
+toả T W A4
+toản T W A4 N_C
+tra TR A1
+trai TR A1 J_C
+tran TR A1 N_C
+trang TR A1 NG_C
+tranh TR AW1 NH_C
+trao TR A1
+trap TR A1 P_C
+trau TR AW1 W_C
+tray TR AW1 J_C
+tre TR E1
+tren TR E1 N_C
+treo TR E1
+tri TR I1
+trinh TR I1 NH_C
+trio TR I1
+triết TR IE5 T_C
+triền TR IE2 N_C
+triều TR IE2 W_C
+triển TR IE4 N_C
+triệt TR IE6 T_C
+triệu TR IE6 W_C
+tro TR O1
+trong TR O1 NG_C
+troy TR O1 J_C
+tru TR U1
+truc TR U1 K_C
+trui TR U1 J_C
+trung TR U1 NG_C
+truong TR U1 NG_C
+truy TR W I1
+truyên TR W IE1 N_C
+truyền TR W IE2 N_C
+truyện TR W IE6 N_C
+truân TR W AA1 N_C
+truất TR W AA5 T_C
+truật TR W AA6 T_C
+truồng TR UO2 NG_C
+truờng TR W OW2 NG_C
+truỵ TR W I6
+trà TR A2
+tràm TR A2 M_C
+tràn TR A2 N_C
+tràng TR A2 NG_C
+trào TR A2
+trá TR A5
+trác TR A5 K_C
+trách TR AW5 K_C
+trái TR A5 J_C
+trám TR A5 M_C
+trán TR A5 N_C
+tráng TR A5 NG_C
+tránh TR AW5 NH_C
+tráo TR A5
+trát TR A5 T_C
+trâm TR AA1 M_C
+trân TR AA1 N_C
+trâu TR AA1 W_C
+trãi TR A3 J_C
+trèo TR E2
+tréo TR E5
+trét TR E5 T_C
+trê TR EE1
+trên TR EE1 N_C
+trêu TR EE1 W_C
+trì TR I2
+trình TR I2 NH_C
+trìu TR I2 W_C
+trí TR I5
+trích TR I5 K_C
+trò TR O2
+tròn TR O2 N_C
+tròng TR O2 NG_C
+tróc TR O5 K_C
+trói TR O5 J_C
+trót TR O5 T_C
+trôi TR OO1 J_C
+trông TR OO1 NG_C
+trù TR U2
+trùm TR U2 M_C
+trùng TR U2 NG_C
+trú TR U5
+trúc TR U5 K_C
+trúng TR U5 NG_C
+trút TR U5 T_C
+trăm TR AW1 M_C
+trăn TR AW1 N_C
+trăng TR AW1 NG_C
+trĩ TR I3
+trĩu TR I3 W_C
+trũng TR U3 NG_C
+trơ TR OW1
+trơn TR OW1 N_C
+trưa TR UOW1
+trưng TR UW1 NG_C
+trươc TR UOW1 K_C
+trương TR UOW1 NG_C
+trước TR UOW5 K_C
+trướng TR UOW5 NG_C
+trườn TR UOW2 N_C
+trường TR UOW2 NG_C
+trưởng TR UOW4 NG_C
+trượng TR UOW6 NG_C
+trượt TR UOW6 T_C
+trạc TR A6 K_C
+trạch TR AW6 K_C
+trại TR A6 J_C
+trạm TR A6 M_C
+trạng TR A6 NG_C
+trả TR A4
+trải TR A4 J_C
+trảm TR A4 M_C
+trảng TR A4 NG_C
+trấn TR AA5 N_C
+trấu TR AA5 W_C
+trầm TR AA2 M_C
+trần TR AA2 N_C
+trầu TR AA2 W_C
+trầy TR AA2 J_C
+trận TR AA6 N_C
+trật TR AA6 T_C
+trắc TR AW5 K_C
+trắng TR AW5 NG_C
+trằn TR AW2 N_C
+trặc TR AW6 K_C
+trẻ TR E4
+trẻo TR E4
+trề TR EE2
+trễ TR EE3
+trệ TR EE6
+trệt TR EE6 T_C
+trị TR I6
+trịa TR IE6
+trịch TR I6 K_C
+trịnh TR I6 NH_C
+trọ TR O6
+trọc TR O6 K_C
+trọi TR O6 J_C
+trọn TR O6 N_C
+trọng TR O6 NG_C
+trọt TR O6 T_C
+trỏ TR O4
+trố TR OO5
+trốn TR OO5 N_C
+trống TR OO5 NG_C
+trồ TR OO2
+trồi TR OO2 J_C
+trồng TR OO2 NG_C
+trổ TR OO4
+trỗi TR OO3 J_C
+trội TR OO6 J_C
+trộm TR OO6 M_C
+trộn TR OO6 N_C
+trớ TR OW5
+trớn TR OW5 N_C
+trời TR OW2 J_C
+trở TR OW4
+trợ TR OW6
+trợn TR OW6 N_C
+trợt TR OW6 T_C
+trụ TR U6
+trục TR U6 K_C
+trụi TR U6 J_C
+trụng TR U6 NG_C
+trụy TR W I6
+trứ TR UW5
+trứng TR UW5 NG_C
+trừ TR UW2
+trừng TR UW2 NG_C
+trừu TR UW2 W_C
+trữ TR UW3
+trực TR UW6 K_C
+tu T U1
+tua T UO1
+tuan T UO1 N_C
+tuc T U1 K_C
+tui T U1 J_C
+tum T U1 M_C
+tun T U1 N_C
+tung T U1 NG_C
+tuong T U1 NG_C
+tuy T W I1
+tuyên T W IE1 N_C
+tuyến T W IE5 N_C
+tuyết T W IE5 T_C
+tuyền T W IE2 N_C
+tuyển T W IE4 N_C
+tuyệt T W IE6 T_C
+tuân T W AA1 N_C
+tuôn T UO1 N_C
+tuông T UO1 NG_C
+tuý T W I5
+tuýp T W I5 P_C
+tuấn T W AA5 N_C
+tuất T W AA5 T_C
+tuần T W AA2 N_C
+tuềnh T W EE2 NH_C
+tuệ T W EE6
+tuốt T UO5 T_C
+tuồn T UO2 N_C
+tuồng T UO2 NG_C
+tuổi T UO4 J_C
+tuộc T UO6 K_C
+tuột T UO6 T_C
+tuỳ T W I2
+tuỵ T W I6
+tuỷ T W I4
+ty T I1
+tà T A2
+tài T A2 J_C
+tàm T A2 M_C
+tàn T A2 N_C
+tàng T A2 NG_C
+tành T AW2 NH_C
+tào T A2
+tàu T AW2 W_C
+tày T AW2 J_C
+tá T A5
+tác T A5 K_C
+tách T AW5 K_C
+tái T A5 J_C
+tám T A5 M_C
+tán T A5 N_C
+táng T A5 NG_C
+tánh T AW5 NH_C
+táo T A5
+táp T A5 P_C
+tát T A5 T_C
+tâm T AA1 M_C
+tân T AA1 N_C
+tâng T AA1 NG_C
+tâp T AA1 P_C
+tât T AA1 T_C
+tây T AA1 J_C
+tã T A3
+tè T E2
+tèo T E2
+té T E5
+tép T E5 P_C
+tét T E5 T_C
+tê T EE1
+tên T EE1 N_C
+tì T I2
+tìm T I2 M_C
+tình T I2 NH_C
+tí T I5
+tía T IE5
+tích T I5 K_C
+tím T I5 M_C
+tín T I5 N_C
+tính T I5 NH_C
+típ T I5 P_C
+tít T I5 T_C
+tíu T I5 W_C
+tò T O2
+tòa T W A2
+tòan T W A2 N_C
+tòi T O2 J_C
+tòng T O2 NG_C
+tóc T O5 K_C
+tóe T W E5
+tóm T O5 M_C
+tót T O5 T_C
+tô T OO1
+tôc T OO1 K_C
+tôi T OO1 J_C
+tôm T OO1 M_C
+tôn T OO1 N_C
+tông T OO1 NG_C
+tù T U2
+tùm T U2 M_C
+tùng T U2 NG_C
+tùy T W I2
+tú T U5
+túc T U5 K_C
+túi T U5 J_C
+túm T U5 M_C
+túng T U5 NG_C
+túp T U5 P_C
+tút T U5 T_C
+túy T W I5
+tý T I5
+týp T I5 P_C
+tăm T AW1 M_C
+tăn T AW1 N_C
+tăng T AW1 NG_C
+tĩnh T I3 NH_C
+tĩu T I3 W_C
+tơ T OW1
+tơi T OW1 J_C
+tư T UW1
+tưng T UW1 NG_C
+tươi T UOW1 J_C
+tươm T UOW1 M_C
+tương T UOW1 NG_C
+tước T UOW5 K_C
+tưới T UOW5 J_C
+tướng T UOW5 NG_C
+tường T UOW2 NG_C
+tưởi T UOW4 J_C
+tưởng T UOW4 NG_C
+tượng T UOW6 NG_C
+tạ T A6
+tạc T A6 K_C
+tại T A6 J_C
+tạm T A6 M_C
+tạng T A6 NG_C
+tạnh T AW6 NH_C
+tạo T A6
+tạp T A6 P_C
+tạt T A6 T_C
+tả T A4
+tải T A4 J_C
+tản T A4 N_C
+tảng T A4 NG_C
+tảo T A4
+tấc T AA5 K_C
+tấm T AA5 M_C
+tấn T AA5 N_C
+tấp T AA5 P_C
+tất T AA5 T_C
+tấu T AA5 W_C
+tấy T AA5 J_C
+tầm T AA2 M_C
+tần T AA2 N_C
+tầng T AA2 NG_C
+tầu T AA2 W_C
+tẩm T AA4 M_C
+tẩu T AA4 W_C
+tẩy T AA4 J_C
+tận T AA6 N_C
+tập T AA6 P_C
+tật T AA6 T_C
+tậu T AA6 W_C
+tắc T AW5 K_C
+tắm T AW5 M_C
+tắn T AW5 N_C
+tắp T AW5 P_C
 tắt T AW5 T_C
+tằm T AW2 M_C
+tằn T AW2 N_C
+tặc T AW6 K_C
+tặng T AW6 NG_C
+tẹc T E6 K_C
+tẹo T E6
+tẻ T E4
+tế T EE5
+tết T EE5 T_C
+tếu T EE5 W_C
+tề T EE2
+tể T EE4
+tễ T EE3
+tễnh T EE3 NH_C
+tệ T EE6
+tệp T EE6 P_C
+tỉ T I4
+tỉa T IE4
+tỉm T I4 M_C
+tỉnh T I4 NH_C
+tị T I6
+tịch T I6 K_C
+tịnh T I6 NH_C
+tịt T I6 T_C
+tọa T W A6
+tỏ T O4
+tỏa T W A4
+tỏi T O4 J_C
+tố T OO5
+tốc T OO5 K_C
+tối T OO5 J_C
+tốn T OO5 N_C
+tống T OO5 NG_C
+tốp T OO5 P_C
+tốt T OO5 T_C
+tồi T OO2 J_C
+tồn T OO2 N_C
+tổ T OO4
+tổn T OO4 N_C
+tổng T OO4 NG_C
+tộ T OO6
+tộc T OO6 K_C
+tội T OO6 J_C
+tột T OO6 T_C
+tớ T OW5
+tới T OW5 J_C
+tờ T OW2
+tởm T OW4 M_C
+tợn T OW6 N_C
+tụ T U6
+tục T U6 K_C
+tụi T U6 J_C
+tụm T U6 M_C
+tụng T U6 NG_C
+tụt T U6 T_C
+tụy T W I6
+tủ T U4
+tủa T UO4
+tủi T U4 J_C
+tủm T U4 M_C
+tủy T W I4
+tứ T UW5
+tức T UW5 K_C
+từ T UW2
+từng T UW2 NG_C
+tử T UW4
+tửu T UW4 W_C
+tự T UW6
+tựa T UOW6
+tựu T UW6 W_C
+tỳ T I2
+tỵ T I6
+tỷ T I4
+u U1
+ui U1 J_C
+um U1 M_C
+un U1 N_C
+ung U1 NG_C
+up U1 P_C
+ut U1 T_C
+uy W I1
+uyên W IE1 N_C
+uyển W IE4 N_C
+uông UO1 NG_C
+uý W I5
+uất W AA5 T_C
+uẩn W AA4 N_C
+uế W EE5
+uể W EE4
+uốn UO5 N_C
+uống UO5 NG_C
+uổng UO4 NG_C
+uột UO6 T_C
+uỷ W I4
+va V A1
+vai V A1 J_C
+vam V A1 M_C
+van V A1 N_C
+vang V A1 NG_C
+vanh V AW1 NH_C
+vao V A1
+vat V A1 T_C
+vay V AW1 J_C
+ve V E1
+vec V E1 K_C
+ven V E1 N_C
+veo V E1
 vi V I1
+via V IE1
+vic V I1 K_C
+vii V I1 J_C
+vin V I1 N_C
+vinh V I1 NH_C
+vip V I1 P_C
+viêc V IE1 K_C
+viêm V IE1 M_C
+viên V IE1 N_C
+viêt V IE1 T_C
+viếng V IE5 NG_C
+viết V IE5 T_C
+viền V IE2 N_C
+viển V IE4 N_C
+viễn V IE3 N_C
+việc V IE6 K_C
+viện V IE6 N_C
+việt V IE6 T_C
+vo V O1
+voan V W A1 N_C
+voi V O1 J_C
+von V O1 N_C
+vong V O1 NG_C
+vu V U1
+vua V UO1
+vuc V U1 K_C
+vui V U1 J_C
+vun V U1 N_C
+vung V U1 NG_C
+vuông V UO1 NG_C
+vuốt V UO5 T_C
+vuột V UO6 T_C
+vy V I1
+và V A2
+vài V A2 J_C
+vàm V A2 M_C
+vàn V A2 N_C
+vàng V A2 NG_C
+vành V AW2 NH_C
+vào V A2
+vá V A5
+vác V A5 K_C
+vách V AW5 K_C
+vái V A5 J_C
+ván V A5 N_C
+váng V A5 NG_C
+vánh V AW5 NH_C
+vát V A5 T_C
+váy V AW5 J_C
+vân V AA1 N_C
+vâng V AA1 NG_C
+vât V AA1 T_C
+vây V AA1 J_C
+vã V A3
+vãi V A3 J_C
+vãn V A3 N_C
+vãng V A3 NG_C
+vãnh V AW3 NH_C
+vè V E2
+vèo V E2
+vé V E5
+vén V E5 N_C
+véo V E5
+vét V E5 T_C
+vê V EE1
+vênh V EE1 NH_C
+vì V I2
+ví V I5
+vía V IE5
+vít V I5 T_C
+víu V I5 W_C
+vò V O2
+vòi V O2 J_C
+vòm V O2 M_C
+vòng V O2 NG_C
+vó V O5
+vóc V O5 K_C
+vón V O5 N_C
+vót V O5 T_C
+vô V OO1
+vôi V OO1 J_C
+vông V OO1 NG_C
+võ V O3
+võng V O3 NG_C
+vù V U2
+vùi V U2 J_C
+vùn V U2 N_C
+vùng V U2 NG_C
+vú V U5
+vút V U5 T_C
+văn V AW1 N_C
+văng V AW1 NG_C
+vĩ V I3
+vĩnh V I3 NH_C
+vũ V U3
+vũng V U3 NG_C
+vơ V OW1
+vơi V OW1 J_C
+vưa V UOW1
+vươn V UOW1 N_C
+vương V UOW1 NG_C
+vướng V UOW5 NG_C
+vườn V UOW2 N_C
+vượn V UOW6 N_C
+vượng V UOW6 NG_C
+vượt V UOW6 T_C
+vạ V A6
+vạc V A6 K_C
+vạch V AW6 K_C
+vại V A6 J_C
+vạm V A6 M_C
+vạn V A6 N_C
+vạng V A6 NG_C
+vạt V A6 T_C
+vạy V AW6 J_C
+vả V A4
+vải V A4 J_C
+vảng V A4 NG_C
+vảy V AW4 J_C
+vấn V AA5 N_C
+vấp V AA5 P_C
+vất V AA5 T_C
+vấy V AA5 J_C
+vần V AA2 N_C
+vầng V AA2 NG_C
+vầy V AA2 J_C
+vẩn V AA4 N_C
+vẩy V AA4 J_C
+vẫn V AA3 N_C
+vẫy V AA3 J_C
+vận V AA6 N_C
+vật V AA6 T_C
+vậy V AA6 J_C
+vắc V AW5 K_C
+vắn V AW5 N_C
+vắng V AW5 NG_C
+vắt V AW5 T_C
+vằn V AW2 N_C
+vẳng V AW4 NG_C
+vặn V AW6 N_C
+vặt V AW6 T_C
+vẹn V E6 N_C
+vẹo V E6
+vẹt V E6 T_C
+vẻ V E4
+vẻn V E4 N_C
+vẽ V E3
+vế V EE5
+vết V EE5 T_C
+về V EE2
+vệ V EE6
+vệt V EE6 T_C
+vỉ V I4
+vỉa V IE4
+vị V I6
+vịn V I6 N_C
+vịnh V I6 NH_C
+vịt V I6 T_C
+vọng V O6 NG_C
+vọt V O6 T_C
+vỏ V O4
+vỏn V O4 N_C
+vốc V OO5 K_C
+vối V OO5 J_C
+vốn V OO5 N_C
+vồ V OO2
+vồn V OO2 N_C
+vồng V OO2 NG_C
+vỗ V OO3
+vội V OO6 J_C
+vớ V OW5
+với V OW5 J_C
+vớt V OW5 T_C
+vờ V OW2
+vời V OW2 J_C
+vờn V OW2 N_C
+vở V OW4
+vỡ V OW3
+vợ V OW6
+vợi V OW6 J_C
+vợt V OW6 T_C
+vụ V U6
+vụn V U6 N_C
+vụng V U6 NG_C
+vụt V U6 T_C
+vứt V UW5 T_C
+vừa V UOW2
+vừng V UW2 NG_C
+vữa V UOW3
+vững V UW3 NG_C
+vựa V UOW6
+vực V UW6 K_C
+vựng V UW6 NG_C
+vỹ V I3
+xa S A1
+xang S A1 NG_C
+xanh S AW1 NH_C
+xao S A1
+xay S AW1 J_C
+xe S E1
+xem S E1 M_C
+xen S E1 N_C
+xi S I1
+xiao S IE1 W_C
+xin S I1 N_C
+xinh S I1 NH_C
+xiêm S IE1 M_C
+xiên S IE1 N_C
+xiêu S IE1 W_C
+xiếc S IE5 K_C
+xiết S IE5 T_C
+xiềng S IE2 NG_C
+xo S O1
+xoa S W A1
+xoan S W A1 N_C
+xoang S W A1 NG_C
+xoay S W AW1 J_C
+xoe S W E1
+xong S O1 NG_C
+xoong S O1 NG_C
+xoài S W A2 J_C
+xoàng S W A2 NG_C
+xoành S W AW2 NH_C
+xoá S W A5
+xoáy S W AW5 J_C
+xoăn S W AW1 N_C
+xoạch S W AW6 K_C
+xoắn S W AW5 N_C
+xu S U1
+xua S UO1
+xuat S UO1 T_C
+xui S U1 J_C
+xung S U1 NG_C
+xuyên S W IE1 N_C
+xuyến S W IE5 N_C
+xuyết S W IE5 T_C
+xuân S W AA1 N_C
+xuôi S UO1 J_C
+xuýt S W I5 T_C
+xuất S W AA5 T_C
+xuẩn S W AA4 N_C
+xuề S W EE2
+xuể S W EE4
+xuống S UO5 NG_C
+xuồng S UO2 NG_C
+xy S I1
+xà S A2
+xài S A2 J_C
+xào S A2
+xá S A5
+xác S A5 K_C
+xách S AW5 K_C
+xám S A5 M_C
+xáng S A5 NG_C
+xáo S A5
+xát S A5 T_C
+xâm S AA1 M_C
+xâu S AA1 W_C
+xây S AA1 J_C
+xã S A3
+xèo S E2
+xé S E5
+xén S E5 N_C
+xéo S E5
+xét S E5 T_C
+xê S EE1
+xì S I2
+xìu S I2 W_C
+xí S I5
+xích S I5 K_C
+xít S I5 T_C
+xíu S I5 W_C
+xòa S W A2
+xòe S W E2
+xó S O5
+xóa S W A5
+xóc S O5 K_C
+xói S O5 J_C
+xóm S O5 M_C
+xót S O5 T_C
+xô S OO1
+xôi S OO1 J_C
+xôm S OO1 M_C
+xôn S OO1 N_C
+xông S OO1 NG_C
+xõa S W A3
+xù S U2
+xúc S U5 K_C
+xúi S U5 J_C
+xúm S U5 M_C
+xúp S U5 P_C
+xăm S AW1 M_C
+xăng S AW1 NG_C
+xơ S OW1
+xơi S OW1 J_C
+xưa S UOW1
+xưng S UW1 NG_C
+xương S UOW1 NG_C
+xước S UOW5 K_C
+xướng S UOW5 NG_C
+xưởng S UOW4 NG_C
+xạ S A6
+xạc S A6 K_C
+xạo S A6
+xả S A4
+xảo S A4
+xảy S AW4 J_C
+xấp S AA5 P_C
+xấu S AA5 W_C
+xẩm S AA4 M_C
+xẩu S AA4 W_C
+xẩy S AA4 J_C
+xập S AA6 P_C
+xắn S AW5 N_C
+xắt S AW5 T_C
+xẹp S E6 P_C
+xẹt S E6 T_C
+xẻ S E4
+xẻng S E4 NG_C
+xẻo S E4
+xế S EE5
+xếch S EE5 K_C
+xếp S EE5 P_C
+xệ S EE6
+xệch S EE6 K_C
+xỉ S I4
+xỉa S IE4
+xỉn S I4 N_C
+xỉu S I4 W_C
+xị S I6
+xịn S I6 N_C
+xịt S I6 T_C
+xỏ S O4
+xốc S OO5 K_C
+xối S OO5 J_C
+xốp S OO5 P_C
+xốt S OO5 T_C
+xổ S OO4
+xổm S OO4 M_C
+xộc S OO6 K_C
+xộn S OO6 N_C
+xới S OW5 J_C
+xở S OW4
+xụp S U6 P_C
+xứ S UW5
+xứng S UW5 NG_C
+xử S UW4
+y I1
+yan IE1 N_C
+yang IE1 NG_C
+yi I1 J_C
+ym I1 M_C
+yong I1 NG_C
+yu I1 W_C
+yên IE1 N_C
+yêu IE1 W_C
+yếm IE5 M_C
+yến IE5 N_C
+yết IE5 T_C
+yếu IE5 W_C
+yểm IE4 M_C
+yểu IE4 W_C
+à A2
+ào A2
+á A5
+ác A5 K_C
+ách AW5 K_C
+ái A5 J_C
+ám A5 M_C
+án A5 N_C
+áng A5 NG_C
+ánh AW5 NH_C
+áo A5
+áp A5 P_C
+át A5 T_C
+áy AW5 J_C
+âm AA1 M_C
+ân AA1 N_C
+âu AA1 W_C
+ây AA1 J_C
+ã A3
+èo E2
+ém E5 M_C
+én E5 N_C
+éo E5
+ép E5 P_C
+ê EE1
+êm EE1 M_C
+ì I2
+í I5
+ích I5 K_C
+ít I5 T_C
+òa W A2
+ó O5
+óc O5 K_C
+ói O5 J_C
+óng O5 NG_C
+ô OO1
+ôi OO1 J_C
+ôm OO1 M_C
+ôn OO1 N_C
+ông OO1 NG_C
+ù U2
+ùa UO2
+ùn U2 N_C
+ú U5
+úc U5 K_C
+úng U5 NG_C
+úp U5 P_C
+út U5 T_C
+úy W I5
+ý I5
+ăn AW1 N_C
+ăng AW1 NG_C
+đa D A1
+đai D A1 J_C
+đam D A1 M_C
+đan D A1 N_C
+đang D A1 NG_C
+đanh D AW1 NH_C
+đao D A1
+đau D AW1 W_C
+đay D AW1 J_C
+đe D E1
+đem D E1 M_C
+đen D E1 N_C
+đeo D E1
+đi D I1
+đia D IE1
+đinh D I1 NH_C
+điêm D IE1 M_C
+điên D IE1 N_C
+điêu D IE1 W_C
+điếc D IE5 K_C
+điếm D IE5 M_C
+điếng D IE5 NG_C
+điếu D IE5 W_C
+điềm D IE2 M_C
+điền D IE2 N_C
 điều D IE2 W_C
+điểm D IE4 M_C
+điển D IE4 N_C
+điểu D IE4 W_C
+điện D IE6 N_C
+điệp D IE6 P_C
+điệu D IE6 W_C
+đo D O1
+đoa D W A1
+đoan D W A1 N_C
+đong D O1 NG_C
+đoàn D W A2 N_C
+đoá D W A5
+đoái D W A5 J_C
+đoán D W A5 N_C
+đoạn D W A6 N_C
+đoạt D W A6 T_C
+đoản D W A4 N_C
+đu D U1
+đua D UO1
+đun D U1 N_C
+đung D U1 NG_C
+đuôi D UO1 J_C
+đuông D UO1 NG_C
+đuốc D UO5 K_C
+đuối D UO5 J_C
+đuổi D UO4 J_C
+đuợc D W OW6 K_C
+đà D A2
+đài D A2 J_C
+đàm D A2 M_C
+đàn D A2 N_C
+đàng D A2 NG_C
+đành D AW2 NH_C
+đào D A2
+đày D AW2 J_C
+đá D A5
+đác D A5 K_C
+đái D A5 J_C
+đám D A5 M_C
+đán D A5 N_C
+đáng D A5 NG_C
+đánh D AW5 NH_C
+đáo D A5
+đáp D A5 P_C
+đát D A5 T_C
+đáu D AW5 W_C
+đáy D AW5 J_C
+đâm D AA1 M_C
+đâu D AA1 W_C
+đây D AA1 J_C
+đã D A3
+đãi D A3 J_C
+đãng D A3 NG_C
+đè D E2
 đèn D E2 N_C
+đèo D E2
+đéc D E5 K_C
+đê D EE1
+đêm D EE1 M_C
+đên D EE1 N_C
+đênh D EE1 NH_C
+đìa D IE2
+đình D I2 NH_C
+đích D I5 K_C
+đính D I5 NH_C
+đò D O2
+đòan D W A2 N_C
+đòi D O2 J_C
+đòn D O2 N_C
+đó D O5
+đóa D W A5
+đói D O5 J_C
+đóm D O5 M_C
+đón D O5 N_C
 đóng D O5 NG_C
 đô D OO1
+đôi D OO1 J_C
+đôn D OO1 N_C
+đông D OO1 NG_C
+đùa D UO2
+đùi D U2 J_C
+đùm D U2 M_C
+đùn D U2 N_C
+đùng D U2 NG_C
+đúc D U5 K_C
+đúng D U5 NG_C
+đúp D U5 P_C
+đút D U5 T_C
+đăm D AW1 M_C
+đăng D AW1 NG_C
+đĩa D IE3
+đĩnh D I3 NH_C
+đũa D UO3
+đơ D OW1
+đơi D OW1 J_C
+đơm D OW1 M_C
+đơn D OW1 N_C
+đưa D UOW1
+đưng D UW1 NG_C
+đươc D UOW1 K_C
+đương D UOW1 NG_C
+đước D UOW5 K_C
+đường D UOW2 NG_C
+được D UOW6 K_C
+đượm D UOW6 M_C
+đạc D A6 K_C
+đại D A6 J_C
+đạm D A6 M_C
+đạn D A6 N_C
+đạo D A6
+đạp D A6 P_C
+đạt D A6 T_C
+đả D A4
+đảm D A4 M_C
+đản D A4 N_C
+đảng D A4 NG_C
+đảnh D AW4 NH_C
+đảo D A4
+đấm D AA5 M_C
+đấng D AA5 NG_C
+đất D AA5 T_C
+đấu D AA5 W_C
+đấy D AA5 J_C
+đầm D AA2 M_C
+đần D AA2 N_C
+đầu D AA2 W_C
+đầy D AA2 J_C
+đẩu D AA4 W_C
+đẩy D AA4 J_C
+đẫm D AA3 M_C
+đẫn D AA3 N_C
+đẫy D AA3 J_C
+đậm D AA6 M_C
+đận D AA6 N_C
+đập D AA6 P_C
+đậu D AA6 W_C
+đậy D AA6 J_C
+đắc D AW5 K_C
+đắm D AW5 M_C
+đắn D AW5 N_C
+đắng D AW5 NG_C
+đắp D AW5 P_C
+đắt D AW5 T_C
+đằm D AW2 M_C
+đằng D AW2 NG_C
+đẳng D AW4 NG_C
+đẵng D AW3 NG_C
+đặc D AW6 K_C
+đặn D AW6 N_C
+đặng D AW6 NG_C
+đặt D AW6 T_C
+đẹp D E6 P_C
+đẹt D E6 T_C
+đẻ D E4
+đẽ D E3
+đẽo D E3
+đế D EE5
+đếm D EE5 M_C
+đến D EE5 N_C
+đề D EE2
+đềm D EE2 M_C
+đền D EE2 N_C
+đều D EE2 W_C
+để D EE4
+đểu D EE4 W_C
+đễnh D EE3 NH_C
+đệ D EE6
+đệm D EE6 M_C
+đỉa D IE4
+đỉnh D I4 NH_C
+địa D IE6
+địch D I6 K_C
+định D I6 NH_C
+đọ D O6
+đọa D W A6
+đọc D O6 K_C
+đọng D O6 NG_C
+đọt D O6 T_C
+đỏ D O4
+đỏng D O4 NG_C
+đố D OO5
+đốc D OO5 K_C
+đối D OO5 J_C
+đốm D OO5 M_C
+đốn D OO5 N_C
+đống D OO5 NG_C
+đốt D OO5 T_C
+đồ D OO2
+đồi D OO2 J_C
+đồm D OO2 M_C
+đồn D OO2 N_C
+đồng D OO2 NG_C
+đổ D OO4
+đổi D OO4 J_C
+đổng D OO4 NG_C
+đỗ D OO3
+đỗi D OO3 J_C
+độ D OO6
+độc D OO6 K_C
+đội D OO6 J_C
+độn D OO6 N_C
+động D OO6 NG_C
+đột D OO6 T_C
+đới D OW5 J_C
+đớn D OW5 N_C
+đờ D OW2
+đời D OW2 J_C
+đờm D OW2 M_C
+đờn D OW2 N_C
+đỡ D OW3
+đợi D OW6 J_C
+đợt D OW6 T_C
+đục D U6 K_C
+đụn D U6 N_C
+đụng D U6 NG_C
+đủ D U4
+đủi D U4 J_C
+đủng D U4 NG_C
+đứa D UOW5
+đức D UW5 K_C
+đứng D UW5 NG_C
+đứt D UW5 T_C
+đừng D UW2 NG_C
+đực D UW6 K_C
+đựng D UW6 NG_C
+đựơc D UOW6 K_C
+ĩ I3
+ơ OW1
+ơi OW1 J_C
+ơn OW1 N_C
+ư UW1
+ưa UOW1
+ưng UW1 NG_C
+ưu UW1 W_C
+ươm UOW1 M_C
+ương UOW1 NG_C
+ước UOW5 K_C
+ướp UOW5 P_C
+ướt UOW5 T_C
+ạ A6
+ạch AW6 K_C
+ạt A6 T_C
+ả A4
+ải A4 J_C
+ảm A4 M_C
+ảnh AW4 NH_C
+ảo A4
+ấm AA5 M_C
+ấn AA5 N_C
+ấp AA5 P_C
+ất AA5 T_C
+ấu AA5 W_C
+ấy AA5 J_C
+ầm AA2 M_C
+ẩm AA4 M_C
+ẩn AA4 N_C
+ẩu AA4 W_C
+ập AA6 P_C
+ắc AW5 K_C
+ắng AW5 NG_C
+ắp AW5 P_C
+ắt AW5 T_C
+ẵm AW3 M_C
+ế EE5
+ếch EE5 K_C
+ỉ I4
+ỉm I4 M_C
+ỏi O4 J_C
+ố OO5
+ốc OO5 K_C
+ối OO5 J_C
+ốm OO5 M_C
+ống OO5 NG_C
+ốp OO5 P_C
+ốt OO5 T_C
+ồ OO2
+ồn OO2 N_C
+ổ OO4
+ổi OO4 J_C
+ổn OO4 N_C
+ổng OO4 NG_C
+ới OW5 J_C
+ớn OW5 N_C
+ớt OW5 T_C
+ờ OW2
+ở OW4
+ợ OW6
+ụ U6
+ủ U4
+ủi U4 J_C
+ủng U4 NG_C
+ủy W I4
+ứ UW5
+ứa UOW5
+ức UW5 K_C
+ứng UW5 NG_C
+ừ UW2
+ửng UW4 NG_C
+ỳ I2
+ỷ I4

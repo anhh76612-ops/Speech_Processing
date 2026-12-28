@@ -6,24 +6,18 @@ from functools import lru_cache
 import numpy as np
 from scipy.fft import dct
 
-RATE = 22050
-FFT = 1024
-HOP = 512
-MELS = 64
-MFCCS = 25
+from .. import audio
+from ..config import CONFIG
+
+SETTINGS = CONFIG["sound"]
+RATE, FFT, HOP = SETTINGS["rate"], SETTINGS["fft"], SETTINGS["hop"]
 MIN_SAMPLES = RATE // 10
+CLIP_FRAMES = round(SETTINGS["clip_seconds"] * RATE / HOP)
 
 
 @lru_cache(maxsize=1)
-def mel_filters() -> np.ndarray:
-    """Dải lọc tam giác cách đều trên thang mel."""
-    def to_mel(hz): return 2595 * np.log10(1 + hz / 700)
-    edges = 700 * (10 ** (np.linspace(to_mel(30), to_mel(RATE / 2), MELS + 2) / 2595) - 1)
-    bins = np.fft.rfftfreq(FFT, 1 / RATE)
-    low, center, high = edges[:-2, None], edges[1:-1, None], edges[2:, None]
-    filters = np.maximum(0, np.minimum((bins - low) / (center - low),
-                                       (high - bins) / (high - center)))
-    return filters / (filters.sum(axis=1, keepdims=True) + 1e-9)
+def _filters() -> np.ndarray:
+    return audio.mel_filters(RATE, FFT, SETTINGS["mel_filters"], SETTINGS["mel_low_hz"], RATE / 2)
 
 
 def active_part(signal: np.ndarray) -> np.ndarray:
@@ -37,23 +31,40 @@ def active_part(signal: np.ndarray) -> np.ndarray:
     return trimmed if len(trimmed) >= 4 * HOP else signal
 
 
-def extract(signal: np.ndarray) -> np.ndarray:
-    """Vector đặc trưng độ dài cố định. `signal` là float mono ở tần số `RATE`."""
+def prepare(signal: np.ndarray) -> np.ndarray:
+    """Kiểm tra, đưa về biên độ 1 và bỏ phần đệm im lặng."""
     if len(signal) < MIN_SAMPLES:
         raise ValueError("Đoạn âm thanh quá ngắn (cần ít nhất 0,1 giây)")
     peak = np.abs(signal).max()
     if peak < 1e-5:
         raise ValueError("Đoạn âm thanh im lặng")
-    full_length = len(signal)
     signal = active_part(signal / peak)
-    if len(signal) < FFT + 4 * HOP:
-        signal = np.pad(signal, (0, FFT + 4 * HOP - len(signal)))
+    return np.pad(signal, (0, max(0, FFT + 4 * HOP - len(signal))))
+
+
+def log_mel(signal: np.ndarray) -> np.ndarray:
+    """Phổ log-mel (số dải, số khung) float32, đầu vào của mạng CNN."""
+    frames = np.lib.stride_tricks.sliding_window_view(prepare(signal), FFT)[::HOP]
+    power = np.abs(np.fft.rfft(frames * np.hanning(FFT), axis=1)) ** 2
+    mel = np.log(power @ _filters().T + 1e-6)
+    return ((mel - mel.mean()) / (mel.std() + 1e-6)).T.astype(np.float32)
+
+
+def fit_length(mel: np.ndarray, start: int = 0) -> np.ndarray:
+    """Lặp lại hoặc cắt để có đúng CLIP_FRAMES khung, bắt đầu từ khung `start`."""
+    return np.take(mel, np.arange(start, start + CLIP_FRAMES) % mel.shape[1], axis=1)
+
+
+def extract(signal: np.ndarray) -> np.ndarray:
+    """Vector đặc trưng độ dài cố định cho SVM. `signal` là float mono ở tần số `RATE`."""
+    full_length = len(signal)
+    signal = prepare(signal)
     frames = np.lib.stride_tricks.sliding_window_view(signal, FFT)[::HOP]
     power = np.abs(np.fft.rfft(frames * np.hanning(FFT), axis=1)) ** 2
     bins = np.fft.rfftfreq(FFT, 1 / RATE)
 
-    mel = np.log(power @ mel_filters().T + 1e-8)
-    mfcc = dct(mel, type=2, axis=1, norm="ortho")[:, :MFCCS]
+    mel = np.log(power @ _filters().T + 1e-8)
+    mfcc = dct(mel, type=2, axis=1, norm="ortho")[:, :SETTINGS["mfcc"]]
     delta = np.gradient(mfcc, axis=0)
     total = power.sum(axis=1) + 1e-12
     centroid = power @ bins / total
@@ -74,5 +85,5 @@ def extract(signal: np.ndarray) -> np.ndarray:
     parts += [delta.std(axis=0)]
     parts += [np.percentile(spectral, q, axis=0) for q in (10, 50, 90)]
     parts += [spectral.mean(axis=0), spectral.std(axis=0), modulation,
-              [len(signal) / full_length]]
+              [min(1.0, len(signal) / full_length)]]
     return np.concatenate(parts)

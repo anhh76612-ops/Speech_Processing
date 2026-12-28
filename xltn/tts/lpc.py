@@ -9,21 +9,24 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.signal import hilbert, lfilter, medfilt, resample_poly
+from scipy.signal import hilbert, lfilter, resample_poly
 
-from . import pitch
+from .. import pitch
+from ..config import CONFIG
 
-RATE = 16000
-HOP = 80           # 5 ms
-WINDOW = 400       # 25 ms cho LPC
-PITCH_WINDOW = 640  # 40 ms cho cao độ
-ORDER = 18
+SETTINGS = CONFIG["tts"]
+RATE = SETTINGS["rate"]
+HOP = round(SETTINGS["hop_seconds"] * RATE)
+WINDOW = round(SETTINGS["window_seconds"] * RATE)
+ORDER = SETTINGS["order"]
+PRE_EMPHASIS = 0.97
 TAIL = 2 * HOP
 # Mỗi dải tần có độ hữu thanh riêng: tiếng thật có nhiều hơi ở tần số cao.
-BAND_EDGES = (0, 1000, 2000, 4000, 6000, 8000)
+BAND_EDGES = SETTINGS["band_edges_hz"]
 BANDS = len(BAND_EDGES) - 1
+VOICING_THRESHOLD = CONFIG["pitch"]["voicing_threshold"]
+VOICING_WINDOW = 2 * round(CONFIG["pitch"]["window_seconds"] * RATE / 2)
 OVERSAMPLE = 4
-PRE_EMPHASIS = 0.97
 
 
 @dataclass
@@ -68,23 +71,18 @@ def analyze_frame(frame: np.ndarray, order: int = ORDER) -> tuple[np.ndarray, fl
 
 
 def analyze(signal: np.ndarray, order: int = ORDER) -> Frames:
-    """Tách tín hiệu 16 kHz thành cao độ, độ lợi và hệ số LPC."""
+    """Tách tín hiệu thành cao độ, độ hữu thanh, độ lợi và hệ số LPC."""
     count = max(1, len(signal) // HOP)
-    emphasized = lfilter([1, -PRE_EMPHASIS], [1], signal)
-    padded = np.pad(signal, PITCH_WINDOW)
-    padded_emphasized = np.pad(emphasized, PITCH_WINDOW)
+    padded = np.pad(lfilter([1, -PRE_EMPHASIS], [1], signal), WINDOW)
     window = np.hamming(WINDOW)
     window /= np.sqrt(np.mean(window**2))
-    f0, gain = np.zeros(count), np.zeros(count)
-    lpc = np.zeros((count, order + 2))
+    gain, lpc = np.zeros(count), np.zeros((count, order + 2))
     for i in range(count):
-        center = PITCH_WINDOW + i * HOP + HOP // 2
-        coefficients, gain[i] = analyze_frame(
-            padded_emphasized[center - WINDOW // 2: center + WINDOW // 2] * window, order)
+        start = WINDOW + i * HOP + HOP // 2 - WINDOW // 2
+        coefficients, gain[i] = analyze_frame(padded[start:start + WINDOW] * window, order)
         lpc[i] = np.convolve(coefficients, [1, -PRE_EMPHASIS])
-        f0[i], _ = pitch.estimate(
-            padded[center - PITCH_WINDOW // 2: center + PITCH_WINDOW // 2], RATE)
-    f0 = medfilt(f0, 5)
+    f0, periodicity = pitch.track(signal, RATE, HOP, count)
+    f0 = np.where(periodicity >= VOICING_THRESHOLD, f0, 0.0)
     return Frames(f0, band_voicing(signal, f0), gain, lpc)
 
 
@@ -109,10 +107,10 @@ def band_voicing(signal: np.ndarray, f0: np.ndarray) -> np.ndarray:
     tracks = []
     for index, band in enumerate(split_bands(signal)):
         tracks.append([band] if index < 2 else [band, np.abs(hilbert(band))])
-    half = PITCH_WINDOW // 2
-    tracks = [[np.pad(x, PITCH_WINDOW) for x in group] for group in tracks]
+    half = VOICING_WINDOW // 2
+    tracks = [[np.pad(x, VOICING_WINDOW) for x in group] for group in tracks]
     for i in np.flatnonzero(f0 > 0):
-        center, lag = PITCH_WINDOW + i * HOP + HOP // 2, round(RATE / f0[i])
+        center, lag = VOICING_WINDOW + i * HOP + HOP // 2, round(RATE / f0[i])
         for band, group in enumerate(tracks):
             for track in group:
                 frame = track[center - half: center + half]

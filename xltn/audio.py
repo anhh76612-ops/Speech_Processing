@@ -59,10 +59,30 @@ def to_pcm16(signal: np.ndarray) -> bytes:
     return (np.clip(signal, -1, 1) * 32767).astype("<i2").tobytes()
 
 
-def dither(signal: np.ndarray, level: float = 2 / 32768) -> np.ndarray:
-    """Cộng nhiễu rất nhỏ để các đoạn toàn số 0 không cho năng lượng log vô cực."""
-    noise = np.random.default_rng(0).normal(0, level, len(signal))
-    return signal + noise
+def mel_filters(rate: int, fft: int, count: int, low: float, high: float) -> np.ndarray:
+    """Dải lọc tam giác cách đều trên thang mel, mỗi hàng có tổng bằng 1."""
+    def to_mel(hz): return 2595 * np.log10(1 + hz / 700)
+    edges = 700 * (10 ** (np.linspace(to_mel(low), to_mel(high), count + 2) / 2595) - 1)
+    bins = np.fft.rfftfreq(fft, 1 / rate)
+    left, center, right = edges[:-2, None], edges[1:-1, None], edges[2:, None]
+    filters = np.maximum(0, np.minimum((bins - left) / (center - left),
+                                       (right - bins) / (right - center)))
+    return filters / (filters.sum(axis=1, keepdims=True) + 1e-9)
+
+
+def pad_with_noise(signal: np.ndarray, rate: int, seconds: float) -> np.ndarray:
+    """Thêm khoảng lặng hai đầu, to bằng phần nhỏ nhất của chính bản ghi.
+
+    PocketSphinx hay bỏ mất từ cuối khi bản ghi dừng ngay sau tiếng nói.
+    """
+    size = rate // 50
+    if len(signal) < size:
+        return signal
+    frames = signal[: len(signal) // size * size].reshape(-1, size)
+    quiet = np.percentile(np.sqrt((frames**2).mean(axis=1)), 5)
+    quiet = max(quiet, 1e-4 * np.abs(signal).max())
+    noise = np.random.default_rng(0).normal(0, quiet, (2, round(seconds * rate)))
+    return np.concatenate([noise[0], signal, noise[1]])
 
 
 def trim_silence(signal: np.ndarray, rate: int, margin: float = 0.15) -> np.ndarray:
