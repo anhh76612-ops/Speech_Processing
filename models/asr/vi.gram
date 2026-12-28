@@ -1,0 +1,3 @@
+#JSGF V1.0 UTF-8;
+grammar commands;
+public <command> = bật đèn | tắt đèn | bật điều hòa | tắt điều hòa | bật quạt | tắt quạt | bật ti vi | tắt ti vi | mở cửa | đóng cửa | khóa cửa | mở cổng | đóng cổng | khóa cổng | đô rê mon;

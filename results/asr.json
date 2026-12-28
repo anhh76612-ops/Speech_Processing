@@ -1,0 +1,21 @@
+{
+  "split": "test",
+  "utterances": 515,
+  "command_accuracy": 0.8602,
+  "word_error_rate_commands": 0.0767,
+  "word_error_rate_free_words": 0.2542,
+  "accepted_and_correct": 0.8058,
+  "speech_rejected": 0.0971,
+  "top_confusions": {
+    "tắt ti vi -> bật ti vi": 10,
+    "tắt điều hòa -> bật điều hòa": 9,
+    "tắt đèn -> bật đèn": 6,
+    "bật ti vi -> tắt ti vi": 6,
+    "tắt quạt -> bật quạt": 5,
+    "bật điều hòa -> tắt điều hòa": 5,
+    "bật đèn -> tắt đèn": 4,
+    "bật quạt -> tắt quạt": 3
+  },
+  "non_speech_clips": 200,
+  "non_speech_accepted": 0.07
+}
