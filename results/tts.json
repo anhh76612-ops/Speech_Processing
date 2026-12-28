@@ -1,7 +1,13 @@
 {
   "utterances": 515,
   "original_accuracy": 0.8485,
-  "lpc_resynthesis_accuracy": 0.8447,
-  "text_to_speech_nam": "11/15",
-  "text_to_speech_nu": "11/15"
+  "lpc_resynthesis_accuracy": 0.8524,
+  "text_to_speech_nam": "12/15",
+  "text_to_speech_nu": "12/15",
+  "sentence_wer": {
+    "quy_tac_nam": 0.3398,
+    "quy_tac_nu": 0.3495,
+    "tu_nhien_lpc": 0.0291,
+    "mang_no_ron_goc": 0.0485
+  }
 }

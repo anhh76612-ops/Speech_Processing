@@ -5,16 +5,43 @@ import io
 from math import gcd
 from pathlib import Path
 
+import av
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
 
 
+class UnreadableAudio(ValueError):
+    """Tệp không phải âm thanh hoặc bị hỏng."""
+
+
 def load(source: str | Path | bytes, rate: int) -> np.ndarray:
     """Đọc tệp (hoặc nội dung tệp dạng bytes), trộn về mono và đổi sang `rate`."""
-    handle = io.BytesIO(source) if isinstance(source, bytes) else str(source)
-    signal, original = sf.read(handle, dtype="float64", always_2d=True)
+    def handle(): return io.BytesIO(source) if isinstance(source, bytes) else str(source)
+    try:
+        signal, original = sf.read(handle(), dtype="float64", always_2d=True)
+    except sf.LibsndfileError:
+        # Điện thoại và trình duyệt hay ghi AAC/Opus, có khi còn đặt nhầm đuôi .wav.
+        return _load_compressed(handle(), rate)
     return resample(signal.mean(axis=1), original, rate)
+
+
+def _load_compressed(handle, rate: int) -> np.ndarray:
+    """Đọc M4A, AAC, WebM, WMA... bằng FFmpeg có sẵn trong gói PyAV."""
+    parts = []
+    try:
+        with av.open(handle) as container:
+            if not container.streams.audio:
+                raise UnreadableAudio("Tệp không có âm thanh")
+            resampler = av.AudioResampler(format="flt", layout="mono", rate=rate)
+            for frame in container.decode(audio=0):
+                parts += [out.to_ndarray()[0] for out in resampler.resample(frame)]
+            parts += [out.to_ndarray()[0] for out in resampler.resample(None)]
+    except av.FFmpegError as error:
+        raise UnreadableAudio("Không đọc được tệp âm thanh này") from error
+    if not parts:
+        raise UnreadableAudio("Tệp không có âm thanh")
+    return np.concatenate(parts).astype("float64")
 
 
 def resample(signal: np.ndarray, original: int, rate: int) -> np.ndarray:

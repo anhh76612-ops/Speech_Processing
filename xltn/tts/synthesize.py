@@ -26,6 +26,7 @@ PAUSE_SECONDS = 0.28
 GAP_SECONDS = 0.02
 MAX_SYLLABLES = 300
 STOPS = ("P", "T", "K")
+BREATH = np.array([1.0, 1.0, 0.95, 0.8, 0.6])  # tần số càng cao càng nhiều hơi
 VOICES = {"nam": 120.0, "nu": 210.0}  # cao độ nền (Hz)
 
 
@@ -68,7 +69,7 @@ def _silence(seconds: float) -> lpc.Frames:
     count = max(1, round(seconds * lpc.RATE / lpc.HOP))
     flat = np.zeros((count, lpc.ORDER + 2))
     flat[:, 0] = 1
-    return lpc.Frames(np.zeros(count), np.zeros(count), np.zeros(count), flat)
+    return lpc.Frames(np.zeros(count), np.zeros((count, lpc.BANDS)), np.zeros(count), flat)
 
 
 def _apply_tone(gain: np.ndarray, tone: int, stopped: bool) -> np.ndarray:
@@ -96,7 +97,7 @@ def _from_rules(word: str, base: float, seconds: float) -> lpc.Frames:
     padded[:, :coefficients.shape[1]] = coefficients
     spectrum = np.fft.rfft(padded, 1024, axis=1)
     power = np.mean(1 / np.abs(spectrum) ** 2, axis=1)
-    return lpc.Frames(f0, voicing, 0.2 * level / np.sqrt(power), padded)
+    return lpc.Frames(f0, voicing[:, None] * BREATH, 0.2 * level / np.sqrt(power), padded)
 
 
 def _from_recording(unit: lpc.Frames, word: str, base: float, seconds: float) -> lpc.Frames:

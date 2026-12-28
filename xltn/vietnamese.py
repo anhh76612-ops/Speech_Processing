@@ -157,15 +157,21 @@ LETTERS = {"f": "ép", "j": "gi", "w": "vê kép", "z": "dét"}
 PAUSE = "|"
 
 
-def normalize(text: str) -> list[str]:
-    """Chuẩn hoá văn bản thành danh sách âm tiết; dấu câu thành `PAUSE`."""
-    text = unicodedata.normalize("NFC", text).lower()
+def expand_numbers(text: str) -> str:
+    """Viết số, giờ, tiền và phần trăm thành chữ, giữ nguyên phần còn lại."""
+    text = unicodedata.normalize("NFC", text)
     text = re.sub(r"(?<=\d)[.,](?=\d{3}(?!\d))", "", text)  # 1.500.000 -> 1500000
     text = re.sub(r"\b(\d{1,2}):(\d{2})\b", r"\1 giờ \2", text)
     text = re.sub(r"(\d+),(\d+)", r"\1 phẩy \2", text)
-    text = re.sub(r"(?<=\d)\s*(?:đ|vnd|vnđ)\b", " đồng", text)
+    text = re.sub(r"(?<=\d)\s*(?:đ|vnd|vnđ)\b", " đồng", text, flags=re.IGNORECASE)
     text = re.sub(r"(?<=\d)\s*%", " phần trăm", text)
     text = re.sub(r"\d+", lambda m: f" {read_number(int(m.group()))} ", text)
+    return re.sub(r" +", " ", text)
+
+
+def normalize(text: str) -> list[str]:
+    """Chuẩn hoá văn bản thành danh sách âm tiết; dấu câu thành `PAUSE`."""
+    text = expand_numbers(text).lower()
     tokens = []
     for token in re.findall(r"[^\W\d_]+|[.,;:!?\n]", text):
         if not token[0].isalpha():

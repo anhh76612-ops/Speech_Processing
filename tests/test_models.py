@@ -1,11 +1,12 @@
 """Kiểm tra mô hình đã huấn luyện và API, không cần tải bộ dữ liệu."""
 import io
 
+import av
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from xltn import audio
+from xltn import audio, pretrained
 from xltn.asr.commands import RATE
 from xltn.asr.prepare import dictionary, grammar
 from xltn.asr.recognize import MODEL, Recognizer, word_errors
@@ -15,6 +16,23 @@ from xltn.tts.synthesize import synthesize
 from xltn.web.app import app
 
 client = TestClient(app)
+
+
+needs_pretrained = pytest.mark.skipif(
+    not all((pretrained.FOLDER / name).is_dir() for _, name, _ in pretrained.MODELS.values()),
+    reason="chạy python -m xltn.pretrained trước")
+
+
+def encode_aac(signal):
+    buffer = io.BytesIO()
+    with av.open(buffer, "w", format="adts") as container:
+        stream = container.add_stream("aac", rate=16000, layout="mono")
+        frame = av.AudioFrame.from_ndarray(
+            signal[None].astype(np.float32), format="fltp", layout="mono")
+        frame.sample_rate = 16000
+        for packet in [*stream.encode(frame), *stream.encode(None)]:
+            container.mux(packet)
+    return buffer.getvalue()
 
 
 def wav(signal, rate=16000):
@@ -48,10 +66,34 @@ def test_sound_model_knows_every_label():
 
 
 def test_api_synthesize_then_recognize():
-    response = client.post("/api/synthesize", json={"text": "mở cửa"})
+    response = client.post("/api/synthesize", json={"text": "mở cửa", "voice": "nam"})
     assert response.headers["content-type"] == "audio/wav"
     files = {"file": ("a.wav", response.content, "audio/wav")}
-    assert client.post("/api/recognize", files=files).json()["text"] == "mở cửa"
+    assert client.post("/api/recognize", files=files).json()["command"] == "mở cửa"
+
+
+@needs_pretrained
+def test_api_natural_voice_is_understood():
+    text = "hôm nay trời nắng đẹp chúng tôi đi học ở trường đại học"
+    response = client.post("/api/synthesize", json={"text": text})
+    files = {"file": ("a.wav", response.content, "audio/wav")}
+    heard = client.post("/api/recognize", files=files).json()["text"]
+    assert word_errors(text.split(), heard.split()) <= 2
+
+
+@needs_pretrained
+def test_api_reads_aac_named_wav():
+    """Tệp AAC mang đuôi .wav, như bản ghi từ một số ứng dụng điện thoại."""
+    encoded = encode_aac(synthesize("mở cửa"))
+    files = {"file": ("ghi_am.wav", encoded, "audio/wav")}
+    assert client.post("/api/recognize", files=files).status_code == 200
+
+
+def test_loads_aac_with_correct_length():
+    signal = synthesize("mở cửa")
+    decoded = audio.load(encode_aac(signal), 16000)
+    assert len(decoded) == pytest.approx(len(signal), abs=3000)
+    assert np.abs(decoded).max() > 0.3
 
 
 def test_api_classify_and_vocode():

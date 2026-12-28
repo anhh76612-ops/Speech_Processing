@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xử lý tiếng nói</title>
+<link rel="icon" href="data:,">
 <style>
   :root { color-scheme: light dark; --bg: #f4f6f4; --card: #fff; --ink: #17211c; --soft: #56645c;
           --line: #d5ddd7; --accent: #0b6b4f; --on-accent: #fff; --bad: #a8321f; }
@@ -30,6 +31,7 @@
   output { display: block; margin-top: 1rem; min-height: 1.6rem; }
   output strong { font-size: 1.3rem; }
   output.error { color: var(--bad); }
+  details { margin-bottom: .75rem; color: var(--soft); }
   audio { width: 100%; margin-top: .75rem; }
 </style>
 <main>
@@ -37,9 +39,10 @@
 
   <section id="recognize">
     <h2>Nhận dạng tiếng nói</h2>
-    <p>Nói một trong các lệnh: <span id="commands"></span>.</p>
+    <p>Nói một câu tiếng Việt bất kỳ. Lần đầu cần chờ tải mô hình.</p>
+    <details><summary>15 lệnh mà mô hình HMM nhận được</summary><p id="commands"></p></details>
     <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*"></label></div>
+      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
   </section>
 
@@ -48,7 +51,7 @@
     <label for="text">Văn bản cần đọc</label>
     <textarea id="text" maxlength="1000">Xin chào các bạn, đây là giọng đọc tổng hợp bằng cao độ và hệ số LPC.</textarea>
     <div class="row">
-      <label>Giọng <select id="voice"><option value="nam">Nam</option><option value="nu">Nữ</option></select></label>
+      <label>Giọng <select id="voice"><option value="tu_nhien">Tự nhiên</option><option value="nam">Quy tắc, nam</option><option value="nu">Quy tắc, nữ</option></select></label>
       <label>Tốc độ <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"></label>
       <button id="speak">Đọc</button></div>
     <output aria-live="polite"></output>
@@ -60,7 +63,7 @@
     <p>Tách bản ghi thành cao độ và LPC, đổi cao độ rồi dựng lại.</p>
     <label>Cao độ <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1.4"></label>
     <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*"></label></div>
+      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
     <audio controls hidden></audio>
   </section>
@@ -69,7 +72,7 @@
     <h2>Phân loại âm thanh động vật và nhiễu</h2>
     <p>Nhận 12 loại tiếng động vật và 20 loại tiếng ồn.</p>
     <div class="row"><button data-record>Ghi âm</button>
-      <label>hoặc chọn tệp <input type="file" accept="audio/*"></label></div>
+      <label>hoặc chọn tệp <input type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.webm"></label></div>
     <output aria-live="polite"></output>
   </section>
 </main>
@@ -103,14 +106,18 @@ async function play(section, response) {
 const handlers = {
   async recognize(section, body) {
     const result = await (await request("/api/recognize", { method: "POST", body })).json();
-    show(section, result.accepted ? result.text : "Không nhận ra lệnh nào",
-         result.free_text ? `Ghép từ tự do: ${result.free_text}` : "");
+    show(section, result.text || "Không nghe ra câu nào",
+         result.command ? `Lệnh theo HMM: ${result.command}` : "Không khớp lệnh nào của HMM");
   },
   async vocode(section, body) {
     await play(section, await request(`/api/vocode?pitch=${$("#pitch").value}`, { method: "POST", body }));
   },
   async classify(section, body) {
     const result = await (await request("/api/classify", { method: "POST", body })).json();
+    if (result.speech) {
+      show(section, "Tiếng người nói", "Mục này chỉ phân loại động vật và tiếng ồn. Hãy dùng mục Nhận dạng tiếng nói.");
+      return;
+    }
     show(section, result.label, `Nhóm: ${result.group}. Gần nhất: ${result.candidates.join(", ")}`);
   },
 };
@@ -153,15 +160,17 @@ async function toggleRecording(button) {
   const section = button.closest("section");
   active = { button, stop() {} };
   try {
-    // Tắt lọc nhiễu của trình duyệt: nó sẽ xoá mất chính âm thanh cần phân loại.
+    // Trình duyệt lọc nhiễu và tăng âm giúp nghe rõ tiếng nói, nhưng sẽ xoá mất
+    // chính âm thanh cần phân loại.
+    const clean = section.id !== "classify";
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { noiseSuppression: false, echoCancellation: false, autoGainControl: false } });
+      audio: { noiseSuppression: clean, echoCancellation: false, autoGainControl: clean } });
     const context = new AudioContext(), chunks = [];
     await context.audioWorklet.addModule(worklet);
     const node = new AudioWorkletNode(context, "tap");
     node.port.onmessage = (event) => chunks.push(event.data);
     context.createMediaStreamSource(stream).connect(node);
-    const timer = setTimeout(() => active?.stop(), 20000);
+    const timer = setTimeout(() => active?.stop(), 60000);
     active.stop = () => {
       clearTimeout(timer);
       stream.getTracks().forEach((track) => track.stop());
