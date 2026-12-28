@@ -3,10 +3,11 @@
 
 const MODES = [2, 3, 4, 5];
 const MAX_DROPS = 1500;
-const BURST_SECONDS = 0.85;    // thời gian màng rách từ điểm chạm sang phía đối diện
-const DROPLET_SECONDS = 1.1;   // giọt nước còn bay sau khi màng rách hết
-const INFLATE_SECONDS = 0.9;
-const MAX_STEP = 1 / 30;
+const BURST_SECONDS = 0.38;    // thời gian màng rách từ điểm chạm sang phía đối diện
+const DROPLET_SECONDS = 0.75;  // giọt nước còn bay sau khi màng rách hết
+const INFLATE_SECONDS = 0.6;
+const STEP = 1 / 60;           // máy chậm thì tính nhiều bước mỗi khung hình, không để chuyển động chậm lại
+const MAX_LAG = 0.1;           // vừa quay lại thẻ trình duyệt thì không tính bù cả quãng vắng mặt
 const RESPAWN_SECONDS = 5;
 const POP_STAGGER = 0.024;     // các bong bóng còn lại vỡ nối nhau
 
@@ -166,7 +167,7 @@ export class Membrane {
     });
   }
 
-  step(dt, stiffness = 4.2, damping = 1.5) {
+  step(dt, stiffness = 46, damping = 2.8) {
     MODES.forEach((n, i) => {
       // Sức căng mặt ngoài: mode bậc cao cứng hơn, ω² tỉ lệ n(n² − 1) (Rayleigh).
       const spring = stiffness * n * (n * n - 1) / 6, drag = damping * n / 2;
@@ -289,7 +290,8 @@ export class Bubbles {
     if (this.frame) return;
     let last = performance.now();
     const tick = (now) => {
-      this.step(Math.min(MAX_STEP, Math.max(0, now - last) / 1000));
+      const lag = Math.min(MAX_LAG, Math.max(0, now - last) / 1000), steps = Math.ceil(lag / STEP);
+      for (let i = 0; i < steps; i++) this.step(lag / steps);
       last = now;
       this.draw();
       this.frame = this.busy ? requestAnimationFrame(tick) : null;
@@ -334,7 +336,7 @@ export class Bubbles {
     // Đưa điểm rách ra gần viền để thấy vết rách chạy ngang qua màng.
     const scale = Math.max(0.8, Math.min(0.96, length)) / length / bubble.radius;
     x *= scale; y *= scale;
-    bubble.membrane.press(Math.atan2(y, x), 1.2);
+    bubble.membrane.press(Math.atan2(y, x), 4);
     bubble.burst = { angle: 0, origin: [x, y, Math.sqrt(1 - x * x - y * y)] };
   }
 
@@ -365,11 +367,12 @@ export class Bubbles {
 
   drift(bubble, dt) {
     const t = this.time, { phase, radius, membrane, velocity, offset } = bubble, { min, max, sway } = this.speed;
-    // Luồng khí không đều làm màng lắc: mỗi mode một nhịp riêng nên không bao giờ lặp khít.
+    // Luồng khí không đều làm màng lắc: mỗi mode hai nhịp lệch nhau, đẩy theo từng đợt mạnh yếu.
+    const gust = 0.65 + 0.35 * Math.sin(t * 0.9 + phase * 2.1);
     MODES.forEach((n, i) => {
-      const push = 0.85 / n;
-      membrane.speed[i][0] += push * Math.sin(t * (0.9 + 0.37 * i) + phase * n) * dt;
-      membrane.speed[i][1] += push * Math.cos(t * (0.8 + 0.41 * i) + phase * (n + 1.3)) * dt;
+      const push = 9 * gust / n, slow = 4.4 + 1.7 * i, fast = 7.9 + 3.1 * i;
+      membrane.speed[i][0] += push * (Math.sin(t * slow + phase * n) + 0.5 * Math.sin(t * fast + phase)) * dt;
+      membrane.speed[i][1] += push * (Math.cos(t * slow * 0.87 + phase * (n + 1.3)) + 0.5 * Math.cos(t * fast * 1.13)) * dt;
     });
     if (bubble.hovered) return;
     const push = [Math.sin(t * 0.68 + phase) * sway, Math.cos(t * 0.61 + phase) * sway];
@@ -378,7 +381,7 @@ export class Bubbles {
     const wanted = pace > max ? Math.max(max, pace * (1 - 2 * dt)) : pace < min ? pace * (1 + 5 * dt) : pace;
     velocity[0] *= wanted / pace; velocity[1] *= wanted / pace;
     // Trôi về hướng nào thì màng bị kéo dài nhẹ theo hướng đó.
-    membrane.press(Math.atan2(velocity[1], velocity[0]), -0.12 * dt);
+    membrane.press(Math.atan2(velocity[1], velocity[0]), -1.3 * dt);
     const center = bubble.center, size = [this.width, this.height];
     for (const axis of [0, 1]) {
       offset[axis] += velocity[axis] * dt;
@@ -386,7 +389,7 @@ export class Bubbles {
       if (low > 0 && velocity[axis] < 0 || high > 0 && velocity[axis] > 0) {
         // Chạm mép màn hình: bẹp vào phía đó rồi nảy ra.
         const side = low > 0 ? -1 : 1;
-        membrane.press(axis ? side * Math.PI / 2 : (side < 0 ? Math.PI : 0), Math.abs(velocity[axis]) / radius * 1.4);
+        membrane.press(axis ? side * Math.PI / 2 : (side < 0 ? Math.PI : 0), Math.abs(velocity[axis]) / radius * 2.6);
         velocity[axis] *= -1;
       }
       if (low > 0) offset[axis] += low; else if (high > 0) offset[axis] -= high;
@@ -401,9 +404,9 @@ export class Bubbles {
       const angle = Math.atan2(dy, dx);
       const depth = bubble.radius * bubble.size * bubble.membrane.radius(angle) - Math.hypot(dx, dy);
       if (depth <= 0) continue;
-      bubble.membrane.press(angle, depth / bubble.radius * 14 * dt);
-      bubble.velocity[0] -= Math.cos(angle) * depth * 22 * dt;
-      bubble.velocity[1] -= Math.sin(angle) * depth * 22 * dt;
+      bubble.membrane.press(angle, depth / bubble.radius * 120 * dt);
+      bubble.velocity[0] -= Math.cos(angle) * depth * 60 * dt;
+      bubble.velocity[1] -= Math.sin(angle) * depth * 60 * dt;
       if (depth > bubble.radius * 0.12) this.crash(bubble, angle);
     }
     for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
@@ -415,11 +418,11 @@ export class Bubbles {
                     - Math.hypot(bx - ax, by - ay);
       if (overlap <= 0) continue;
       // Hai màng ép vào nhau: lõm ở chỗ chạm và đẩy nhau ra; ép quá sâu thì vỡ cả hai.
-      const force = overlap * 22 * dt;
+      const force = overlap * 60 * dt;
       a.velocity[0] -= Math.cos(angle) * force; a.velocity[1] -= Math.sin(angle) * force;
       b.velocity[0] += Math.cos(angle) * force; b.velocity[1] += Math.sin(angle) * force;
-      a.membrane.press(angle, overlap / a.radius * 16 * dt);
-      b.membrane.press(back, overlap / b.radius * 16 * dt);
+      a.membrane.press(angle, overlap / a.radius * 130 * dt);
+      b.membrane.press(back, overlap / b.radius * 130 * dt);
       if (overlap > Math.min(a.radius, b.radius) * 0.2) { this.crash(a, angle); this.crash(b, back); }
     }
   }
@@ -459,7 +462,7 @@ export class Bubbles {
     // Hai trục vuông góc với hướng rách, để rải giọt dọc theo vòng mép rách.
     const flat = Math.hypot(ox, oy), u = [-oy / flat, ox / flat, 0], v = [-oz * u[1], oz * u[0], ox * u[1] - oy * u[0]];
     const front = Math.min(Math.PI, burst.angle), sine = Math.sin(front), cosine = Math.cos(front);
-    const expected = (0.25 + sine) * radius * 7 * dt;
+    const expected = (0.25 + sine) * radius * 15 * dt;
     const count = Math.floor(expected) + (Math.random() < expected % 1 ? 1 : 0);
     for (let i = 0; i < count && this.drops.length < MAX_DROPS; i++) {
       const turn = Math.random() * Math.PI * 2, c = Math.cos(turn), s = Math.sin(turn);
@@ -467,12 +470,12 @@ export class Bubbles {
       const x = burst.origin[0] * cosine + ring[0] * sine, y = burst.origin[1] * cosine + ring[1] * sine;
       // Mép rách kéo giọt theo hướng nó chạy, cộng một chút văng ra ngoài.
       const along = [-burst.origin[0] * sine + ring[0] * cosine, -burst.origin[1] * sine + ring[1] * cosine];
-      const r = radius * membrane.radius(Math.atan2(y, x)), pace = radius * (0.5 + Math.random() * 0.9);
+      const r = radius * membrane.radius(Math.atan2(y, x)), pace = radius * (1.1 + Math.random() * 1.9);
       this.drops.push({
         x: cx + x * r, y: cy + y * r,
-        vx: along[0] * pace + x * radius * 0.35 + (Math.random() - 0.5) * radius * 0.35,
-        vy: along[1] * pace + y * radius * 0.35 + (Math.random() - 0.5) * radius * 0.35,
-        size: radius * (0.007 + 0.026 * Math.random() ** 5), weight: radius * (0.3 + Math.random() * 0.5),
+        vx: along[0] * pace + x * radius * 0.8 + (Math.random() - 0.5) * radius * 0.8,
+        vy: along[1] * pace + y * radius * 0.8 + (Math.random() - 0.5) * radius * 0.8,
+        size: radius * (0.007 + 0.026 * Math.random() ** 5), weight: radius * (1.2 + Math.random() * 1.6),
         age: 0, span: DROPLET_SECONDS * (0.35 + 0.65 * Math.random()),
       });
     }
@@ -503,7 +506,7 @@ export class Bubbles {
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(film.uniforms.view, this.width, this.height);
-    gl.uniform1f(film.uniforms.time, this.time);
+    gl.uniform1f(film.uniforms.time, this.time * 1.8);
     gl.uniform1f(film.uniforms.dark, dark);
     gl.uniform1f(film.uniforms.pixel, 1 / this.ratio);
     for (const bubble of this.bubbles) {

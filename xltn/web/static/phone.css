@@ -617,7 +617,11 @@ body.has-recorded .compact-feature-wrap {
   pointer-events: auto;
 }
 
-#feature-menu-btn #feature-menu-btn[aria-expanded="true"] .material-symbols-outlined {
+#feature-menu-btn .material-symbols-outlined {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#feature-menu-btn[aria-expanded="true"] .material-symbols-outlined {
   transform: rotate(90deg) scale(1.06);
 }
 

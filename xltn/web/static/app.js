@@ -4,12 +4,13 @@ import { Bubbles } from "./bubbles.js";
 import { Cards } from "./cards.js";
 import { setupTheme } from "./theme.js";
 
-// Khoảng cách riêng của từng bản, lấy từ thiết kế. Tốc độ bong bóng tính bằng px mỗi giây.
+// Khoảng cách riêng của từng bản, lấy từ thiết kế.
+// Tốc độ bong bóng tính bằng px mỗi giây, nhanh hơn thiết kế để không giống quay chậm.
 const LAYOUTS = {
   desktop: {
     sweep: true, slide: 44, barStep: 9, barHeights: [16, 90],
     speechBadge: "Giọng nói tiếng Việt",
-    bubbles: { edge: 16, speed: { start: 37, min: 25, max: 63, sway: 32 } },
+    bubbles: { edge: 16, speed: { start: 62, min: 42, max: 105, sway: 80 } },
     cards: {
       holdWires: true, plugReach: 54, plugSway: 0.06, throwSpeed: 26, hang: 16,
       topPlug: 47, topLift: 2, topCord: 18, sideGap: 7, sidePlug: 74, sideCord: 52,
@@ -20,7 +21,7 @@ const LAYOUTS = {
   phone: {
     sweep: false, slide: 32, barStep: 7.5, barHeights: [14, 70],
     speechBadge: "Giọng nói",
-    bubbles: { edge: 10, speed: { start: 27, min: 20, max: 47, sway: 25 } },
+    bubbles: { edge: 10, speed: { start: 42, min: 30, max: 72, sway: 52 } },
     cards: {
       holdWires: false, plugReach: 44, plugSway: 0.08, throwSpeed: 24, hang: 14,
       topPlug: 36, topLift: 3, topCord: 14, sideGap: 6, sidePlug: 46, sideCord: 30,
@@ -31,7 +32,7 @@ const LAYOUTS = {
 };
 const BARS = 48;
 // Rời trang chính sau khi bong bóng được bấm đã rách gần hết.
-const LEAVE_MS = 420;
+const LEAVE_MS = 260;
 
 const body = document.body;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

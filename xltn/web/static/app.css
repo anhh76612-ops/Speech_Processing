@@ -27,6 +27,68 @@
 body.has-recorded .liquid-bubble,
 body.is-recording-now .liquid-bubble { pointer-events: none; }
 
+/* Nút nghe bằng kính lỏng: thân trong mờ, viền ngũ sắc, vệt sáng trên và quầng sáng khúc xạ ở đáy. */
+#quick-play-btn {
+  --glass: linear-gradient(150deg, rgba(56, 189, 248, 0.72) 0%, rgba(0, 97, 148, 0.8) 55%, rgba(0, 67, 107, 0.88) 100%);
+  --rim: conic-gradient(from 210deg, rgba(255, 255, 255, 0.95), rgba(125, 211, 252, 0.55), rgba(196, 181, 253, 0.7), rgba(251, 207, 232, 0.6), rgba(255, 255, 255, 0.95), rgba(125, 211, 252, 0.35), rgba(255, 255, 255, 0.95));
+  --caustic: rgba(165, 243, 252, 0.75);
+  --glow: rgba(0, 97, 148, 0.46);
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    0 16px 32px -10px var(--glow),
+    0 5px 14px -4px rgba(0, 0, 0, 0.26),
+    inset 0 0 14px rgba(255, 255, 255, 0.22),
+    inset 0 -8px 16px -6px var(--caustic);
+}
+#quick-play-btn:hover {
+  box-shadow:
+    0 22px 42px -10px var(--glow),
+    0 8px 18px -4px rgba(0, 0, 0, 0.3),
+    inset 0 0 18px rgba(255, 255, 255, 0.34),
+    inset 0 -10px 20px -6px var(--caustic);
+}
+#quick-play-btn:active { transform: scale(0.95); }
+
+#quick-play-btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6%;
+  left: 17%;
+  width: 66%;
+  height: 40%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.04) 100%);
+  filter: blur(0.6px);
+}
+#quick-play-btn::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  padding: 1.75px;
+  border-radius: 50%;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.theme-dark #quick-play-btn {
+  --glass: linear-gradient(150deg, rgba(244, 114, 182, 0.62) 0%, rgba(168, 85, 247, 0.52) 52%, rgba(88, 28, 135, 0.7) 100%);
+  --rim: conic-gradient(from 210deg, rgba(255, 228, 246, 0.95), rgba(244, 114, 182, 0.6), rgba(192, 132, 252, 0.75), rgba(125, 211, 252, 0.5), rgba(255, 228, 246, 0.9), rgba(168, 85, 247, 0.35), rgba(255, 228, 246, 0.95));
+  --caustic: rgba(249, 168, 212, 0.7);
+  --glow: rgba(236, 72, 153, 0.5);
+}
+.theme-dark #quick-play-btn::before {
+  background: linear-gradient(180deg, rgba(255, 240, 250, 0.56) 0%, rgba(255, 240, 250, 0.03) 100%);
+}
+
 .quick-play-hero-btn[aria-busy="true"],
 #quick-tts-btn[aria-busy="true"] {
   opacity: 0.6;

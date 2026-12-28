@@ -730,7 +730,12 @@ body.has-recorded .compact-feature-wrap {
     inset 0 2px 8px rgba(255, 255, 255, 0.8);
 }
 
-.quick-play-hero-btn .theme-dark .quick-play-hero-btn {
+.quick-play-hero-btn .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 48;
+  filter: drop-shadow(0 2px 4px rgba(0, 36, 61, 0.28));
+}
+
+.theme-dark .quick-play-hero-btn {
   background:
     radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 52%),
     linear-gradient(145deg, #F472B6 0%, #C084FC 58%, #7E22CE 100%);
