@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -134,6 +136,23 @@ def classify(signal: np.ndarray, top: int = 5) -> dict:
     }
 
 
+def _process_file(job: tuple[Path, int, int]) -> list[tuple[np.ndarray, int, str]]:
+    path, label_idx, max_clips = job
+    try:
+        signal = audio.load(path, RATE)
+    except audio.UnreadableAudio:
+        return []
+    # Giới hạn tối đa 60 giây đầu để tránh giải mã các bản ghi hiện trường dài 5–10 phút.
+    signal = signal[:60 * RATE]
+    out: list[tuple[np.ndarray, int, str]] = []
+    for clip in extract_active_clips(signal, max_clips=max_clips):
+        try:
+            out.append((log_mel(clip), label_idx, str(path)))
+        except ValueError:
+            continue
+    return out
+
+
 def _load_dataset(root: Path, max_clips: int = 3,
                   max_species: int = 0, max_per_class: int = 0):
     """Hỗ trợ cả định dạng BirdCLEF (train_metadata.csv + train_audio/) và thư mục theo loài."""
@@ -164,19 +183,20 @@ def _load_dataset(root: Path, max_clips: int = 3,
 
     classes = sorted({label for _, label in items})
     class_to_idx = {c: i for i, c in enumerate(classes)}
+    jobs = [(path, class_to_idx[label], max_clips) for path, label in items]
+    workers = max(1, os.cpu_count() or 1)
+    print(f"Đang trích đặc trưng {len(jobs)} bản ghi ({len(classes)} loài) bằng {workers} luồng CPU...",
+          flush=True)
+
     mels, labels, groups = [], [], []
-    for path, label in items:
-        try:
-            signal = audio.load(path, RATE)
-        except audio.UnreadableAudio:
-            continue
-        for clip in extract_active_clips(signal, max_clips=max_clips):
-            try:
-                mels.append(log_mel(clip))
-            except ValueError:
-                continue
-            labels.append(class_to_idx[label])
-            groups.append(str(path))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for done, rows in enumerate(pool.map(_process_file, jobs, chunksize=8), 1):
+            for mel, label_idx, group in rows:
+                mels.append(mel)
+                labels.append(label_idx)
+                groups.append(group)
+            if done % 500 == 0 or done == len(jobs):
+                print(f"  Đã xử lý {done}/{len(jobs)} bản ghi ({len(mels)} đoạn 5s)", flush=True)
     return mels, np.array(labels, dtype=np.int64), np.array(groups), classes
 
 
@@ -230,23 +250,37 @@ def _augment(mel: np.ndarray, rng: np.random.Generator, noises: list[np.ndarray]
 
 
 def _fit_model(mels: list[np.ndarray], labels: np.ndarray, num_classes: int,
-               noises: list[np.ndarray]):
+               noises: list[np.ndarray], tag: str = ""):
     import torch
+    from torch import nn
     from torch.nn import functional as F
 
     torch.manual_seed(SETTINGS["seed"])
     rng = np.random.default_rng(SETTINGS["seed"])
     device = torch_device()
-    model = _build_net(num_classes).to(device)
-    batch_size = min(SETTINGS["batch"], max(4, len(mels)))
-    steps = max(1, SETTINGS["epochs"] * max(1, len(mels) // batch_size))
+    use_cuda = device.type == "cuda"
+    if use_cuda:
+        torch.backends.cudnn.benchmark = True
+
+    base_model = _build_net(num_classes).to(device)
+    gpu_count = torch.cuda.device_count() if use_cuda else 0
+    model = nn.DataParallel(base_model) if gpu_count > 1 else base_model
+
+    base_batch = SETTINGS["batch"] * (2 if use_cuda else 1) * max(1, gpu_count)
+    batch_size = min(base_batch, max(4, len(mels)))
+    epochs = SETTINGS["epochs"]
+    steps = max(1, epochs * max(1, len(mels) // batch_size))
     optimizer = torch.optim.AdamW(model.parameters(), weight_decay=SETTINGS["weight_decay"])
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, SETTINGS["learning_rate"], total_steps=steps)
+    scaler = torch.amp.GradScaler("cuda", enabled=use_cuda)
     targets = F.one_hot(torch.tensor(labels, device=device), num_classes).float()
 
-    for _ in range(SETTINGS["epochs"]):
+    print(f"Huấn luyện {tag}trên {device} ({gpu_count} GPU), batch={batch_size}, {epochs} epochs...",
+          flush=True)
+    for epoch in range(epochs):
         order = rng.permutation(len(mels))
+        total_loss, batches = 0.0, 0
         for start in range(0, len(mels) - batch_size + 1, batch_size):
             chosen = order[start:start + batch_size]
             x = torch.tensor(np.stack([_augment(mels[i], rng, noises) for i in chosen]),
@@ -257,12 +291,18 @@ def _fit_model(mels: list[np.ndarray], labels: np.ndarray, num_classes: int,
             # Đa nhãn: giữ xác suất cả hai loài khi trộn chồng lên nhau.
             x = mix * x + (1 - mix) * x[other]
             y = torch.maximum(y * mix, y[other] * (1 - mix))
-            loss = F.binary_cross_entropy_with_logits(model(x), y)
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
+            optimizer.zero_grad(set_to_none=True)
+            with torch.amp.autocast("cuda", enabled=use_cuda):
+                loss = F.binary_cross_entropy_with_logits(model(x), y)
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
             schedule.step()
-    return model.eval()
+            total_loss += float(loss.item())
+            batches += 1
+        if (epoch + 1) % 10 == 0 or epoch == epochs - 1:
+            print(f"  Epoch {epoch + 1}/{epochs} - loss={total_loss / max(1, batches):.4f}", flush=True)
+    return base_model.eval()
 
 
 def train(dataset: Path, noise_dir: Path | None = None,
@@ -289,18 +329,18 @@ def train(dataset: Path, noise_dir: Path | None = None,
     if len(np.unique(groups)) >= 5:
         splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=SETTINGS["seed"])
         tr, va = next(splitter.split(mels, labels, groups))
-        net = _fit_model([mels[i] for i in tr], labels[tr], len(classes), noises)
+        net = _fit_model([mels[i] for i in tr], labels[tr], len(classes), noises, tag="(val) ")
         device = next(net.parameters()).device
         with torch.no_grad():
             x_va = torch.tensor(np.stack([_fit_window(mels[i]) for i in va]))[:, None]
-            logits = torch.cat([net(part.to(device)).cpu() for part in x_va.split(64)]).numpy()
+            logits = torch.cat([net(part.to(device)).cpu() for part in x_va.split(128)]).numpy()
         preds = logits.argmax(axis=1)
         val_metrics = {
             "val_accuracy": round(float((preds == labels[va]).mean()), 4),
             "val_macro_f1": round(float(f1_score(labels[va], preds, average="macro")), 4),
         }
 
-    final = _fit_model(mels, labels, len(classes), noises).cpu()
+    final = _fit_model(mels, labels, len(classes), noises, tag="(final) ").cpu()
     MODEL.mkdir(parents=True, exist_ok=True)
     example = torch.zeros(1, 1, SETTINGS["mel_filters"], CLIP_FRAMES)
     torch.onnx.export(final, example, str(MODEL / "model.onnx"),
