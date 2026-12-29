@@ -62,3 +62,39 @@ def test_live_does_not_decode_again_during_silence(monkeypatch):
     assert live.update(np.ones(16000)) == "xin chào"
     assert live.update(np.zeros(4800)) == "xin chào"
     assert len(calls) == 1
+
+
+def test_live_ignores_ambient_noise_and_clicks_before_speech(monkeypatch):
+    calls = []
+    monkeypatch.setattr(speech, "_decode", lambda signal, live: (calls.append(len(signal)) or "đây", []))
+    rng = np.random.default_rng(0)
+    live = speech.LiveTranscript()
+
+    # Tạp âm nền nhẹ (vượt min_peak=0.005 cũ nhưng dưới ngưỡng tiếng nói) không được kích hoạt giải mã.
+    ambient = (0.006 * rng.standard_normal(8000)).astype(np.float32)
+    assert live.update(ambient) == ""
+
+    # Tiếng click chuột/bấm micro ngắn 1 khung (< 40 ms) cũng không được kích hoạt giải mã.
+    click = np.zeros(8000, dtype=np.float32)
+    click[1000:1150] = 0.2
+    assert live.update(click) == ""
+    assert live.update(ambient, final=True) == ""
+    assert calls == []
+
+
+def test_live_adapts_to_outside_noise_floor(monkeypatch):
+    calls = []
+    monkeypatch.setattr(speech, "_decode", lambda signal, live: (calls.append(len(signal)) or "xin chào", []))
+    rng = np.random.default_rng(1)
+    live = speech.LiveTranscript()
+
+    # Nền nhiễu phòng khoảng 0.02 RMS đẩy ngưỡng thích ứng lên ~0.05 RMS.
+    room = (0.02 * rng.standard_normal(8000)).astype(np.float32)
+    assert live.update(room) == ""
+    # Tiếng nói/ồn xa bên ngoài khoảng 0.035 RMS vẫn bị chặn.
+    distant = (0.035 * rng.standard_normal(8000)).astype(np.float32)
+    assert live.update(distant) == ""
+    assert calls == []
+    # Giọng nói gần micro (0.2 RMS) vượt xa nền nhiễu vẫn nhận bình thường.
+    assert live.update(np.full(8000, 0.2, dtype=np.float32)) == "xin chào"
+    assert len(calls) == 1

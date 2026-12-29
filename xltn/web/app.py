@@ -26,7 +26,7 @@ from ..asr.features import RATE as ASR_RATE
 from ..asr.recognize import Recognizer
 from ..config import CONFIG, RESULTS
 from ..pretrained import FOLDER, MODELS, ModelUnavailable
-from ..sound import classify as sound
+from ..sound import birds, classify as sound, respiratory
 from ..sound.labels import GROUPS
 from ..tts import lpc, natural
 from ..tts.synthesize import synthesize
@@ -249,5 +249,32 @@ def classify(file: UploadFile) -> dict:
     except ValueError as error:
         raise HTTPException(422, str(error))
     animal = round((100 - voice) * result.pop("animal"))
+    suggestions = []
+    top_candidates = set(result.get("candidates", []))
+    if top_candidates & {"ho", "hơi thở", "hắt hơi", "ngáy"}:
+        suggestions.append("respiratory")
+    if top_candidates & {"chim hót", "quạ"}:
+        suggestions.append("bird")
     return result | {"speech": spoken,
+                     "suggestions": suggestions,
                      "shares": {"voice": voice, "noise": 100 - voice - animal, "animal": animal}}
+
+
+@app.post("/api/classify/respiratory")
+def classify_respiratory(file: UploadFile) -> dict:
+    """Sàng lọc dấu hiệu bất thường hô hấp ở 16 kHz (độc lập với bộ phân loại ESC-50)."""
+    signal = read_audio(file, respiratory.RATE)
+    try:
+        return respiratory.classify(signal)
+    except ValueError as error:
+        raise HTTPException(422, str(error))
+
+
+@app.post("/api/classify/bird")
+def classify_bird(file: UploadFile) -> dict:
+    """Phân loại loài chim ở 32 kHz (giữ nguyên phổ tần số cao đến 16 kHz)."""
+    signal = read_audio(file, birds.RATE)
+    try:
+        return birds.classify(signal)
+    except ValueError as error:
+        raise HTTPException(422, str(error))

@@ -62,23 +62,60 @@ def warm_live() -> None:
         _model(True)
 
 
+def _frame_rms(signal: np.ndarray) -> np.ndarray:
+    frame = RATE // 50  # 20 ms
+    count = len(signal) // frame
+    if count == 0:
+        return np.array([float(np.sqrt(np.mean(signal ** 2)))]) if len(signal) else np.empty(0)
+    frames = signal[:count * frame].reshape(count, frame)
+    return np.sqrt((frames ** 2).mean(axis=1))
+
+
+def _has_speech(signal: np.ndarray, noise_floor: float | None = None) -> bool:
+    """Kiểm tra đoạn âm thanh có giọng nói gần micro hay chỉ là tạp âm/tiếng ồn bên ngoài."""
+    if not len(signal):
+        return False
+    web = CONFIG["web"]
+    min_peak = float(web.get("live_min_peak", 0.05))
+    min_rms = float(web.get("live_min_rms", 0.025))
+    snr_ratio = float(web.get("live_snr_ratio", 2.5))
+    threshold = max(min_rms, (noise_floor or 0.0) * snr_ratio)
+    if float(np.max(np.abs(signal))) < max(min_peak, threshold * 1.5):
+        return False
+    rms = _frame_rms(signal)
+    if len(rms) < 3:
+        return bool((rms >= threshold).all())
+    active = rms >= threshold
+    # Cần ít nhất 3 khung 20 ms liên tiếp (60 ms) để bỏ qua xung nhiễu và tiếng ồn ngắn bên ngoài.
+    return bool((active[:-2] & active[1:-1] & active[2:]).any())
+
+
 class LiveTranscript:
     def __init__(self) -> None:
         self.pending = np.empty(0, dtype=np.float32)
         self.committed = self.text = ""
+        self.noise_floor: float | None = None
+
+    def _update_noise_floor(self, samples: np.ndarray) -> None:
+        rms = _frame_rms(samples)
+        if not len(rms):
+            return
+        level = min(float(np.median(rms)), 0.06)
+        self.noise_floor = level if self.noise_floor is None else 0.85 * self.noise_floor + 0.15 * level
 
     def update(self, samples: np.ndarray, final: bool = False) -> str:
-        quiet = CONFIG["web"]["min_peak"]
-        silent = np.max(np.abs(samples), initial=0) < quiet
-        if silent and not len(self.pending):
-            return self.text
-        self.pending = np.concatenate((self.pending, samples))
-        frame = RATE // 50
-        if silent and self.text != self.committed:
-            if np.max(np.abs(self.pending[-RATE // 4:])) < quiet:
+        silent = not _has_speech(samples, self.noise_floor)
+        if silent:
+            self._update_noise_floor(samples)
+            if not len(self.pending):
+                return self.text
+            self.pending = np.concatenate((self.pending, samples))
+            if not _has_speech(self.pending[-RATE // 4:], self.noise_floor):
                 self.committed = self.text
                 self.pending = self.pending[:0]
             return self.text
+        self.pending = np.concatenate((self.pending, samples))
+        frame = RATE // 50
         limit = (4 if final else 3) * RATE
         while len(self.pending) >= limit:
             # Khi nói liên tục, tách ở khoảng 60 ms nhỏ tiếng nhất gần cuối.
@@ -91,7 +128,7 @@ class LiveTranscript:
         return self.text
 
     def _read(self, signal: np.ndarray) -> str:
-        if np.max(np.abs(signal), initial=0) < CONFIG["web"]["min_peak"]:
+        if not _has_speech(signal, self.noise_floor):
             return self.committed
         with _live_lock:
             text, _ = _decode(signal, live=True)

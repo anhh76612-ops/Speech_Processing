@@ -934,7 +934,7 @@ function mount(name) {
       view.show();
     }
     await waveform;
-    await analyze(recording, Boolean(text));
+    await analyze(recording, Boolean(text || recording.original));
   }
 
   on(mic, "click", async () => {

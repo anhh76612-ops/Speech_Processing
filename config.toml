@@ -84,6 +84,45 @@ weight_decay = 0.01
 mixup = 0.3
 seed = 0
 
+[sound.respiratory]
+rate = 16000
+fft = 1024
+hop = 256
+mel_filters = 64
+low_hz = 100
+high_hz = 4000
+clip_seconds = 4.0       # cửa sổ phân tích 1 chu kỳ thở / cơn ho
+hop_seconds = 2.0        # bước trượt cửa sổ trên bản ghi dài
+sure_above = 0.5
+channels = [24, 48, 96, 160]
+dropout = 0.3
+epochs = 50
+batch = 32
+learning_rate = 0.002
+weight_decay = 0.01
+mixup = 0.2
+seed = 0
+
+[sound.birds]
+rate = 32000             # giữ phổ tần số cao đến 16 kHz của tiếng chim hót
+fft = 1024
+hop = 320
+mel_filters = 128
+low_hz = 500             # cắt gió và tiếng ồn giao thông tần số thấp
+high_hz = 15000
+clip_seconds = 5.0
+hop_seconds = 2.5
+threshold = 0.35         # ngưỡng xác suất đa nhãn để báo có loài chim
+energy_band_hz = [1000, 10000]  # dải lọc đoạn có tiếng chim khi cắt bản ghi dài
+channels = [24, 48, 96, 160]
+dropout = 0.3
+epochs = 40
+batch = 32
+learning_rate = 0.002
+weight_decay = 0.01
+mixup = 0.3
+seed = 0
+
 # Nhóm và tên hiển thị của từng lớp ESC-50. Lớp không liệt kê vẫn được học,
 # và khi gặp thì báo là "âm thanh khác" thay vì ép vào một lớp ở đây.
 [sound.groups."động vật"]
@@ -176,5 +215,8 @@ max_seconds = 120        # độ dài tối đa của tệp gửi lên
 record_seconds = 60
 max_characters = 1000
 min_peak = 0.005         # dưới mức này coi như bản ghi im lặng
+live_min_peak = 0.05     # ngưỡng biên độ tối thiểu cho giọng nói gần micro
+live_min_rms = 0.025     # ngưỡng năng lượng RMS khung 20 ms cho nhận dạng trực tiếp
+live_snr_ratio = 2.5     # giọng nói phải lớn hơn nền nhiễu phòng ít nhất từng này lần (~8 dB)
 min_noise_seconds = 0.5  # phần không có lời phải dài chừng này mới xét riêng xem là tiếng gì
 ratio_range = [0.5, 2.0] # khoảng cho phép của tốc độ và cao độ

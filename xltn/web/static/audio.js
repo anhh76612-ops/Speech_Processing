@@ -65,7 +65,7 @@ export async function record({ clean, onText }) {
     await context.audioWorklet.addModule(worklet);
     const node = new AudioWorkletNode(context, "tap");
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { noiseSuppression: clean, echoCancellation: false, autoGainControl: clean } });
+      audio: { noiseSuppression: clean, echoCancellation: clean, autoGainControl: false } });
     live = streamSpeech(context.sampleRate, onText);
     node.port.onmessage = ({ data }) => {
       chunks.push(data);
@@ -111,14 +111,27 @@ function streamSpeech(rate, onText) {
   source.addEventListener("partial", ({ data }) => onText(JSON.parse(data)));
   source.addEventListener("final", ({ data }) => close(JSON.parse(data)));
 
-  // Một POST mỗi lần để giữ đúng thứ tự ngay cả khi mạng chậm.
+  // Một POST mỗi lần để giữ đúng thứ tự ngay cả khi mạng chậm, mỗi gói tối đa 1 giây.
   async function send() {
     if (!key || sending || controller.signal.aborted || (!stopped && count < rate / 5)) return;
     sending = true;
-    const pcm = encodeWav(pending, rate).slice(44);
-    pending = [];
-    count = 0;
-    const final = stopped;
+    const batch = [];
+    let taken = 0;
+    while (pending.length && taken < rate) {
+      const chunk = pending[0];
+      const room = rate - taken;
+      if (chunk.length <= room) {
+        batch.push(pending.shift());
+        taken += chunk.length;
+      } else {
+        batch.push(chunk.subarray(0, room));
+        pending[0] = chunk.subarray(room);
+        taken += room;
+      }
+    }
+    count -= taken;
+    const pcm = encodeWav(batch, rate).slice(44);
+    const final = stopped && count === 0;
     try {
       const response = await fetch(`${url}?rate=${rate}&final=${final}`, {
         method: "POST", headers: { "X-Recording": key }, body: pcm, signal: controller.signal,
@@ -141,7 +154,7 @@ function streamSpeech(rate, onText) {
     finish() {
       stopped = true;
       if (!controller.signal.aborted) {
-        timer = setTimeout(() => close(), 3000);
+        timer = setTimeout(() => close(), 8000);
         send();
       }
       return result;
