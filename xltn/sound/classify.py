@@ -16,6 +16,7 @@ from sklearn.svm import SVC
 
 from .. import audio
 from ..config import MODELS
+from ..runtime import onnx_session
 from .features import CLIP_FRAMES, RATE, SETTINGS, extract, fit_length, log_mel
 from .labels import ANIMALS, GROUP_OF, GROUPS, NAMES, OTHER
 
@@ -45,12 +46,10 @@ def combine(svm: np.ndarray, cnn: np.ndarray, cnn_weight: float) -> np.ndarray:
 @lru_cache(maxsize=1)
 def _load():
     """Học lại SVM từ đặc trưng đã lưu thay vì dùng pickle, nên chạy với mọi bản scikit-learn."""
-    import onnxruntime
     settings = json.loads((MODEL / "settings.json").read_text())
     with np.load(MODEL / "features.npz", allow_pickle=False) as data:
         svm = svm_pipeline(**settings["svm"]).fit(data["X"], data["y"])
-    network = onnxruntime.InferenceSession(str(MODEL / "cnn.onnx"),
-                                           providers=["CPUExecutionProvider"])
+    network = onnx_session(MODEL / "cnn.onnx")
     return settings, svm, network
 
 

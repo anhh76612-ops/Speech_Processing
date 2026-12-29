@@ -1,5 +1,5 @@
 // Giao diện chính: dựng khuôn hợp với màn hình rồi nối thiết kế với API.
-import { describe, record } from "./audio.js";
+import { connectPitch, describe, record } from "./audio.js";
 import { Bubbles } from "./bubbles.js";
 import { Cards } from "./cards.js";
 import { Guide } from "./guide.js";
@@ -56,11 +56,14 @@ const state = {
   draft: null,  // văn bản đang nhập, chưa thành bản ghi; nằm ở chỗ thẻ dấu cộng, tức index ngoài danh sách
   voice: null, pitch: 1, speed: 1,
   connected: { asr: false, sound: false, tts: false },
-  recorder: null,  // { stop, startedAt } khi đang ghi
+  recorder: null,
 };
 const player = new Audio();
+player.preservesPitch = true;
 let playing = null;  // { recording, kind: "record" | "speech" } của tệp đang nạp trong player
+let pitchReady, setPitch, pitchNoticeShown = false;
 let view = null;
+let askingForMic = false;
 
 const current = () => state.recordings[state.index] ?? state.draft;
 const kindOf = ({ source }) => (source === "text" ? "spoken" : "recorded");
@@ -87,10 +90,10 @@ async function request(url, init) {
   throw new Error(typeof detail === "string" ? detail : "Yêu cầu không hợp lệ");
 }
 
-function upload(url, blob) {
+function upload(url, blob, signal) {
   const form = new FormData();
   form.append("file", blob, "audio.wav");
-  return request(url, { method: "POST", body: form });
+  return request(url, { method: "POST", body: form, signal });
 }
 
 // ---- Bản ghi ----
@@ -121,14 +124,14 @@ const soundOnly = (recording) => (recording.sound && !recording.sound.speech ? r
 /** Tên tiếng động để hiện ra: nói "có thể" khi bộ phân loại không chắc. */
 const soundName = ({ key, label, sure }) => (!key ? capital(label) : sure ? `Tiếng ${label}` : `Có thể là tiếng ${label}`);
 
-/** Nhận dạng và phân loại cùng lúc. Đợi cả hai mới hiện chữ, vì bộ nhận dạng chép cả tiếng động thành chữ. */
-async function analyze(recording) {
+/** Khi SSE đã chốt chữ, chỉ cần chạy HMM và phân loại ở nền. */
+async function analyze(recording, live = false) {
   recording.busy = true;
   view.show();
   const errors = new Set();
   let recognized = null;
   await Promise.all([
-    upload("/api/recognize", recording.audio).then((r) => r.json()).then((result) => {
+    upload(live ? "/api/recognize?hmm_only=true" : "/api/recognize", recording.audio).then((r) => r.json()).then((result) => {
       recognized = result;
     }).catch((error) => errors.add(error.message)),
     upload("/api/classify", recording.audio).then((r) => r.json()).then((result) => {
@@ -136,45 +139,67 @@ async function analyze(recording) {
       view.show();
     }).catch((error) => errors.add(error.message)),
   ]);
-  if (recognized && !soundOnly(recording)) {
-    recording.recognized = recognized;
-    if (recognized.neural) recording.original = capital(recognized.neural);
-    if (!recording.transcript) recording.transcript = recording.original;
+  if (!soundOnly(recording)) {
+    if (recognized) recording.recognized = recognized;
+    if (!live) {
+      const text = recognized?.neural || recording.preview;
+      if (text) recording.original = capital(text);
+      if (!recording.userEdited) recording.transcript = recording.original;
+    }
+  } else if (!recording.userEdited) {
+    recording.original = recording.transcript = "";
   }
+  delete recording.preview;
   recording.busy = false;
   recording.failed = errors.size > 0;
   view.show();
   if (errors.size) notify([...errors].join(". "));
 }
 
-async function openAudio(blob, source, name) {
-  const recording = addRecording(makeRecording({ name, source }));
+async function processAudio(recording, blob) {
   await setAudio(recording, blob);
   await analyze(recording);
 }
 
 // ---- Nghe ----
 
-const synthesized = (text) => request("/api/synthesize", {
+const synthesized = (text, { pitch = 1, speed = 1 } = {}) => request("/api/synthesize", {
   method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ text, voice: state.voice ?? undefined, pitch: state.pitch, speed: state.speed }),
+  body: JSON.stringify({ text, voice: state.voice ?? undefined, pitch, speed }),
 }).then((response) => response.blob());
 
-/** Tệp nghe được của bản ghi: giữ nguyên, hoặc đã đổi giọng khi thẻ Đổi giọng đang cắm. */
 async function audioOf(recording) {
-  const { pitch, speed } = state;
-  if (recording.source === "text") {
-    const text = recording.original, key = JSON.stringify([text, state.voice, pitch, speed]);
-    if (recording.key !== key) {
-      await setAudio(recording, await synthesized(text));
-      recording.key = key;
-      view.show();
-    }
-    return recording.audio;
+  const voice = state.voice;
+  if (recording.source === "text" && recording.renderedVoice !== voice) {
+    await setAudio(recording, await synthesized(recording.original));
+    recording.renderedVoice = voice;
+    view.show();
   }
-  if (!state.connected.tts || (pitch === 1 && speed === 1)) return recording.audio;
+  return recording.audio;
+}
+
+async function vocoded(recording, pitch, speed) {
   return recording.voiced[`${pitch} ${speed}`] ??=
     await (await upload(`/api/vocode?pitch=${pitch}&speed=${speed}`, recording.audio)).blob();
+}
+
+async function downloadAudio(recording) {
+  const { pitch, speed } = state;
+  if (pitch === 1 && speed === 1) return audioOf(recording);
+  if (recording.source === "text") return synthesized(recording.original, { pitch, speed });
+  return state.connected.tts ? vocoded(recording, pitch, speed) : recording.audio;
+}
+
+function updatePlayback() {
+  if (!playing) return;
+  const enabled = playing.kind === "speech" || playing.recording.source === "text" || state.connected.tts;
+  player.playbackRate = enabled ? state.speed : 1;
+  const pitch = enabled ? state.pitch : 1;
+  setPitch?.(pitch);
+  if (pitch !== 1 && setPitch === null && !pitchNoticeShown) {
+    pitchNoticeShown = true;
+    notify("Chỉnh cao độ khi phát cần trình duyệt hỗ trợ AudioWorklet trên localhost hoặc HTTPS.");
+  }
 }
 
 function load(blob, target) {
@@ -186,13 +211,23 @@ function load(blob, target) {
 async function busy(button, work) {
   if (button.getAttribute("aria-busy") === "true") return;
   button.setAttribute("aria-busy", "true");
+  pitchReady ??= connectPitch(player).then((changePitch) => { setPitch = changePitch; }).catch(() => { setPitch = null; });
   try { await work(); }
   catch (error) { notify(error.message); }
   finally { button.removeAttribute("aria-busy"); view.showPlayer(); }
 }
 
+async function play() {
+  await pitchReady;
+  if (playing?.recording !== current()) return;
+  updatePlayback();
+  await player.play();
+}
+
 async function playRecording() {
-  const recording = current(), blob = await audioOf(recording);
+  const recording = current();
+  const blob = recording.source === "upload" && !recording.levels && state.connected.tts
+    ? await vocoded(recording, 1, 1) : await audioOf(recording);
   if (current() !== recording) return;
   if (playing?.blob !== blob || playing.kind !== "record") {
     load(blob, { recording, kind: "record" });
@@ -203,15 +238,17 @@ async function playRecording() {
   }
   const from = recording.progress >= 0.995 ? 0 : recording.progress;
   if (Number.isFinite(player.duration)) player.currentTime = from * player.duration;
-  await player.play();
+  await play();
 }
 
 async function readAloud() {
   const recording = current(), text = recording.transcript.trim();
   if (recording.source === "text" && !edited(recording)) { await playRecording(); return; }
   if (!text) throw new Error("Chưa có văn bản để đọc.");
-  load(await synthesized(text), { recording, kind: "speech" });
-  await player.play();
+  const blob = await synthesized(text);
+  if (current() !== recording) return;
+  load(blob, { recording, kind: "speech" });
+  await play();
 }
 
 function stopPlaying() {
@@ -282,23 +319,19 @@ function mount(name) {
   cards = new Cards(root, {
     size: layout.cards, connected: state.connected, signal,
     central: () => (card.hidden ? addCard : card), sliding: () => sliding !== null,
-    onConnect: (key) => { if (key === "tts") changeVoice(); },
+    onConnect: (key) => { if (key === "tts") updatePlayback(); },
   });
   const plugIn = (only) => Object.keys(state.connected).forEach((key) => cards.connect(key, key === only));
-
-  // Đang nghe mà đổi giọng thì nghe tiếp từ chỗ đó bằng giọng mới.
-  function changeVoice() {
-    if (playing?.kind === "record" && !player.paused) busy(playButton, playRecording);
-  }
 
   for (const [key, id] of [["pitch", "#pitch"], ["speed", "#speed"]]) {
     const slider = $(`${id}-slider`), value = $(`${id}-val`);
     const show = () => { value.textContent = `${state[key].toFixed(2)}x`; };
     slider.value = state[key];
     show();
-    on(slider, "input", () => { state[key] = Number(slider.value); show(); });
-    on(slider, "change", () => {
-      if (state.connected.tts) changeVoice();
+    on(slider, "input", () => {
+      state[key] = Number(slider.value);
+      show();
+      if (state.connected.tts) updatePlayback();
       else cards.connect("tts", true);
     });
   }
@@ -308,7 +341,7 @@ function mount(name) {
     if (!names.length) return;
     state.voice = names[(names.indexOf(state.voice) + 1) % names.length];
     showOptions();
-    if (current()?.source === "text") changeVoice();
+    if (current()?.source === "text" && playing?.kind === "record" && !player.paused) busy(playButton, playRecording);
   });
 
   function showOptions() {
@@ -361,11 +394,12 @@ function mount(name) {
     showCards(recording);
     showList();
     if (!recording) return;
-    if (recording !== state.draft) $("#summary-badge-text").textContent = badge(recording);
+    const listening = state.recorder?.recording === recording;
+    if (recording !== state.draft) $("#summary-badge-text").textContent = listening ? "Đang ghi âm…" : badge(recording);
     $("#summary-duration").textContent = clock(Math.round(recording.duration));
     $("#record-counter").textContent = `${state.index + 1} / ${state.recordings.length}`;
-    if (editor.value !== recording.transcript) editor.value = recording.transcript;
-    editor.placeholder = placeholder(recording);
+    showTranscript(recording);
+    editor.placeholder = listening ? "Hãy nói, chữ sẽ hiện ở đây…" : placeholder(recording);
     restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
     showSound(recording);
     const [low, high] = layout.barHeights;
@@ -374,10 +408,21 @@ function mount(name) {
     showPlayer();
   }
 
+  function showTranscript(recording) {
+    const previewing = recording.preview !== undefined;
+    card.classList.toggle("is-transcribing", previewing);
+    editor.readOnly = previewing;
+    const text = recording.preview ?? recording.transcript;
+    if (editor.value !== text) {
+      editor.value = text;
+      if (previewing) editor.scrollTop = editor.scrollHeight;
+    }
+  }
+
   /** Không có lời nói thì ô văn bản hiện hình của tiếng động. Bấm vào ô vẫn gõ chữ được. */
   function showSound(recording) {
     const sound = soundOnly(recording), panel = $("#sound-view");
-    panel.hidden = !sound || Boolean(recording.transcript);
+    panel.hidden = !sound || Boolean(recording.preview ?? recording.transcript);
     $("#transcript-view").classList.toggle("has-sound", !panel.hidden);
     if (panel.hidden) return;
     const image = $("#sound-picture");
@@ -445,6 +490,7 @@ function mount(name) {
     const recording = current();
     if (!recording) return;
     recording.transcript = editor.value;
+    recording.userEdited = true;
     restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
     showSound(recording);
     clearTimeout(emptied);
@@ -745,7 +791,7 @@ function mount(name) {
   const share = {
     link: async () => { await navigator.clipboard.writeText(location.href); return "Đã sao chép liên kết"; },
     copy: async () => { await navigator.clipboard.writeText(words()); return "Đã sao chép nội dung"; },
-    audio: async () => { save(await audioOf(current()), `${fileName(current())}.wav`); return "Đã tải tệp .wav"; },
+    audio: async () => { save(await downloadAudio(current()), `${fileName(current())}.wav`); return "Đã tải tệp .wav"; },
     text: async () => {
       save(new Blob([words()], { type: "text/plain;charset=utf-8" }), `${fileName(current())}.txt`);
       return "Đã tải tệp .txt";
@@ -824,63 +870,146 @@ function mount(name) {
     clearInterval(ticking);
     timer.textContent = "00:00";
     if (!active) return;
+    setMode("text");
     const tick = () => {
-      const seconds = (performance.now() - state.recorder.startedAt) / 1000;
-      timer.textContent = clock(seconds);
+      const { recording, startedAt } = state.recorder;
+      const seconds = (performance.now() - startedAt) / 1000;
+      recording.duration = Math.floor(seconds);
+      $("#summary-duration").textContent = timer.textContent = clock(seconds);
       if (seconds >= options.record_seconds) stopRecording();
     };
-    tick();
     ticking = setInterval(tick, 200);
+    tick();
   }
 
   async function startRecording() {
     closePopovers();
     stopPlaying();
     if (!navigator.mediaDevices) { notify("Trình duyệt chỉ cho dùng micro ở localhost hoặc https."); return; }
+    const recording = makeRecording({ source: "mic", preview: "" });
+    function onText(text) {
+      if (!text || recording.userEdited) return;
+      const value = capital(text);
+      if (recording.preview === undefined) {
+        recording.original = recording.transcript = value;
+      } else {
+        recording.preview = value;
+      }
+      if (current() === recording) view.showTranscript(recording);
+    }
+    let capture;
     try {
       // Thẻ Phân loại âm thanh đang cắm thì giữ nguyên tạp âm để phân loại.
-      const stop = await record({ clean: !state.connected.sound });
-      state.recorder = { stop, startedAt: performance.now() };
+      capture = await record({ clean: !state.connected.sound, onText });
     } catch {
       notify("Không dùng được micro. Hãy cấp quyền micro cho trang, hoặc tải tệp lên.");
       return;
     }
+    sliding?.cancel();
+    sliding = null;
+    addRecording(recording);
+    state.recorder = { ...capture, recording, startedAt: performance.now() };
     if (!body.classList.contains("has-recorded")) bubbles.popAll();
     view.showRecording();
+    view.show();
   }
 
-  function stopRecording() {
-    const { stop } = state.recorder;
+  async function stopRecording() {
+    const { stop, recording } = state.recorder;
     state.recorder = null;
-    openAudio(stop(), "mic");
+    const { final, blob } = stop();
+    recording.busy = true;
+    if (recording.preview) {
+      recording.original = recording.transcript = recording.preview;
+      delete recording.preview;
+    }
+    const waveform = setAudio(recording, blob);
     view.showRecording();
     view.openRecordings();
+    const text = await final;
+    if (text) {
+      recording.original = capital(text);
+      if (!recording.userEdited) recording.transcript = recording.original;
+      delete recording.preview;
+      view.show();
+    }
+    await waveform;
+    await analyze(recording, Boolean(text));
   }
 
-  let asking = false;
   on(mic, "click", async () => {
-    if (asking) return;
+    if (askingForMic) return;
     if (state.recorder) { stopRecording(); return; }
-    asking = true;
-    await startRecording();
-    asking = false;
+    askingForMic = true;
+    try { await startRecording(); }
+    finally { askingForMic = false; }
   });
+
+  const recordingLocked = () => Boolean(state.recorder) || askingForMic;
+
+  function openFile(file) {
+    if (!file) return;
+    if (recordingLocked()) { notify("Hãy dừng ghi âm trước khi tải tệp."); return; }
+    closePopovers();
+    stopPlaying();
+    sliding?.cancel();
+    sliding = null;
+    if (!body.classList.contains("has-recorded")) bubbles.popAll();
+    processAudio(addRecording(makeRecording({ source: "upload", name: file.name })), file);
+    openRecordings();
+  }
 
   const input = $("#audio-file-input");
   on($("#upload-audio-btn"), "click", () => input.click());
   on(input, "change", () => {
     const [file] = input.files;
     input.value = "";
-    if (!file) return;
-    closePopovers();
-    stopPlaying();
-    if (!body.classList.contains("has-recorded")) bubbles.popAll();
-    openAudio(file, "upload", file.name);
-    openRecordings();
+    openFile(file);
   });
 
-  signal.addEventListener("abort", () => { clearInterval(ticking); clearTimeout(emptied); settle?.(); stopPlaying(); });
-  view = { show, showPlayer, showProgress, showOptions, showRecording, openRecordings, unmount: () => controller.abort() };
+  const dropHint = document.querySelector("#file-drop-hint");
+  const isFileDrag = (event) => event.dataTransfer?.types.includes("Files");
+  let dragDepth = 0;
+  function clearFileDrag() {
+    dragDepth = 0;
+    dropHint.hidden = true;
+  }
+
+  on(window, "dragenter", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    dragDepth++;
+    dropHint.hidden = recordingLocked();
+  });
+  on(window, "dragover", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    dropHint.hidden = recordingLocked();
+    event.dataTransfer.dropEffect = dropHint.hidden ? "none" : "copy";
+  });
+  on(window, "dragleave", (event) => {
+    if (!isFileDrag(event)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) dropHint.hidden = true;
+  });
+  on(window, "drop", (event) => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    clearFileDrag();
+    const files = event.dataTransfer.files;
+    if (files.length > 1) { notify("Hãy thả từng tệp âm thanh một."); return; }
+    openFile(files[0]);
+  });
+  on(window, "blur", clearFileDrag);
+
+  signal.addEventListener("abort", () => {
+    clearFileDrag();
+    clearInterval(ticking);
+    clearTimeout(emptied);
+    settle?.();
+    stopPlaying();
+  });
+  view = { show, showTranscript, showPlayer, showProgress, showOptions, showRecording, openRecordings, unmount: () => controller.abort() };
   setMode(state.mode);
   showOptions();
   show();

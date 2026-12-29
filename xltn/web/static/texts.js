@@ -4,7 +4,7 @@
 export const TIPS = {
   "#theme-toggle-btn": "Đổi nền sáng / tối",
   "#mic-button": "Bấm để ghi âm, bấm lần nữa để dừng",
-  "#upload-audio-btn": "Chọn tệp âm thanh có sẵn trên máy",
+  "#upload-audio-btn": "Chọn tệp âm thanh hoặc kéo thả vào màn hình",
   "#open-records-btn": "Mở lại trang bản ghi",
   "#back-home-btn": "Về trang chính",
   "#feature-menu-btn": "Bấm cho bong bóng nổ để mở danh sách chức năng",
@@ -41,7 +41,7 @@ export const TIPS = {
 export const CARDS = {
   asr: ["Nhận dạng tiếng nói", "Biến lời nói trong bản ghi thành chữ. Thẻ còn cho biết mô hình HMM tự huấn luyện nghe ra gì, và câu đó có khớp một trong 15 khẩu lệnh không."],
   sound: ["Phân loại âm thanh", "Cho biết bản ghi có bao nhiêu phần là giọng nói, nhiễu nền và tiếng động vật. Cắm thẻ này trước khi ghi thì micro giữ nguyên tạp âm để phân loại."],
-  tts: ["Tổng hợp & Đổi giọng", "Kéo Cao độ và Tốc độ để đổi giọng của bản ghi, rồi bấm nút nghe. Nút có hai mũi tên đổi giọng đọc khi tạo tiếng từ văn bản."],
+  tts: ["Tổng hợp & Đổi giọng", "Kéo Cao độ và Tốc độ ngay khi đang nghe để đổi giọng. Nút có hai mũi tên đổi giọng đọc khi tạo tiếng từ văn bản."],
 };
 
 /** Hướng dẫn ở lần đầu mở trang bản ghi. */

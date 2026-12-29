@@ -21,6 +21,7 @@ from sklearn.model_selection import GridSearchCV, PredefinedSplit
 
 from .. import audio
 from ..config import CONFIG, ROOT
+from ..runtime import num_threads, torch_device
 from .classify import MODEL, combine, svm_pipeline, svm_scores
 from .features import RATE, extract, log_mel
 from .labels import GROUP_OF, NAMES, OTHER
@@ -67,12 +68,10 @@ def other_probability(probabilities: np.ndarray, classes: np.ndarray) -> np.ndar
     return probabilities[:, ~np.isin(classes, list(NAMES))].sum(1)
 
 
-def _run_cnn(train: list, labels: np.ndarray, test: list, classes: int) -> np.ndarray:
-    import torch
-
+def _run_cnn(train: list, labels: np.ndarray, test: list, classes: int,
+             threads: int | None = None) -> np.ndarray:
     from . import cnn
-    torch.set_num_threads(1)
-    return np.exp(cnn.predict(cnn.fit(train, labels, classes), test))
+    return np.exp(cnn.predict(cnn.fit(train, labels, classes, threads=threads), test))
 
 
 def cross_validate(X, mels, y, folds, classes) -> tuple[dict, dict]:
@@ -80,15 +79,27 @@ def cross_validate(X, mels, y, folds, classes) -> tuple[dict, dict]:
     svm = np.zeros((len(y), len(classes)))
     net = np.zeros_like(svm)
     parts = [folds == fold for fold in np.unique(folds)]
-    # Mỗi phần một tiến trình một luồng, nhanh hơn nhiều so với một tiến trình nhiều luồng.
-    with ProcessPoolExecutor(mp_context=get_context("spawn")) as pool:
-        nets = [pool.submit(_run_cnn, [m for m, t in zip(mels, test) if not t], index[~test],
-                            [m for m, t in zip(mels, test) if t], len(classes)) for test in parts]
-        for test, job in zip(parts, nets):
+    use_gpu = torch_device().type != "cpu"
+    if use_gpu:
+        # Trên GPU, chạy tuần tự từng phần để tận dụng toàn bộ GPU và tránh tràn VRAM.
+        for test in parts:
             svm[test] = svm_scores(fit_svm(X[~test], y[~test], folds[~test]).best_estimator_, X[test])
-            net[test] = job.result()
+            net[test] = _run_cnn([m for m, t in zip(mels, test) if not t], index[~test],
+                                 [m for m, t in zip(mels, test) if t], len(classes), threads=0)
             print("svm", (classes[svm[test].argmax(1)] == y[test]).mean(),
                   "cnn", (classes[net[test].argmax(1)] == y[test]).mean(), flush=True)
+    else:
+        # Trên CPU, mỗi phần một tiến trình, chia đều luồng CPU sẵn có.
+        per_worker = max(1, num_threads() // len(parts))
+        with ProcessPoolExecutor(mp_context=get_context("spawn")) as pool:
+            nets = [pool.submit(_run_cnn, [m for m, t in zip(mels, test) if not t], index[~test],
+                                [m for m, t in zip(mels, test) if t], len(classes), per_worker)
+                    for test in parts]
+            for test, job in zip(parts, nets):
+                svm[test] = svm_scores(fit_svm(X[~test], y[~test], folds[~test]).best_estimator_, X[test])
+                net[test] = job.result()
+                print("svm", (classes[svm[test].argmax(1)] == y[test]).mean(),
+                      "cnn", (classes[net[test].argmax(1)] == y[test]).mean(), flush=True)
 
     # Mỗi phần dùng trọng số và ngưỡng dò từ các phần khác.
     mixed, rejected = np.zeros_like(svm), np.zeros(len(y), bool)

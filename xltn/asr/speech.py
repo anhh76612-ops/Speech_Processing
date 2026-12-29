@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import threading
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -17,36 +18,84 @@ import sherpa_onnx
 from .. import audio
 from ..config import CONFIG
 from ..pretrained import path_of
+from ..runtime import create_sherpa
 
 RATE = 16000
 
 
-@lru_cache(maxsize=1)
-def _model() -> sherpa_onnx.OfflineRecognizer:
+@lru_cache(maxsize=2)
+def _model(live: bool) -> sherpa_onnx.OfflineRecognizer:
     folder = path_of("asr")
-    return sherpa_onnx.OfflineRecognizer.from_transducer(
+    return create_sherpa(lambda provider, threads: sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=str(folder / "encoder.int8.onnx"), decoder=str(folder / "decoder.onnx"),
         joiner=str(folder / "joiner.int8.onnx"), tokens=str(folder / "tokens.txt"),
-        num_threads=2)
+        num_threads=threads, provider=provider))
 
 
-def _decode(signal: np.ndarray) -> tuple[str, np.ndarray]:
+def _decode(signal: np.ndarray, live: bool = False) -> tuple[str, np.ndarray]:
     """(câu nghe được, thời điểm của từng mảnh từ tính bằng giây)."""
     if len(signal) < RATE // 5:
         return "", np.empty(0)
+    signal = audio.denoise(signal, RATE)
     # Câu ngắn nhận tốt hơn khi có khoảng lặng hai đầu.
-    signal = np.pad(signal, RATE // 2)
-    model = _model()
+    padding = RATE // 4 if live else RATE // 2
+    signal = np.pad(signal, padding)
+    model = _model(live)
     stream = model.create_stream()
     stream.accept_waveform(RATE, signal.astype(np.float32))
     model.decode_stream(stream)
     text = re.sub(r"\s+", " ", stream.result.text).strip().lower()
-    return text, np.array(stream.result.timestamps) - 0.5
+    return text, np.array(stream.result.timestamps) - padding / RATE
 
 
 def transcribe(signal: np.ndarray) -> str:
     """`signal` là float mono 16 kHz. Trả về chữ thường, không dấu câu."""
     return _decode(signal)[0]
+
+
+# Tách mô hình trực tiếp để bản ghi trước đang phân loại không chặn micro.
+_live_lock = threading.Lock()
+
+
+def warm_live() -> None:
+    with _live_lock:
+        _model(True)
+
+
+class LiveTranscript:
+    def __init__(self) -> None:
+        self.pending = np.empty(0, dtype=np.float32)
+        self.committed = self.text = ""
+
+    def update(self, samples: np.ndarray, final: bool = False) -> str:
+        quiet = CONFIG["web"]["min_peak"]
+        silent = np.max(np.abs(samples), initial=0) < quiet
+        if silent and not len(self.pending):
+            return self.text
+        self.pending = np.concatenate((self.pending, samples))
+        frame = RATE // 50
+        if silent and self.text != self.committed:
+            if np.max(np.abs(self.pending[-RATE // 4:])) < quiet:
+                self.committed = self.text
+                self.pending = self.pending[:0]
+            return self.text
+        limit = (4 if final else 3) * RATE
+        while len(self.pending) >= limit:
+            # Khi nói liên tục, tách ở khoảng 60 ms nhỏ tiếng nhất gần cuối.
+            levels = (self.pending[:3 * RATE].reshape(-1, frame) ** 2).mean(axis=1)
+            energy = np.convolve(levels[90:], np.ones(3), "valid")
+            cut = (91 + int(energy.argmin())) * frame
+            self.committed = self._read(self.pending[:cut])
+            self.pending = self.pending[cut:]
+        self.text = self._read(self.pending)
+        return self.text
+
+    def _read(self, signal: np.ndarray) -> str:
+        if np.max(np.abs(signal), initial=0) < CONFIG["web"]["min_peak"]:
+            return self.committed
+        with _live_lock:
+            text, _ = _decode(signal, live=True)
+        return f"{self.committed} {text}".strip()
 
 
 class Heard(NamedTuple):

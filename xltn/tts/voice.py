@@ -12,6 +12,7 @@ import numpy as np
 
 from ..asr.lexicon import pronounce
 from ..config import CONFIG, MODELS
+from ..runtime import onnx_session
 from . import lpc, lsf
 
 MODEL = MODELS / "tts"
@@ -77,11 +78,8 @@ def resample_features(features: np.ndarray, count: int) -> np.ndarray:
 
 @lru_cache(maxsize=1)
 def _load():
-    import onnxruntime
-    options = dict(providers=["CPUExecutionProvider"])
     meta = json.loads((MODEL / "voice.json").read_text(encoding="utf-8"))
-    return (meta, onnxruntime.InferenceSession(str(MODEL / "durations.onnx"), **options),
-            onnxruntime.InferenceSession(str(MODEL / "frames.onnx"), **options))
+    return meta, onnx_session(MODEL / "durations.onnx"), onnx_session(MODEL / "frames.onnx")
 
 
 def speak(words: list[str], speed: float = 1.0, pitch: float = 1.0) -> lpc.Frames:

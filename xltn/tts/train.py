@@ -25,6 +25,7 @@ from ..asr.align import Aligner
 from ..asr.features import RATE as ASR_RATE
 from ..asr.lexicon import pronounce
 from ..config import CONFIG, ROOT
+from ..runtime import torch_device
 from . import lpc
 from .voice import FEATURES, MODEL, SILENCE, STEP, _index, _place, encode, split_phone, to_features
 
@@ -129,10 +130,11 @@ class FrameDecoder(nn.Module):
         return self.out(self.layers(x + self.place(place)))
 
 
-def _batch(items: list, chosen) -> tuple:
+def _batch(items: list, chosen, device=None) -> tuple:
     def pad(position, value=0.0):
-        return pad_sequence([torch.as_tensor(items[i][position]) for i in chosen],
-                            batch_first=True, padding_value=value)
+        tensor = pad_sequence([torch.as_tensor(items[i][position]) for i in chosen],
+                              batch_first=True, padding_value=value)
+        return tensor.to(device) if device is not None else tensor
     return pad(0), pad(1), pad(2), pad(3), pad(4)
 
 
@@ -150,19 +152,20 @@ def _losses(durations, decoder, batch) -> tuple[torch.Tensor, torch.Tensor]:
 def train(items: list, symbols: int, held_out: int) -> tuple[Durations, FrameDecoder, dict]:
     torch.manual_seed(SETTINGS["seed"])
     rng = np.random.default_rng(SETTINGS["seed"])
-    durations, decoder = Durations(symbols), FrameDecoder(symbols)
+    device = torch_device()
+    durations, decoder = Durations(symbols).to(device), FrameDecoder(symbols).to(device)
     parameters = [*durations.parameters(), *decoder.parameters()]
     used = np.arange(len(items) - held_out)
     size = SETTINGS["batch"]
     optimizer = torch.optim.AdamW(parameters, weight_decay=0.01)
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, SETTINGS["learning_rate"], total_steps=SETTINGS["epochs"] * (len(used) // size))
-    check = _batch(items, range(len(items) - held_out, len(items)))
+    check = _batch(items, range(len(items) - held_out, len(items)), device)
     history = {}
     for epoch in range(SETTINGS["epochs"]):
         order = rng.permutation(used)
         for start in range(0, len(order) - size + 1, size):
-            loss = sum(_losses(durations, decoder, _batch(items, order[start:start + size])))
+            loss = sum(_losses(durations, decoder, _batch(items, order[start:start + size], device)))
             optimizer.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(parameters, 1.0)
@@ -177,7 +180,7 @@ def train(items: list, symbols: int, held_out: int) -> tuple[Durations, FrameDec
             print(epoch + 1, history, flush=True)
             for model in (durations, decoder):
                 model.train()
-    return durations.eval(), decoder.eval(), history
+    return durations.cpu().eval(), decoder.cpu().eval(), history
 
 
 if __name__ == "__main__":

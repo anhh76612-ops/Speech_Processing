@@ -4,16 +4,19 @@
 """
 from __future__ import annotations
 
+import asyncio
 import io
 import json
+import secrets
 import threading
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Header, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -22,7 +25,7 @@ from ..asr import speech
 from ..asr.features import RATE as ASR_RATE
 from ..asr.recognize import Recognizer
 from ..config import CONFIG, RESULTS
-from ..pretrained import ModelUnavailable
+from ..pretrained import FOLDER, MODELS, ModelUnavailable
 from ..sound import classify as sound
 from ..sound.labels import GROUPS
 from ..tts import lpc, natural
@@ -38,7 +41,16 @@ VOICES = {"tu_hoc": ("Tự huấn luyện (pitch + LPC)", synthesize),
           "co_san": ("Mạng có sẵn, dựng lại bằng pitch + LPC", natural.synthesize)}
 
 HERE = Path(__file__).parent
-app = FastAPI(title="Xử lý tiếng nói")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if (FOLDER / MODELS["asr"][1]).is_dir():
+        await asyncio.to_thread(speech.warm_live)
+    yield
+
+
+app = FastAPI(title="Xử lý tiếng nói", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 decoding = threading.Lock()  # các mô hình không dùng chung giữa các luồng được
 recognizer = lru_cache(maxsize=1)(Recognizer)
@@ -92,13 +104,94 @@ def options() -> dict:
 
 
 @app.post("/api/recognize")
-def recognize(file: UploadFile) -> dict:
+def recognize(file: UploadFile, hmm_only: bool = False) -> dict:
     """`hmm`, `command`: HMM tự huấn luyện, câu tự do và lệnh. `neural`: mạng có sẵn để đối chiếu."""
     signal = read_audio(file, speech.RATE)
     narrow = audio.resample(signal, speech.RATE, ASR_RATE)
     with decoding:
-        return {"hmm": recognizer().transcribe(narrow), "command": recognizer().command(narrow),
-                "neural": speech.transcribe(signal)}
+        result = {"hmm": recognizer().transcribe(narrow), "command": recognizer().command(narrow)}
+        if not hmm_only:
+            result["neural"] = speech.transcribe(signal)
+        return result
+
+
+@app.post("/api/recognize/preview")
+def recognize_preview(file: UploadFile) -> dict[str, str]:
+    signal = read_audio(file, speech.RATE)
+    with decoding:
+        return {"text": speech.transcribe(signal)}
+
+
+class LiveRecording:
+    def __init__(self) -> None:
+        self.queue: asyncio.Queue[tuple[bytes, bool]] = asyncio.Queue(maxsize=12)
+        self.samples = 0
+        self.rate = 0
+        self.closed = False
+
+
+# GET và POST của một phiên cần đến cùng tiến trình uvicorn.
+recordings: dict[str, LiveRecording] = {}
+
+
+@app.get("/api/recognize/live")
+def live_events() -> StreamingResponse:
+    async def events():
+        key = secrets.token_urlsafe()
+        recording = recordings[key] = LiveRecording()
+        transcript = speech.LiveTranscript()
+        text = ""
+        try:
+            yield f"event: ready\ndata: {json.dumps(key)}\n\n"
+            while True:
+                data, final = await asyncio.wait_for(recording.queue.get(), 10)
+                parts = [data]
+                while not final and not recording.queue.empty():
+                    data, final = recording.queue.get_nowait()
+                    parts.append(data)
+                if any(parts):
+                    samples = np.frombuffer(b"".join(parts), dtype="<i2").astype(np.float32) / 32768
+                    samples = audio.resample(samples, recording.rate, speech.RATE)
+                    text = await asyncio.to_thread(transcript.update, samples, final)
+                event = "final" if final else "partial"
+                yield f"event: {event}\ndata: {json.dumps(text, ensure_ascii=False)}\n\n"
+                if final:
+                    return
+        except (TimeoutError, ModelUnavailable):
+            return
+        finally:
+            recordings.pop(key, None)
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/recognize/live", status_code=204)
+async def live_audio(request: Request, x_recording: Annotated[str, Header()],
+                     rate: int = 16000, final: bool = False) -> Response:
+    recording = recordings.get(x_recording)
+    if recording is None or recording.closed:
+        raise HTTPException(404, "Phiên ghi đã đóng")
+    if rate not in (8000, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000):
+        raise HTTPException(422, "Tần số lấy mẫu không hỗ trợ")
+    data = bytearray()
+    async for block in request.stream():
+        if len(data) + len(block) > rate * 2:
+            raise HTTPException(413, "Mỗi đoạn tối đa một giây")
+        data.extend(block)
+    if len(data) % 2 or (not final and len(data) < rate // 5):
+        raise HTTPException(422, "Cần âm thanh PCM 16 bit từ 100 ms")
+    if recording.closed or recording.rate not in (0, rate):
+        raise HTTPException(409, "Phiên đã kết thúc hoặc tần số lấy mẫu thay đổi")
+    if recording.samples + len(data) // 2 > (LIMITS["record_seconds"] + 1) * rate:
+        raise HTTPException(413, "Bản ghi quá dài")
+    if recording.queue.full():
+        raise HTTPException(429, "Không xử lý kịp âm thanh")
+    recording.queue.put_nowait((bytes(data), final))
+    recording.samples += len(data) // 2
+    recording.rate = rate
+    recording.closed = final
+    return Response(status_code=204)
 
 
 class SpeechRequest(BaseModel):

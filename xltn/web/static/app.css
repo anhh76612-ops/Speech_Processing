@@ -32,6 +32,19 @@ body.is-recording-now .feature-bubbles-stage .liquid-bubble { pointer-events: no
 .upload-dock { display: flex; align-items: center; }
 #upload-audio-btn { white-space: nowrap; }
 
+.file-drop-hint {
+  position: fixed;
+  inset: 12px;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border: 2px dashed currentColor;
+  border-radius: 24px;
+  background: rgba(18, 36, 55, 0.14);
+}
+.file-drop-hint > span { padding: 12px 20px; border-radius: 20px; font-weight: 600; }
+
 #open-records-btn {
   width: 0;
   height: 42px;
@@ -438,8 +451,21 @@ body.has-recorded:not(.is-recording-now) :is(.menu-stage, .menu-canvas) { visibi
 @keyframes dot-pulse { 50% { transform: translateY(-4px) scale(1.18); } }
 
 /* Khung quanh bản ghi rộng hơn thẻ, không được che mất giắc cắm nằm phía dưới. */
-body.has-recorded:not(.is-recording-now) .recording-summary-stage { pointer-events: none; }
-body.has-recorded:not(.is-recording-now) .recording-summary-stage > * { pointer-events: auto; }
+body:is(.has-recorded, .is-recording-now) .recording-summary-stage { pointer-events: none; }
+body:is(.has-recorded, .is-recording-now) .recording-summary-stage > * { pointer-events: auto; }
+
+body.is-recording-now #voice-control-wrapper {
+  transform: translateY(max(-27vh, -224px)) scale(.48);
+}
+body.is-recording-now .recording-summary-stage {
+  transform: translateY(min(12vh, 96px));
+}
+@media (max-height: 600px) {
+  body.is-recording-now #voice-control-wrapper { transform: translateY(-34vh) scale(.32); }
+  body.is-recording-now .recording-summary-stage { transform: translateY(13vh); }
+}
+body.is-recording-now :is(.upload-dock, #prev-record-btn, #next-record-btn, #record-list-btn),
+.is-transcribing :is(#mode-wave-btn, #quick-play-btn, #quick-tts-btn, #record-share-wrap) { visibility: hidden; }
 
 /* ---- Hình của tiếng động, thay cho chữ khi bản ghi không có lời nói ---- */
 

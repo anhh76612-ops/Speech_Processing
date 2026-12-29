@@ -1,4 +1,4 @@
-// Ghi âm, đọc tệp và đóng gói WAV.
+// Ghi âm, đọc tệp WAV và đổi cao độ khi phát.
 
 /** Đóng gói các khối mẫu float mono thành tệp WAV 16 bit. */
 export function encodeWav(chunks, rate) {
@@ -31,33 +31,121 @@ export async function describe(blob, count) {
   return { duration: decoded.duration, levels: levels.map((level) => level / top) };
 }
 
+/** Nối bộ đổi cao độ vào trình phát và trả về hàm chỉnh tỷ lệ. */
+export async function connectPitch(player) {
+  const context = new AudioContext();
+  try {
+    const module = context.audioWorklet.addModule(new URL("./pitch-worklet.js", import.meta.url));
+    await Promise.all([module, context.resume()]);
+    const shift = new AudioWorkletNode(context, "pitch-shift");
+    context.createMediaElementSource(player).connect(shift).connect(context.destination);
+    const pitch = shift.parameters.get("ratio");
+    return (ratio) => pitch.setTargetAtTime(ratio, context.currentTime, 0.01);
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+
 const worklet = URL.createObjectURL(new Blob([`
   registerProcessor("tap", class extends AudioWorkletProcessor {
     process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true; }
   });`], { type: "text/javascript" }));
 
 /**
- * Bắt đầu ghi từ micro, trả về hàm dừng cho ra tệp WAV.
+ * Gửi PCM từng đoạn cho nhận dạng, giữ bản WAV để phát lại và phân loại.
  *
  * `clean`: nhờ trình duyệt lọc nhiễu và tăng âm. Có ích cho tiếng nói, nhưng xoá mất chính âm thanh
  * cần phân loại khi ghi tiếng động.
  */
-export async function record({ clean }) {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { noiseSuppression: clean, echoCancellation: false, autoGainControl: clean } });
+export async function record({ clean, onText }) {
   const context = new AudioContext(), chunks = [];
+  let stream, live;
   try {
     await context.audioWorklet.addModule(worklet);
     const node = new AudioWorkletNode(context, "tap");
-    node.port.onmessage = (event) => chunks.push(event.data);
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { noiseSuppression: clean, echoCancellation: false, autoGainControl: clean } });
+    live = streamSpeech(context.sampleRate, onText);
+    node.port.onmessage = ({ data }) => {
+      chunks.push(data);
+      live.push(data);
+    };
     context.createMediaStreamSource(stream).connect(node);
   } catch (error) {
-    stream.getTracks().forEach((track) => track.stop());
+    live?.close();
+    context.close();
+    stream?.getTracks().forEach((track) => track.stop());
     throw error;
   }
-  return () => {
-    stream.getTracks().forEach((track) => track.stop());
-    context.close();
-    return encodeWav(chunks, context.sampleRate);
+  return {
+    stop() {
+      stream.getTracks().forEach((track) => track.stop());
+      context.close();
+      return { final: live.finish(), blob: encodeWav(chunks, context.sampleRate) };
+    },
+  };
+}
+
+function streamSpeech(rate, onText) {
+  const url = "/api/recognize/live";
+  const source = new EventSource(url);
+  const controller = new AbortController();
+  let resolveFinal, timer;
+  const result = new Promise((resolve) => { resolveFinal = resolve; });
+  let key, pending = [], count = 0, sending = false, stopped = false;
+
+  function close(text = null) {
+    clearTimeout(timer);
+    source.close();
+    controller.abort();
+    resolveFinal(text);
+    pending = [];
+  }
+
+  source.onerror = () => close();
+  source.addEventListener("ready", ({ data }) => {
+    key = JSON.parse(data);
+    send();
+  });
+  source.addEventListener("partial", ({ data }) => onText(JSON.parse(data)));
+  source.addEventListener("final", ({ data }) => close(JSON.parse(data)));
+
+  // Một POST mỗi lần để giữ đúng thứ tự ngay cả khi mạng chậm.
+  async function send() {
+    if (!key || sending || controller.signal.aborted || (!stopped && count < rate / 5)) return;
+    sending = true;
+    const pcm = encodeWav(pending, rate).slice(44);
+    pending = [];
+    count = 0;
+    const final = stopped;
+    try {
+      const response = await fetch(`${url}?rate=${rate}&final=${final}`, {
+        method: "POST", headers: { "X-Recording": key }, body: pcm, signal: controller.signal,
+      });
+      if (!response.ok) return close();
+      sending = false;
+      if (!final) send();
+    } catch {
+      close();
+    }
+  }
+
+  return {
+    push(data) {
+      if (stopped || controller.signal.aborted) return;
+      pending.push(data);
+      count += data.length;
+      if (count >= rate / 5) send();
+    },
+    finish() {
+      stopped = true;
+      if (!controller.signal.aborted) {
+        timer = setTimeout(() => close(), 3000);
+        send();
+      }
+      return result;
+    },
+    close,
   };
 }

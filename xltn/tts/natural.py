@@ -16,6 +16,7 @@ import sherpa_onnx
 
 from .. import audio
 from ..pretrained import path_of
+from ..runtime import create_sherpa
 from ..vietnamese import expand_numbers
 from . import lpc
 from .vocoder import convert
@@ -27,8 +28,10 @@ def _model() -> sherpa_onnx.OfflineTts:
     vits = sherpa_onnx.OfflineTtsVitsModelConfig(
         model=str(folder / "vi_VN-vais1000-medium.onnx"), tokens=str(folder / "tokens.txt"),
         data_dir=str(folder / "espeak-ng-data"))
-    return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
-        model=sherpa_onnx.OfflineTtsModelConfig(vits=vits, num_threads=2)))
+    return create_sherpa(lambda provider, threads: sherpa_onnx.OfflineTts(
+        sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(
+                vits=vits, num_threads=threads, provider=provider))))
 
 
 def reference(text: str, speed: float = 1.0) -> np.ndarray:

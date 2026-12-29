@@ -101,6 +101,18 @@ def test_api_reads_aac_named_wav():
     assert client.post("/api/recognize", files=files).status_code == 200
 
 
+def test_api_recognition_preview(monkeypatch):
+    def transcribe(signal):
+        assert len(signal) == 16000
+        return "mở cửa"
+
+    monkeypatch.setattr("xltn.asr.speech.transcribe", transcribe)
+    signal = 0.3 * np.sin(np.arange(16000) * 0.1)
+    response = client.post("/api/recognize/preview", files=wav(signal))
+    assert response.status_code == 200
+    assert response.json() == {"text": "mở cửa"}
+
+
 def test_loads_aac_with_correct_length():
     signal = synthesize("mở cửa")
     decoded = audio.load(encode_aac(signal), 16000)
@@ -140,13 +152,14 @@ def test_api_classify_reports_shares():
     assert sum(result["shares"].values()) == 100
 
 
-@pytest.mark.parametrize("path", ["recognize", "classify", "vocode"])
+@pytest.mark.parametrize("path", ["recognize", "recognize/preview", "classify", "vocode"])
 def test_api_rejects_non_audio(path):
     files = {"file": ("a.wav", b"khong phai am thanh", "audio/wav")}
     assert client.post(f"/api/{path}", files=files).status_code == 415
 
 
 def test_api_rejects_silence_and_empty_text():
+    assert client.post("/api/recognize/preview", files=wav(np.zeros(16000))).status_code == 422
     assert client.post("/api/classify", files=wav(np.zeros(16000))).status_code == 422
     assert client.post("/api/synthesize", json={"text": "..."}).status_code == 422
 

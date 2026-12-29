@@ -1,6 +1,17 @@
 # Mọi giá trị chọn bằng tay nằm ở đây. Những giá trị học hoặc dò được từ dữ liệu
 # (HMM, mô hình ngôn ngữ, ngưỡng giải mã, tham số SVM, giọng đọc) nằm trong models/.
 
+[runtime]
+device = "auto"          # "auto" (tự chọn GPU nếu có, không thì CPU), "cuda", "coreml", "dml", "mps", "rocm", "openvino", "cpu"
+threads = 0              # 0 = dùng toàn bộ số luồng CPU của máy
+
+[denoise]
+enabled = true           # lọc ù trầm và khử nhiễu nền thích ứng cho nhận dạng tiếng nói
+highpass_hz = 80         # cắt tần số thấp hơn mức này (ù micro, gió, nhiễu điện lưới)
+strength = 1.2           # hệ số trừ phổ nhiễu nền
+floor = 0.2              # giữ tối thiểu tỷ lệ biên độ để tránh méo tiếng (musical noise)
+skip_above_snr_db = 30   # bỏ qua lọc phổ nếu bản ghi đã đủ sạch
+
 [pitch]
 min_hz = 60
 max_hz = 400

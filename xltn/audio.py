@@ -8,7 +8,9 @@ from pathlib import Path
 import av
 import numpy as np
 import soundfile as sf
-from scipy.signal import resample_poly
+from scipy.signal import butter, istft, resample_poly, sosfiltfilt, stft
+
+from .config import CONFIG
 
 
 class UnreadableAudio(ValueError):
@@ -108,3 +110,51 @@ def trim_silence(signal: np.ndarray, rate: int, margin: float = 0.15) -> np.ndar
         return signal
     pad = int(margin * rate)
     return signal[max(0, voiced[0] * size - pad): (voiced[-1] + 3) * size + pad]
+
+
+def denoise(signal: np.ndarray, rate: int) -> np.ndarray:
+    """Lọc thông cao bỏ ù trầm và khử nhiễu nền thích ứng bằng lọc Wiener trên STFT.
+
+    Chỉ tác động mạnh khi bản ghi có nền nhiễu rõ rệt; giữ nguyên bản ghi đã sạch để tránh méo âm.
+    """
+    settings = CONFIG.get("denoise", {})
+    if not settings.get("enabled", True) or len(signal) < rate // 10:
+        return signal
+
+    x = np.asarray(signal, dtype=np.float64)
+    highpass_hz = float(settings.get("highpass_hz", 80))
+    if 0 < highpass_hz < rate / 2 and len(x) > 15:
+        sos = butter(4, highpass_hz / (rate / 2), btype="highpass", output="sos")
+        x = sosfiltfilt(sos, x)
+
+    nperseg = max(64, int(2 ** round(np.log2(rate * 0.025))))
+    if len(x) < nperseg * 4:
+        return x.astype(signal.dtype, copy=False)
+
+    noverlap = nperseg // 2
+    _, _, spectrum = stft(x, fs=rate, nperseg=nperseg, noverlap=noverlap)
+    power = np.abs(spectrum) ** 2
+    frame_energy = power.mean(axis=0)
+
+    quiet_count = max(2, int(len(frame_energy) * 0.15))
+    quiet_idx = np.argsort(frame_energy)[:quiet_count]
+    noise_level = float(np.median(frame_energy[quiet_idx]))
+    speech_level = float(np.percentile(frame_energy, 90))
+    skip_snr = float(settings.get("skip_above_snr_db", 30.0))
+    if noise_level <= 1e-12:
+        return x.astype(signal.dtype, copy=False)
+    dynamic_db = 10 * np.log10((speech_level + 1e-12) / (noise_level + 1e-12))
+    # Cần vừa có khoảng nghỉ để ước lượng nền nhiễu (>= 3 dB), vừa chưa quá sạch (< skip_snr).
+    if dynamic_db < 3.0 or dynamic_db >= skip_snr:
+        return x.astype(signal.dtype, copy=False)
+
+    noise_power = np.median(power[:, quiet_idx], axis=1, keepdims=True)
+    strength = float(settings.get("strength", 1.2))
+    floor = float(settings.get("floor", 0.2))
+    gain = np.maximum(floor, (power - strength * noise_power) / (power + 1e-12))
+    if gain.shape[1] >= 3:
+        padded = np.pad(gain, ((0, 0), (1, 1)), mode="edge")
+        gain = 0.25 * padded[:, :-2] + 0.5 * padded[:, 1:-1] + 0.25 * padded[:, 2:]
+
+    _, cleaned = istft(spectrum * gain, fs=rate, nperseg=nperseg, noverlap=noverlap)
+    return cleaned[:len(signal)].astype(signal.dtype, copy=False)

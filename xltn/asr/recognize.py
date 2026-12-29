@@ -55,13 +55,15 @@ class Recognizer:
 
     def transcribe(self, signal: np.ndarray) -> str:
         """Câu nói tự do. `signal` là float mono ở tần số `RATE`."""
-        return self._decode(extract(signal, PAD_SECONDS), self._free) if len(signal) >= RATE // 10 else ""
+        if len(signal) < RATE // 10:
+            return ""
+        return self._decode(extract(audio.denoise(signal, RATE), PAD_SECONDS), self._free)
 
     def command(self, signal: np.ndarray) -> str:
         """Lệnh khớp nhất, hoặc rỗng nếu câu tự do nghe được khác hẳn lệnh đó."""
         if len(signal) < RATE // 10:
             return ""
-        features = extract(signal, PAD_SECONDS)
+        features = extract(audio.denoise(signal, RATE), PAD_SECONDS)
         best = self._decode(features, "commands")
         if best not in self.phrases:
             return ""

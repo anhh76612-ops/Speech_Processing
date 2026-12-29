@@ -7,6 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from ..config import CONFIG
+from ..runtime import torch_device
 from .features import CLIP_FRAMES, SETTINGS as FEATURES, fit_length
 
 SETTINGS = CONFIG["sound"]["cnn"]
@@ -59,24 +60,27 @@ def _augment(mel: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return out
 
 
-def fit(mels: list[np.ndarray], labels: np.ndarray, classes: int) -> SoundNet:
+def fit(mels: list[np.ndarray], labels: np.ndarray, classes: int,
+        threads: int | None = None) -> SoundNet:
     """Số vòng lặp cố định trước, không nhìn vào tập kiểm tra để dừng."""
     torch.manual_seed(SETTINGS["seed"])
     rng = np.random.default_rng(SETTINGS["seed"])
-    model = SoundNet(classes).to(memory_format=torch.channels_last)
+    device = torch_device(threads)
+    model = SoundNet(classes).to(device=device, memory_format=torch.channels_last)
     steps = SETTINGS["epochs"] * (len(mels) // SETTINGS["batch"])
     optimizer = torch.optim.AdamW(model.parameters(), weight_decay=SETTINGS["weight_decay"])
     schedule = torch.optim.lr_scheduler.OneCycleLR(
         optimizer, SETTINGS["learning_rate"], total_steps=steps)
-    targets = F.one_hot(torch.tensor(labels), classes).float()
+    targets = F.one_hot(torch.tensor(labels, device=device), classes).float()
     for _ in range(SETTINGS["epochs"]):
         order = rng.permutation(len(mels))
         for start in range(0, len(mels) - SETTINGS["batch"] + 1, SETTINGS["batch"]):
             chosen = order[start:start + SETTINGS["batch"]]
-            x = torch.tensor(np.stack([_augment(mels[i], rng) for i in chosen]))[:, None]
+            x = torch.tensor(np.stack([_augment(mels[i], rng) for i in chosen]),
+                             device=device)[:, None]
             y = targets[chosen]
             mix = float(rng.beta(SETTINGS["mixup"], SETTINGS["mixup"]))
-            other = torch.randperm(len(chosen))
+            other = torch.randperm(len(chosen), device=device)
             x, y = mix * x + (1 - mix) * x[other], mix * y + (1 - mix) * y[other]
             loss = F.cross_entropy(model(x.contiguous(memory_format=torch.channels_last)), y,
                                    label_smoothing=0.05)
@@ -90,11 +94,13 @@ def fit(mels: list[np.ndarray], labels: np.ndarray, classes: int) -> SoundNet:
 @torch.no_grad()
 def predict(model: SoundNet, mels: list[np.ndarray]) -> np.ndarray:
     """Log xác suất của từng đoạn."""
+    device = next(model.parameters()).device
     x = torch.tensor(np.stack([fit_length(mel) for mel in mels]))[:, None]
-    return torch.cat([F.log_softmax(model(part), 1) for part in x.split(64)]).numpy()
+    return torch.cat([F.log_softmax(model(part.to(device)), 1).cpu()
+                      for part in x.split(64)]).numpy()
 
 
 def export(model: SoundNet, path) -> None:
     example = torch.zeros(1, 1, FEATURES["mel_filters"], CLIP_FRAMES)
-    torch.onnx.export(model, example, str(path), input_names=["mel"], output_names=["logits"],
+    torch.onnx.export(model.cpu(), example, str(path), input_names=["mel"], output_names=["logits"],
                       dynamic_axes={"mel": {0: "batch"}, "logits": {0: "batch"}}, dynamo=False)

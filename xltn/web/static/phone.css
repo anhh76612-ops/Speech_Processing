@@ -610,7 +610,7 @@ body.has-recorded .feature-bubbles-stage {
   transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.has-recorded:not(.is-recording-now) #voice-control-wrapper {
+body:is(.has-recorded, .is-recording-now) #voice-control-wrapper {
   transform: translate(-64px, calc(50vh - 64px)) scale(0.34);
 }
 
@@ -624,7 +624,7 @@ body.has-recorded:not(.is-recording-now) #voice-control-wrapper {
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
 }
 
-body.has-recorded:not(.is-recording-now) .recording-summary-stage {
+body:is(.has-recorded, .is-recording-now) .recording-summary-stage {
   opacity: 1;
   transform: translateY(-58px);
   pointer-events: auto;
