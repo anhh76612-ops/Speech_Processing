@@ -134,10 +134,11 @@ def classify(signal: np.ndarray, top: int = 5) -> dict:
     }
 
 
-def _load_dataset(root: Path, max_clips: int = 3):
+def _load_dataset(root: Path, max_clips: int = 3,
+                  max_species: int = 0, max_per_class: int = 0):
     """Hỗ trợ cả định dạng BirdCLEF (train_metadata.csv + train_audio/) và thư mục theo loài."""
     meta_csv = root / "train_metadata.csv"
-    items: list[tuple[Path, str]] = []
+    by_label: dict[str, list[Path]] = {}
     if meta_csv.is_file():
         audio_root = root / "train_audio"
         with open(meta_csv, newline="", encoding="utf-8") as handle:
@@ -145,12 +146,21 @@ def _load_dataset(root: Path, max_clips: int = 3):
                 rel = row.get("filename") or row.get("path")
                 label = row.get("primary_label") or row.get("label")
                 if rel and label and (audio_root / rel).is_file():
-                    items.append((audio_root / rel, label))
+                    by_label.setdefault(label, []).append(audio_root / rel)
     else:
         for folder in sorted(p for p in root.iterdir() if p.is_dir()):
             for path in sorted(folder.rglob("*")):
                 if path.suffix.lower() in {".wav", ".ogg", ".flac", ".mp3"}:
-                    items.append((path, folder.name))
+                    by_label.setdefault(folder.name, []).append(path)
+
+    ranked = sorted(by_label.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    if max_species > 0:
+        ranked = ranked[:max_species]
+
+    items: list[tuple[Path, str]] = []
+    for label, paths in ranked:
+        chosen = paths[:max_per_class] if max_per_class > 0 else paths
+        items.extend((p, label) for p in chosen)
 
     classes = sorted({label for _, label in items})
     class_to_idx = {c: i for i, c in enumerate(classes)}
@@ -255,13 +265,15 @@ def _fit_model(mels: list[np.ndarray], labels: np.ndarray, num_classes: int,
     return model.eval()
 
 
-def train(dataset: Path, noise_dir: Path | None = None) -> dict:
+def train(dataset: Path, noise_dir: Path | None = None,
+          max_species: int = 0, max_per_class: int = 0) -> dict:
     """Huấn luyện mô hình phân loại loài chim (chia theo bản ghi gốc) và xuất ONNX."""
     import torch
     from sklearn.metrics import f1_score
     from sklearn.model_selection import GroupShuffleSplit
 
-    mels, labels, groups, classes = _load_dataset(dataset)
+    mels, labels, groups, classes = _load_dataset(
+        dataset, max_species=max_species, max_per_class=max_per_class)
     if not mels:
         raise ValueError(f"Không tìm thấy dữ liệu chim hót hợp lệ trong {dataset}")
 
@@ -315,8 +327,13 @@ if __name__ == "__main__":
     p_train = sub.add_parser("train")
     p_train.add_argument("dataset", type=Path)
     p_train.add_argument("--noise-dir", type=Path, default=None)
+    p_train.add_argument("--max-species", type=int, default=0,
+                         help="Giới hạn top N loài nhiều mẫu nhất (0 = tất cả)")
+    p_train.add_argument("--max-per-class", type=int, default=0,
+                         help="Giới hạn tối đa số bản ghi mỗi loài (0 = tất cả)")
     args = parser.parse_args()
     if args.cmd == "predict":
         print(json.dumps(classify(audio.load(args.wav, RATE)), ensure_ascii=False, indent=2))
     else:
-        print(json.dumps(train(args.dataset, args.noise_dir), ensure_ascii=False, indent=2))
+        print(json.dumps(train(args.dataset, args.noise_dir, args.max_species, args.max_per_class),
+                         ensure_ascii=False, indent=2))
