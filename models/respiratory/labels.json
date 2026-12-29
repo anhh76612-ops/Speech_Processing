@@ -1,0 +1,14 @@
+{
+  "classes": [
+    "normal",
+    "crackle",
+    "wheeze",
+    "both"
+  ],
+  "names": {
+    "normal": "Bình thường",
+    "crackle": "Có dấu hiệu ran nổ",
+    "wheeze": "Có dấu hiệu ran rít",
+    "both": "Có dấu hiệu cả ran nổ và ran rít"
+  }
+}

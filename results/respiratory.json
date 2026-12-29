@@ -1,0 +1,14 @@
+{
+  "samples": 13796,
+  "patients": 126,
+  "classes": [
+    "normal",
+    "crackle",
+    "wheeze",
+    "both"
+  ],
+  "macro_f1": 0.4182,
+  "sensitivity": 0.5762,
+  "specificity": 0.6579,
+  "icbhi_score": 0.617
+}

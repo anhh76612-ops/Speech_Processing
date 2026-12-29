@@ -1,0 +1,7 @@
+{
+  "clips": 8099,
+  "recordings": 3000,
+  "species": 20,
+  "val_accuracy": 0.8786,
+  "val_macro_f1": 0.8752
+}
