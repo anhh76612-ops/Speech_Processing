@@ -66,10 +66,10 @@ export async function record({ clean, onText }) {
     const node = new AudioWorkletNode(context, "tap");
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { noiseSuppression: clean, echoCancellation: clean, autoGainControl: false } });
-    live = streamSpeech(context.sampleRate, onText);
+    if (onText) live = streamSpeech(context.sampleRate, onText);
     node.port.onmessage = ({ data }) => {
       chunks.push(data);
-      live.push(data);
+      live?.push(data);
     };
     context.createMediaStreamSource(stream).connect(node);
   } catch (error) {
@@ -82,7 +82,7 @@ export async function record({ clean, onText }) {
     stop() {
       stream.getTracks().forEach((track) => track.stop());
       context.close();
-      return { final: live.finish(), blob: encodeWav(chunks, context.sampleRate) };
+      return { final: live?.finish(), blob: encodeWav(chunks, context.sampleRate) };
     },
   };
 }

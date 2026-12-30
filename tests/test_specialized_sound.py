@@ -92,3 +92,11 @@ def test_respiratory_and_bird_max_pooling_and_endpoints(monkeypatch):
     assert body2["label"] == "Chào mào"
     assert body2["sure"] is True
     assert body2["peak_seconds"] > 0
+
+
+def test_model_routes():
+    for route, api in [("speech", "recognize"), ("bird", "classify/bird"),
+                       ("respiratory", "classify/respiratory")]:
+        page = client.get(f"/{route}")
+        assert page.status_code == 200
+        assert f'href="/{route}" data-api="/api/{api}"' in page.text

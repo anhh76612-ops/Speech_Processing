@@ -40,7 +40,7 @@ export const TIPS = {
 /** Giải thích từng thẻ ở lần đầu bấm vào. */
 export const CARDS = {
   asr: ["Nhận dạng tiếng nói", "Biến lời nói trong bản ghi thành chữ. Thẻ còn cho biết mô hình HMM tự huấn luyện nghe ra gì, và câu đó có khớp một trong 15 khẩu lệnh không."],
-  sound: ["Phân loại âm thanh", "Cho biết bản ghi có bao nhiêu phần là giọng nói, nhiễu nền và tiếng động vật. Cắm thẻ này trước khi ghi thì micro giữ nguyên tạp âm để phân loại."],
+  sound: ["Phân loại âm thanh", "Ở tab Giọng nói, cắm thẻ để xem tỷ lệ giọng nói, nhiễu nền và tiếng động vật. Cắm thẻ này trước khi ghi thì micro giữ nguyên tạp âm để phân loại."],
   tts: ["Tổng hợp & Đổi giọng", "Kéo Cao độ và Tốc độ ngay khi đang nghe để đổi giọng. Nút có hai mũi tên đổi giọng đọc khi tạo tiếng từ văn bản."],
 };
 

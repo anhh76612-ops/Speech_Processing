@@ -15,6 +15,11 @@
 <!-- Hai khuôn dưới đây lấy từ thiết kế Stitch; app.js dựng khuôn hợp với bề ngang màn hình. -->
 <body class="bg-light-surface text-light-on-surface antialiased">
 <div id="app"></div>
+<nav id="model-tabs" class="liquid-glass-card" aria-label="Chọn mô hình xử lý âm thanh">
+  <a href="/speech" data-api="/api/recognize">Giọng nói</a>
+  <a href="/bird" data-api="/api/classify/bird">Chim</a>
+  <a href="/respiratory" data-api="/api/classify/respiratory">Hô hấp</a>
+</nav>
 <div id="file-drop-hint" class="file-drop-hint text-light-primary" aria-hidden="true" hidden>
   <span class="liquid-glass-card">Thả tệp âm thanh để xử lý</span>
 </div>

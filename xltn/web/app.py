@@ -84,6 +84,9 @@ def model_unavailable(_: Request, error: ModelUnavailable) -> JSONResponse:
 
 
 @app.get("/")
+@app.get("/speech")
+@app.get("/bird")
+@app.get("/respiratory")
 def index() -> FileResponse:
     return FileResponse(HERE / "index.html")
 

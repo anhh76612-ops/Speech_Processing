@@ -117,43 +117,71 @@ async function setAudio(recording, blob) {
   Object.assign(recording, await describe(blob, BARS).catch(() => ({ duration: 0, levels: null })));
 }
 
+const modelTabs = document.querySelector("#model-tabs");
+const models = [...modelTabs.querySelectorAll("a")];
+let selectedModel;
+
+function selectModel() {
+  selectedModel = models.find((link) => link.pathname === location.pathname) ?? models[0];
+  for (const link of models) {
+    if (link === selectedModel) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+selectModel();
+window.addEventListener("popstate", selectModel);
+modelTabs.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (state.recorder || askingForMic) return notify("Hãy dừng ghi âm trước khi đổi chế độ.");
+  if (link === selectedModel) return;
+  history.pushState(null, "", link.pathname);
+  selectModel();
+});
+
 const picture = (key) => `static/sounds/${key}.svg`;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
-/** Tiếng động trong bản ghi không có lời nói, hoặc null khi có người nói. */
-const soundOnly = (recording) => (recording.sound && !recording.sound.speech ? recording.sound : null);
-/** Tên tiếng động để hiện ra: nói "có thể" khi bộ phân loại không chắc. */
-const soundName = ({ key, label, sure }) => (!key ? capital(label) : sure ? `Tiếng ${label}` : `Có thể là tiếng ${label}`);
+const soundName = ({ label, sure }) => sure ? label : `Chưa chắc chắn · ${label}`;
 
-/** Khi SSE đã chốt chữ, chỉ cần chạy HMM và phân loại ở nền. */
+async function classifyBackground(recording) {
+  if (!recording?.audio || recording.model?.pathname !== "/speech" || recording.general || recording.classifying) return;
+  recording.classifying = true;
+  try {
+    const response = await upload("/api/classify", recording.audio);
+    recording.general = await response.json();
+    view.show();
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    recording.classifying = false;
+  }
+}
+
 async function analyze(recording, live = false) {
+  if (state.connected.sound) classifyBackground(recording);
   recording.busy = true;
   view.show();
-  const errors = new Set();
-  let recognized = null;
-  await Promise.all([
-    upload(live ? "/api/recognize?hmm_only=true" : "/api/recognize", recording.audio).then((r) => r.json()).then((result) => {
-      recognized = result;
-    }).catch((error) => errors.add(error.message)),
-    upload("/api/classify", recording.audio).then((r) => r.json()).then((result) => {
-      recording.sound = result;
-      view.show();
-    }).catch((error) => errors.add(error.message)),
-  ]);
-  if (!soundOnly(recording)) {
-    if (recognized) recording.recognized = recognized;
-    if (!live) {
-      const text = recognized?.neural || recording.preview;
+  try {
+    const url = recording.model.dataset.api + (live ? "?hmm_only=true" : "");
+    const result = await (await upload(url, recording.audio)).json();
+    if (recording.model.pathname === "/speech") {
+      recording.recognized = result;
+      const text = result.neural || recording.preview;
       if (text) recording.original = capital(text);
       if (!recording.userEdited) recording.transcript = recording.original;
+    } else {
+      recording.sound = result;
     }
-  } else if (!recording.userEdited) {
-    recording.original = recording.transcript = "";
+  } catch (error) {
+    recording.failed = true;
+    notify(error.message);
+  } finally {
+    delete recording.preview;
+    recording.busy = false;
+    view.show();
   }
-  delete recording.preview;
-  recording.busy = false;
-  recording.failed = errors.size > 0;
-  view.show();
-  if (errors.size) notify([...errors].join(". "));
 }
 
 async function processAudio(recording, blob) {
@@ -303,13 +331,13 @@ function mount(name) {
       const box = canvas.getBoundingClientRect();
       sharp.push({ x: cards.dragging[0] - box.left, y: cards.dragging[1] - box.top, radius: 12, sharp: true });
     }
-    const soft = [title, $("#theme-toggle-btn"), $("#prev-record-btn"), $("#next-record-btn")].map(rectangle);
+    const soft = [title, modelTabs, $("#theme-toggle-btn"), $("#prev-record-btn"), $("#next-record-btn")].map(rectangle);
     return [...sharp, ...[...soft, circle(mic), rectangle(dock), circle(homeButton)].map((block) => ({ ...block, soft: true }))];
   };
   let bubbles, menu, cards;
   const isDark = setupTheme(root, { sweep: layout.sweep, still, bubbles: () => [bubbles, menu], signal });
   bubbles = new Bubbles($("#feature-bubbles-stage"), canvas, {
-    ...layout.bubbles, obstacles: () => [rectangle(title), rectangle(dock), circle(mic)], isDark, still, signal });
+    ...layout.bubbles, obstacles: () => [rectangle(title), rectangle(modelTabs), rectangle(dock), circle(mic)], isDark, still, signal });
   menu = new Bubbles($("#menu-stage"), $(".menu-canvas"), { ...layout.menu, obstacles: menuObstacles, isDark, still, signal });
   on($("#theme-toggle-btn"), "click", () => { bubbles.draw(); menu.draw(); });
   const guide = new Guide(root, { isDark, still, signal });
@@ -319,7 +347,10 @@ function mount(name) {
   cards = new Cards(root, {
     size: layout.cards, connected: state.connected, signal,
     central: () => (card.hidden ? addCard : card), sliding: () => sliding !== null,
-    onConnect: (key) => { if (key === "tts") updatePlayback(); },
+    onConnect: (key, connected) => {
+      if (key === "tts") updatePlayback();
+      if (key === "sound" && connected) classifyBackground(current());
+    },
   });
   const plugIn = (only) => Object.keys(state.connected).forEach((key) => cards.connect(key, key === only));
 
@@ -370,16 +401,17 @@ function mount(name) {
   });
   const trackWidth = (BARS - 1) * layout.barStep;
 
-  function badge({ source, name: file, sound, busy: working, failed }) {
+  function badge({ source, name: file, recognized, sound, busy: working, failed }) {
     if (source === "text") return file;
-    if (sound) return sound.speech ? `${layout.speechBadge} · ${sound.shares.voice}%` : soundName(sound);
+    if (sound) return soundName(sound);
     if (working) return "Đang nhận dạng…";
+    if (recognized) return layout.speechBadge;
     return failed ? "Chưa xử lý được" : file;
   }
 
   function placeholder({ source, original, sound, busy: working, failed }) {
     if (original) return original;
-    if (sound && !sound.speech) return "Nhập văn bản để tạo giọng đọc…";
+    if (sound) return "Nhập văn bản để tạo giọng đọc…";
     if (source === "text") return "Nhập câu cần đọc…";
     if (failed) return "Chưa nhận dạng được bản ghi này";
     return working ? "Đang nghe bản ghi…" : "Không nghe ra câu nào";
@@ -399,7 +431,8 @@ function mount(name) {
     $("#summary-duration").textContent = clock(Math.round(recording.duration));
     $("#record-counter").textContent = `${state.index + 1} / ${state.recordings.length}`;
     showTranscript(recording);
-    editor.placeholder = listening ? "Hãy nói, chữ sẽ hiện ở đây…" : placeholder(recording);
+    const hint = recording.preview === undefined ? "Đang ghi âm…" : "Hãy nói, chữ sẽ hiện ở đây…";
+    editor.placeholder = listening ? hint : placeholder(recording);
     restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
     showSound(recording);
     const [low, high] = layout.barHeights;
@@ -419,27 +452,29 @@ function mount(name) {
     }
   }
 
-  /** Không có lời nói thì ô văn bản hiện hình của tiếng động. Bấm vào ô vẫn gõ chữ được. */
   function showSound(recording) {
-    const sound = soundOnly(recording), panel = $("#sound-view");
+    const sound = recording.sound, panel = $("#sound-view");
     panel.hidden = !sound || Boolean(recording.preview ?? recording.transcript);
     $("#transcript-view").classList.toggle("has-sound", !panel.hidden);
     if (panel.hidden) return;
     const image = $("#sound-picture");
-    image.hidden = !sound.key;
-    if (sound.key && image.getAttribute("src") !== picture(sound.key)) image.src = picture(sound.key);
+    image.hidden = recording.model.pathname !== "/bird";
+    if (!image.hidden) image.src = picture("chirping_birds");
     $("#sound-name").textContent = soundName(sound);
-    $("#sound-note").textContent = sound.sure ? "Bản ghi này không có lời nói" : `Cũng giống: ${sound.candidates.slice(1).join(", ")}`;
+    $("#sound-note").textContent = [
+      `${recording.model.textContent} · ${Math.round(sound.score * 100)}% · ${sound.peak_seconds} giây`,
+      sound.disclaimer,
+    ].filter(Boolean).join(". ");
   }
 
   function showCards(recording) {
-    const heard = recording?.recognized, sound = recording?.sound;
+    const heard = recording?.recognized, sound = recording?.general;
     const asr = $("#asr-result");
     asr.textContent = heard
       ? `Khẩu lệnh: ${heard.command ? `“${heard.command}”` : "không khớp"}. HMM nghe: “${heard.hmm || "không rõ"}”.`
-      : recording && soundOnly(recording) ? "Bản ghi này không có lời nói để nhận dạng." : asrIntro;
+      : asrIntro;
     asr.dataset.tip = heard ? asr.textContent : "";
-    soundTitle.textContent = !sound ? soundIntro : sound.speech ? "Tiếng người nói" : soundName(sound);
+    soundTitle.textContent = sound ? (sound.speech ? "Tiếng người nói" : soundName(sound)) : soundIntro;
     const icon = $("#sound-icon"), key = sound && !sound.speech && sound.key;
     icon.hidden = !key;
     if (key) icon.src = picture(key);
@@ -725,10 +760,11 @@ function mount(name) {
       const row = document.querySelector("template#record-row").content.firstElementChild.cloneNode(true);
       row.classList.toggle("is-active", recording === current());
       row.querySelector("[data-icon]").textContent = { mic: "mic", upload: "upload_file", text: "record_voice_over" }[recording.source];
-      const key = soundOnly(recording)?.key, image = row.querySelector("[data-picture]");
-      image.hidden = !key;
-      row.querySelector("[data-icon]").hidden = Boolean(key);
-      if (key) image.src = picture(key);
+      const bird = recording.model?.pathname === "/bird";
+      const image = row.querySelector("[data-picture]");
+      image.hidden = !bird;
+      row.querySelector("[data-icon]").hidden = bird;
+      if (bird) image.src = picture("chirping_birds");
       row.querySelector("[data-name]").textContent = recording.name;
       row.querySelector("[data-time]").textContent = clock(recording.createdAt.getHours() * 60 + recording.createdAt.getMinutes());
       row.addEventListener("click", () => slideTo(state.recordings.indexOf(recording)));
@@ -866,7 +902,7 @@ function mount(name) {
     wrapper.classList.toggle("is-listening", active);
     body.classList.toggle("is-recording-now", active);
     mic.setAttribute("aria-pressed", String(active));
-    mic.setAttribute("aria-label", active ? "Dừng ghi âm giọng nói" : "Bắt đầu ghi âm giọng nói");
+    mic.setAttribute("aria-label", active ? "Dừng ghi âm" : "Bắt đầu ghi âm");
     clearInterval(ticking);
     timer.textContent = "00:00";
     if (!active) return;
@@ -886,7 +922,8 @@ function mount(name) {
     closePopovers();
     stopPlaying();
     if (!navigator.mediaDevices) { notify("Trình duyệt chỉ cho dùng micro ở localhost hoặc https."); return; }
-    const recording = makeRecording({ source: "mic", preview: "" });
+    const speech = selectedModel.pathname === "/speech";
+    const recording = makeRecording({ source: "mic", model: selectedModel, preview: speech ? "" : undefined });
     function onText(text) {
       if (!text || recording.userEdited) return;
       const value = capital(text);
@@ -900,7 +937,7 @@ function mount(name) {
     let capture;
     try {
       // Thẻ Phân loại âm thanh đang cắm thì giữ nguyên tạp âm để phân loại.
-      capture = await record({ clean: !state.connected.sound, onText });
+      capture = await record({ clean: speech && !state.connected.sound, onText: speech ? onText : null });
     } catch {
       notify("Không dùng được micro. Hãy cấp quyền micro cho trang, hoặc tải tệp lên.");
       return;
@@ -955,7 +992,7 @@ function mount(name) {
     sliding?.cancel();
     sliding = null;
     if (!body.classList.contains("has-recorded")) bubbles.popAll();
-    processAudio(addRecording(makeRecording({ source: "upload", name: file.name })), file);
+    processAudio(addRecording(makeRecording({ source: "upload", model: selectedModel, name: file.name })), file);
     openRecordings();
   }
 

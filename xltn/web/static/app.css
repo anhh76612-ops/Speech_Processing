@@ -511,3 +511,31 @@ body.is-recording-now :is(.upload-dock, #prev-record-btn, #next-record-btn, #rec
 }
 @keyframes sound-in { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
 @keyframes sound-ring { 25% { transform: rotate(-9deg) scale(1.06); } 75% { transform: rotate(9deg) scale(1.06); } }
+
+#model-tabs {
+  position: absolute;
+  z-index: 35;
+  top: 132px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  padding: 4px;
+  border-radius: 32px;
+  white-space: nowrap;
+}
+#model-tabs a {
+  padding: 10px 20px;
+  border-radius: inherit;
+  font: 700 15px/20px Mulish, sans-serif;
+  color: inherit;
+}
+#model-tabs a:hover { background: rgb(115 151 203 / 18%); }
+#model-tabs a[aria-current] { background: #24528b; color: white; }
+.theme-dark #model-tabs a[aria-current] { background: #e2ccff; color: #291b3b; }
+body.has-recorded #model-tabs { top: 20px; }
+@media (max-width: 850px) {
+  #model-tabs { top: 98px; }
+  #model-tabs a { padding: 8px 14px; font-size: 14px; }
+  body.has-recorded #model-tabs { top: 60px; }
+}
+body.is-recording-now #model-tabs { visibility: hidden; }
