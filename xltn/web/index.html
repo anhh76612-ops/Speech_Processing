@@ -21,6 +21,25 @@
 <div id="notice" class="notice liquid-glass-card" role="status" aria-live="polite"></div>
 <div id="tooltip" class="tooltip" role="tooltip"></div>
 
+<template id="analysis-controls">
+  <div class="analysis-controls">
+    <div class="analysis-tabs liquid-glass-card" role="group" aria-label="Chế độ phân tích">
+      <button type="button" data-analysis="auto">Tự động</button>
+      <button type="button" data-analysis="general">Tổng quát</button>
+      <button type="button" data-analysis="bird">Chim</button>
+      <button type="button" data-analysis="respiratory">Hô hấp</button>
+    </div>
+    <button type="button" id="analysis-toggle" aria-controls="analysis-panel" aria-expanded="false" hidden>Kết quả</button>
+    <section id="analysis-panel" aria-label="Kết quả phân tích" hidden>
+      <div class="analysis-heading">
+        <strong id="analysis-title"></strong>
+        <button type="button" id="analysis-close" aria-label="Đóng kết quả">×</button>
+      </div>
+      <div id="analysis-output" aria-live="polite"></div>
+    </section>
+  </div>
+</template>
+
 <template id="desktop">
   <div class="liquid-canvas min-h-screen w-full relative overflow-x-hidden">
     <section class="min-h-screen w-full flex items-center justify-center p-section relative">
@@ -121,7 +140,7 @@
           <div class="flex flex-col gap-2 pt-0.5">
             <div>
               <div class="flex justify-between text-label-sm text-light-on-surface mb-1">
-                <span>Giọng nói</span>
+                <span id="name-voice">Giọng nói</span>
                 <span id="stat-voice" class="font-mono tabular-nums">–</span>
               </div>
               <div class="h-1.5 w-full rounded-full bg-white/60 overflow-hidden">
@@ -450,7 +469,7 @@
         <div class="flex flex-col gap-1.5 pt-0.5">
           <div>
             <div class="flex justify-between text-[11px] text-light-on-surface mb-0.5">
-              <span>Giọng nói</span>
+              <span id="name-voice">Giọng nói</span>
               <span id="stat-voice" class="font-mono tabular-nums">–</span>
             </div>
             <div class="h-1 w-full rounded-full bg-white/60 overflow-hidden">

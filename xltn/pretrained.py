@@ -1,4 +1,4 @@
-"""Tải hai mô hình có sẵn từ GitHub của sherpa-onnx (khoảng 95 MB, chỉ tải một lần).
+"""Tải Zipformer, Piper và YAMNet ONNX một lần.
 
     python -m xltn.pretrained
 """
@@ -56,6 +56,40 @@ def _download(url: str, digest: str, target: Path) -> None:
         (Path(folder) / target.name).rename(target)
 
 
+_yamnet_lock = threading.Lock()
+_YAMNET_URL = "https://huggingface.co/zeropointnine/yamnet-onnx/resolve/ac2ca3bd45d12ec1f19f1144205ea529b4e9dedf"
+_YAMNET_FILES = {
+    "yamnet.onnx": "1510041dce24a2e9e84ec546807ac408ae496da6d1ed41bc3ccba649623f8e19",
+    "yamnet_class_map.csv": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2",
+}
+
+
+def yamnet_path() -> Path:
+    target = FOLDER / "yamnet"
+    with _yamnet_lock:
+        target.mkdir(parents=True, exist_ok=True)
+        for name, digest in _YAMNET_FILES.items():
+            path = target / name
+            if path.is_file():
+                with path.open("rb") as source:
+                    if hashlib.file_digest(source, "sha256").hexdigest() == digest:
+                        continue
+            with tempfile.TemporaryDirectory(dir=target) as folder:
+                temp = Path(folder) / name
+                try:
+                    with urllib.request.urlopen(f"{_YAMNET_URL}/{name}", timeout=60) as response:
+                        with temp.open("wb") as out:
+                            shutil.copyfileobj(response, out)
+                except OSError as error:
+                    raise ModelUnavailable("Không tải được YAMNet. Kiểm tra kết nối mạng.") from error
+                with temp.open("rb") as source:
+                    if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+                        raise ModelUnavailable("Tệp YAMNet không đúng mã kiểm tra.")
+                temp.replace(path)
+    return target
+
+
 if __name__ == "__main__":
     for kind in MODELS:
         print(path_of(kind))
+    print(yamnet_path())
