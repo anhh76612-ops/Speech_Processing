@@ -9,6 +9,7 @@ import io
 import json
 import secrets
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -26,7 +27,7 @@ from ..asr.features import RATE as ASR_RATE
 from ..asr.recognize import Recognizer
 from ..config import CONFIG, RESULTS
 from ..pretrained import FOLDER, MODELS, ModelUnavailable
-from ..sound import birds, classify as sound, respiratory
+from ..sound import birds, classify as sound, respiratory, yamnet
 from ..sound.labels import GROUPS
 from ..tts import lpc, natural
 from ..tts.synthesize import synthesize
@@ -57,19 +58,26 @@ recognizer = lru_cache(maxsize=1)(Recognizer)
 
 
 def read_audio(file: UploadFile, rate: int):
+    signal, original = read_original(file)
+    return audio.resample(signal, original, rate)
+
+
+def read_original(file: UploadFile) -> tuple[np.ndarray, int]:
     limit = LIMITS["max_upload_mb"]
     data = file.file.read(limit * 2**20 + 1)
     if len(data) > limit * 2**20:
         raise HTTPException(413, f"Tệp lớn hơn {limit} MB")
     try:
-        signal = audio.load(data, rate)
+        signal, rate = audio.decode(data)
     except audio.UnreadableAudio as error:
         raise HTTPException(415, str(error))
     if len(signal) > LIMITS["max_seconds"] * rate:
         raise HTTPException(413, f"Bản ghi dài hơn {LIMITS['max_seconds']} giây")
+    if not np.isfinite(signal).all():
+        raise HTTPException(422, "Tín hiệu âm thanh không hợp lệ")
     if not len(signal) or np.abs(signal).max() < LIMITS["min_peak"]:
         raise HTTPException(422, "Bản ghi im lặng. Hãy kiểm tra micro rồi thử lại.")
-    return signal
+    return signal, rate
 
 
 def wav_response(signal) -> Response:
@@ -225,6 +233,53 @@ def is_speech(heard: speech.Heard, sound_score: float, wide: np.ndarray) -> bool
         return sound_score < DETECTOR["few_words_below"]
     return (heard.words == 1 and sound_score < DETECTOR["command_below"]
             and bool(recognizer().command(audio.resample(wide, speech.RATE, ASR_RATE))))
+
+
+@app.post("/api/analyze")
+def analyze(file: UploadFile) -> dict:
+    """Phân tích đồng thời trên cùng trục thời gian, kể cả khi có lời nói."""
+    original, rate = read_original(file)
+    wide = audio.resample(original, rate, speech.RATE)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            routing = pool.submit(yamnet.detect, wide)
+            general = sound.classify(audio.resample(original, rate, sound.RATE))
+            with decoding:
+                heard = speech.listen(wide)
+                narrow = audio.resample(wide, speech.RATE, ASR_RATE)
+                recognized = {"neural": heard.text, "hmm": recognizer().transcribe(narrow),
+                              "command": recognizer().command(narrow)}
+                spoken = is_speech(heard, general["score"], wide)
+            events, suggestions = routing.result()
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+    spoken = spoken or any(event["key"] == "speech" for event in events)
+    result = {"duration": len(original) / rate, "events": events, "general": general, "suggestions": suggestions,
+              "recognized": recognized if spoken else None, "birds": []}
+    if any(event["key"] == "bird" for event in events):
+        try:
+            result["birds"] = identify_birds(audio.resample(original, rate, birds.RATE), events)
+        except (ModelUnavailable, ValueError) as error:
+            result["warning"] = str(error)
+    return result
+
+
+def identify_birds(signal: np.ndarray, events: list[yamnet.Event]) -> list[dict]:
+    # Giữ đủ ngữ cảnh cho một cửa sổ chim, kể cả ở cuối bản ghi.
+    window = round(birds.SETTINGS["clip_seconds"] * birds.RATE)
+    detected = []
+    for event in events:
+        if event["key"] != "bird":
+            continue
+        start = round(event["start"] * birds.RATE)
+        end = round(event["end"] * birds.RATE)
+        start = max(0, min(start, len(signal) - window))
+        clip = signal[start:max(end, start + window)]
+        for item in birds.classify(clip)["detected"]:
+            detected.append(item | {"peak_seconds": round(start / birds.RATE + item["peak_seconds"], 2),
+                                    "start": event["start"], "end": event["end"]})
+    return detected
 
 
 @app.post("/api/classify")

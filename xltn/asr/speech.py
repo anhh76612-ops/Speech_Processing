@@ -140,6 +140,8 @@ class Heard(NamedTuple):
     loud: np.ndarray     # từng khung 10 ms có tiếng động không
     spoken: np.ndarray   # khung đó có nằm sát một từ nghe được không
 
+    text: str = ""
+
     @property
     def share(self) -> float:
         """Tỷ lệ thời gian có tiếng động mà tiếng động đó là lời nói, từ 0 đến 1."""
@@ -155,7 +157,7 @@ def listen(signal: np.ndarray) -> Heard:
     loud = level > level.max(initial=0) * 10 ** (-settings["quiet_db"] / 20)
     centers = (np.arange(len(frames)) + 0.5) / 100
     spoken = (np.abs(centers[:, None] - times) < settings["word_reach_seconds"]).any(axis=1)
-    return Heard(len(set(re.findall(r"\w+", text))), loud, spoken)
+    return Heard(len(set(re.findall(r"\w+", text))), loud, spoken, text)
 
 
 if __name__ == "__main__":

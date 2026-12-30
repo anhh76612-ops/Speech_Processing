@@ -19,22 +19,31 @@ class UnreadableAudio(ValueError):
 
 def load(source: str | Path | bytes, rate: int) -> np.ndarray:
     """Đọc tệp (hoặc nội dung tệp dạng bytes), trộn về mono và đổi sang `rate`."""
+    signal, original = decode(source)
+    return resample(signal, original, rate)
+
+
+def decode(source: str | Path | bytes) -> tuple[np.ndarray, int]:
+    """Giải mã một lần, giữ tần số gốc cho các nhánh phân tích."""
     def handle(): return io.BytesIO(source) if isinstance(source, bytes) else str(source)
     try:
         signal, original = sf.read(handle(), dtype="float64", always_2d=True)
     except sf.LibsndfileError:
         # Điện thoại và trình duyệt hay ghi AAC/Opus, có khi còn đặt nhầm đuôi .wav.
-        return _load_compressed(handle(), rate)
-    return resample(signal.mean(axis=1), original, rate)
+        return _load_compressed(handle())
+    return signal.mean(axis=1), original
 
 
-def _load_compressed(handle, rate: int) -> np.ndarray:
+def _load_compressed(handle) -> tuple[np.ndarray, int]:
     """Đọc M4A, AAC, WebM, WMA... bằng FFmpeg có sẵn trong gói PyAV."""
     parts = []
     try:
         with av.open(handle) as container:
             if not container.streams.audio:
                 raise UnreadableAudio("Tệp không có âm thanh")
+            rate = container.streams.audio[0].codec_context.sample_rate
+            if not rate:
+                raise UnreadableAudio("Thiếu tần số lấy mẫu")
             resampler = av.AudioResampler(format="flt", layout="mono", rate=rate)
             for frame in container.decode(audio=0):
                 parts += [out.to_ndarray()[0] for out in resampler.resample(frame)]
@@ -43,7 +52,7 @@ def _load_compressed(handle, rate: int) -> np.ndarray:
         raise UnreadableAudio("Không đọc được tệp âm thanh này") from error
     if not parts:
         raise UnreadableAudio("Tệp không có âm thanh")
-    return np.concatenate(parts).astype("float64")
+    return np.concatenate(parts).astype("float64"), rate
 
 
 def resample(signal: np.ndarray, original: int, rate: int) -> np.ndarray:

@@ -511,3 +511,74 @@ body.is-recording-now :is(.upload-dock, #prev-record-btn, #next-record-btn, #rec
 }
 @keyframes sound-in { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } }
 @keyframes sound-ring { 25% { transform: rotate(-9deg) scale(1.06); } 75% { transform: rotate(9deg) scale(1.06); } }
+
+.analysis-controls {
+  position: fixed;
+  z-index: 52;
+  top: 142px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #173a58;
+  font: 600 14px/1.4 Mulish, sans-serif;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  text-align: center;
+}
+body.has-recorded .analysis-controls { top: 22px; display: flex; align-items: center; gap: 5px; }
+.analysis-tabs { display: flex; padding: 4px; border-radius: 28px; }
+.analysis-controls button { cursor: pointer; padding: 8px 14px; border-radius: 24px; }
+.analysis-controls button:disabled { cursor: wait; }
+.analysis-controls button:hover { background: #749bc329; }
+.analysis-controls .analysis-tabs button[aria-pressed="true"] { background: #20597d; color: white; }
+#analysis-toggle { background: #edf6ff; }
+body:not(.has-recorded) :is(#analysis-panel, #analysis-toggle),
+body.is-recording-now .analysis-controls { display: none; }
+#analysis-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(42dvh, 360px);
+  overflow: auto;
+  padding: 12px 18px 16px;
+  background: #f8fcff;
+  border: 1px solid #91b6d955;
+  box-shadow: 0 12px 42px #21476726;
+  border-radius: 22px;
+  text-align: left;
+}
+.analysis-heading, #analysis-output p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.analysis-heading { font-size: 16px; }
+#analysis-close { padding: 2px 10px; font-size: 22px; }
+#analysis-output p { padding: 9px 0; border-top: 1px solid #91b6d940; font-weight: 500; }
+#analysis-output b { font-variant-numeric: tabular-nums; }
+#analysis-output button { background: #deedfa; margin: 6px 4px 0 0; }
+.theme-dark .analysis-controls { color: #f5edff; }
+.theme-dark .analysis-controls .analysis-tabs button[aria-pressed="true"] { background: #f5c8e8; color: #432451; }
+.theme-dark :is(#analysis-panel, #analysis-toggle, #analysis-output button) { background: #382846; }
+@media (max-width: 1020px) {
+  body.has-recorded .analysis-controls { top: 68px; }
+}
+@media (max-width: 767px) {
+  .analysis-controls { top: 92px; font-size: 12px; }
+  body.has-recorded .analysis-controls { top: 52px; }
+  .analysis-controls button { padding: 8px clamp(6px, 2.6vw, 14px); }
+}
+#analysis-output p { position: relative; }
+.event-interval {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: #529bcc;
+}
+body.has-recorded.is-recording-now .analysis-controls { display: none; }
+@media (max-width: 380px) {
+  .analysis-controls button { padding-inline: 6px; }
+}

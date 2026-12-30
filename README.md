@@ -7,7 +7,7 @@
 | **Phân loại âm thanh động vật và nhiễu** (làm thêm) | SVM trên đặc trưng phổ, ghép với CNN học từ đầu | Đúng 81,8% trên 32 lớp; đúng nhóm 96,6% |
 | Mạng có sẵn để đối chiếu | Zipformer (nhận dạng), Piper VAIS-1000 (giọng đọc) | Không phải mô hình của đồ án |
 
-Mô hình tự huấn luyện nằm sẵn trong `models/`. Hai mô hình có sẵn được tải về một lần, khoảng 95 MB.
+Mô hình tự huấn luyện nằm sẵn trong `models/`. Zipformer, Piper và [YAMNet ONNX](https://huggingface.co/zeropointnine/yamnet-onnx) được tải một lần vào `models/pretrained/` (khoảng 111 MB).
 
 ## Cài đặt và chạy
 
@@ -71,12 +71,16 @@ models/  results/  tests/
 
 ## Giao diện web
 
+Chọn **Tự động** (`/`) để gửi một tệp qua `POST /api/analyze` (multipart, trường `file`). YAMNet quét cửa sổ 0,96 giây, bước 0,48 giây. Mỗi sự kiện có mốc đầu và cuối ước lượng, điểm cao nhất và có thể chồng lên sự kiện khác. Các ngưỡng trong `xltn/sound/yamnet.py` đang ở mức thử nghiệm. Khi phát hiện chim, máy chủ phân tích đoạn tương ứng ở 32 kHz. Phân tích hô hấp cần người dùng chọn.
+
+Chuyển sang **Tổng quát** (`/?mode=general`), **Chim** (`/?mode=bird`) hoặc **Hô hấp** (`/?mode=respiratory`) để chạy riêng trên toàn bản ghi. Trình duyệt giữ kết quả từng chế độ trong phiên hiện tại.
+
 - **Hai khuôn:** từ 768 px trở lên dùng khuôn máy tính, hẹp hơn dùng khuôn điện thoại. Kiểu dáng nằm ở `desktop.css` và `phone.css`; phần thêm ngoài thiết kế ở `app.css`.
 - **Bong bóng:** viền là tổng các dao động hình sin quanh hình tròn. Bán kính nền được tính lại mỗi khung hình để diện tích luôn bằng diện tích ban đầu. Khi vỡ, màng rách từ điểm chạm sang phía đối diện và bắn ra giọt nước. Trình duyệt không có WebGL thì bong bóng vẽ bằng CSS.
-- **Dây cắm:** cắm thẻ Đổi giọng thì bản ghi được phát lại theo cao độ và tốc độ trên thẻ. Cắm thẻ Phân loại âm thanh trước khi ghi thì trình duyệt không lọc tạp âm.
+- **Dây cắm:** cắm thẻ Đổi giọng thì bản ghi được phát lại theo cao độ và tốc độ trên thẻ. Khi thu âm, trình duyệt được yêu cầu giữ tiếng môi trường cho cả bốn chế độ.
 - **Giọng tạo từ văn bản:** gõ vào dòng phía trên thẻ dấu cộng, hoặc sửa chữ của một bản ghi, rồi bấm nghe thì có bản ghi mới. Xoá hết chữ của bản ghi thì nội dung gốc hiện mờ, bấm Tab để điền lại.
 - **Hướng dẫn:** mỗi thẻ và nút Home được giải thích một lần, nút lâu chưa dùng được nhắc lại. Trình duyệt nhớ những gì đã xem; chọn "Xem lại hướng dẫn" trong danh sách chức năng để chạy lại từ đầu.
-- **Phần trăm trên thẻ Phân loại:** giọng nói là phần thời gian có tiếng động mà Zipformer nghe ra lời; phần còn lại chia cho nhiễu và động vật theo xác suất của bộ phân loại.
+- **Phần trăm trong chế độ Tổng quát:** giọng nói là phần thời gian có tiếng động mà Zipformer nghe ra lời; phần còn lại chia cho nhiễu và động vật theo xác suất của bộ phân loại.
 - **Không cần mạng:** phông chữ (Cormorant Garamond, Mulish, Instrument Sans, Source Code Pro theo giấy phép OFL; Material Symbols theo Apache 2.0) nằm sẵn trong `static/fonts`.
 
 Chỉ khi đổi lớp Tailwind trong `index.html` hoặc `app.js` mới cần dựng lại `tailwind.css`:

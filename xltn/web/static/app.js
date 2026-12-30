@@ -1,5 +1,6 @@
 // Giao diện chính: dựng khuôn hợp với màn hình rồi nối thiết kế với API.
 import { connectPitch, describe, record } from "./audio.js";
+import { endpoints, showResults } from "./analysis.js";
 import { Bubbles } from "./bubbles.js";
 import { Cards } from "./cards.js";
 import { Guide } from "./guide.js";
@@ -51,7 +52,9 @@ const wide = matchMedia("(min-width: 768px)");
 const options = { voices: {}, record_seconds: 60, max_characters: 1000 };
 
 // Dữ liệu sống ngoài khuôn, nên đổi bề ngang cửa sổ không làm mất bản ghi.
+const requestedMode = new URLSearchParams(location.search).get("mode");
 const state = {
+  analysis: Object.hasOwn(endpoints, requestedMode) ? requestedMode : "auto",
   recordings: [], index: 0, mode: "text", listKind: "recorded",
   draft: null,  // văn bản đang nhập, chưa thành bản ghi; nằm ở chỗ thẻ dấu cộng, tức index ngoài danh sách
   voice: null, pitch: 1, speed: 1,
@@ -100,7 +103,7 @@ function upload(url, blob, signal) {
 
 /** `transcript` là chữ trong ô, sửa được. `original` là câu nhận dạng được, hoặc câu đã đọc thành tiếng. */
 const makeRecording = (fields) => ({ transcript: "", original: "", audio: null, duration: 0, levels: null,
-                                     progress: 0, voiced: {}, ...fields });
+                                     progress: 0, voiced: {}, results: {}, ...fields });
 
 function addRecording(recording) {
   const prefix = { mic: "Ghi âm", text: "Giọng tạo" }[recording.source];
@@ -124,41 +127,41 @@ const soundOnly = (recording) => (recording.sound && !recording.sound.speech ? r
 /** Tên tiếng động để hiện ra: nói "có thể" khi bộ phân loại không chắc. */
 const soundName = ({ key, label, sure }) => (!key ? capital(label) : sure ? `Tiếng ${label}` : `Có thể là tiếng ${label}`);
 
-/** Khi SSE đã chốt chữ, chỉ cần chạy HMM và phân loại ở nền. */
-async function analyze(recording, live = false) {
+async function analyze(recording, mode) {
   recording.busy = true;
+  recording.analysis = mode;
+  recording.failed = false;
+  recording.sound = null;
   view.show();
-  const errors = new Set();
-  let recognized = null;
-  await Promise.all([
-    upload(live ? "/api/recognize?hmm_only=true" : "/api/recognize", recording.audio).then((r) => r.json()).then((result) => {
-      recognized = result;
-    }).catch((error) => errors.add(error.message)),
-    upload("/api/classify", recording.audio).then((r) => r.json()).then((result) => {
-      recording.sound = result;
-      view.show();
-    }).catch((error) => errors.add(error.message)),
-  ]);
-  if (!soundOnly(recording)) {
-    if (recognized) recording.recognized = recognized;
-    if (!live) {
-      const text = recognized?.neural || recording.preview;
-      if (text) recording.original = capital(text);
+  try {
+    if (!recording.results[mode]) {
+      const response = await upload(endpoints[mode], recording.audio);
+      recording.results[mode] = await response.json();
+    }
+    const result = recording.results[mode];
+    if (mode === "general") recording.sound = result;
+    if (mode === "auto") {
+      recording.recognized = result.recognized;
+      const text = result.recognized?.neural || (result.recognized && recording.original);
+      recording.original = text ? capital(text) : "";
       if (!recording.userEdited) recording.transcript = recording.original;
     }
-  } else if (!recording.userEdited) {
-    recording.original = recording.transcript = "";
+  } catch (error) {
+    recording.failed = true;
+    notify(error.message);
+  } finally {
+    delete recording.preview;
+    recording.busy = false;
+    view.show();
+    if (recording === current()) view.openResults(!recording.failed && body.classList.contains("has-recorded"));
   }
-  delete recording.preview;
-  recording.busy = false;
-  recording.failed = errors.size > 0;
-  view.show();
-  if (errors.size) notify([...errors].join(". "));
 }
 
 async function processAudio(recording, blob) {
+  const mode = state.analysis;
+  recording.busy = true;
   await setAudio(recording, blob);
-  await analyze(recording);
+  await analyze(recording, mode);
 }
 
 // ---- Nghe ----
@@ -273,6 +276,53 @@ function mount(name) {
   const $ = (selector) => root.querySelector(selector);
   const on = (target, type, listener) => target.addEventListener(type, listener, { signal });
 
+  $(".liquid-canvas").append(document.querySelector("#analysis-controls").content.cloneNode(true));
+  const analysisTabs = [...root.querySelectorAll("[data-analysis]")];
+  const panel = $("#analysis-panel"), toggle = $("#analysis-toggle");
+  function openResults(open) {
+    panel.hidden = !open || toggle.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  }
+
+  function selectMode(mode) {
+    const recording = current();
+    if (state.recorder || askingForMic || recording?.busy) return;
+    updateMode(mode);
+    if (body.classList.contains("has-recorded") && recording?.audio && recording.source !== "text") {
+      analyze(recording, mode);
+    } else show();
+  }
+
+  function updateMode(mode) {
+    state.analysis = mode;
+    const url = new URL(location.href);
+    if (mode === "auto") url.searchParams.delete("mode");
+    else url.searchParams.set("mode", mode);
+    history.replaceState(null, "", url);
+  }
+  for (const tab of analysisTabs) on(tab, "click", () => selectMode(tab.dataset.analysis));
+  on(toggle, "click", () => openResults(panel.hidden));
+  on($("#analysis-close"), "click", () => { openResults(false); toggle.focus(); });
+  on(document, "keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) { openResults(false); toggle.focus(); }
+  });
+
+  function showAnalysis(recording) {
+    const mode = recording?.analysis ?? state.analysis;
+    if (mode !== state.analysis && body.classList.contains("has-recorded") && !state.recorder) updateMode(mode);
+    for (const tab of analysisTabs) {
+      tab.disabled = Boolean(state.recorder || recording?.busy);
+      tab.setAttribute("aria-pressed", String(tab.dataset.analysis === state.analysis));
+    }
+    const result = recording?.results[mode];
+    toggle.hidden = !result || recording.busy;
+    if (toggle.hidden) { openResults(false); return; }
+    const label = analysisTabs.find(tab => tab.dataset.analysis === mode).textContent;
+    toggle.textContent = "Kết quả";
+    $("#analysis-title").textContent = mode === "auto" ? "Sự kiện âm thanh" : label;
+    showResults($("#analysis-output"), mode, result, selectMode, recording.results.auto);
+  }
+
   const mic = $("#mic-button"), wrapper = $("#voice-control-wrapper"), timer = $("#recording-timer");
   const card = $("#active-record-card"), addCard = $("#add-record-card"), editor = $("#transcript-editor");
   const playButton = $("#quick-play-btn"), readButton = $("#quick-tts-btn");
@@ -370,10 +420,12 @@ function mount(name) {
   });
   const trackWidth = (BARS - 1) * layout.barStep;
 
-  function badge({ source, name: file, sound, busy: working, failed }) {
+  function badge({ source, name: file, sound, busy: working, failed, analysis, results }) {
     if (source === "text") return file;
     if (sound) return sound.speech ? `${layout.speechBadge} · ${sound.shares.voice}%` : soundName(sound);
     if (working) return "Đang nhận dạng…";
+    if (!failed && analysis === "bird") return results.bird.detected[0]?.label ?? "Chưa rõ loài chim";
+    if (!failed && analysis === "respiratory") return "Âm thanh hô hấp";
     return failed ? "Chưa xử lý được" : file;
   }
 
@@ -391,6 +443,7 @@ function mount(name) {
     card.hidden = !recording;
     card.classList.toggle("is-draft", recording !== null && recording === state.draft);
     addCard.hidden = Boolean(recording);
+    showAnalysis(recording);
     showCards(recording);
     showList();
     if (!recording) return;
@@ -399,7 +452,9 @@ function mount(name) {
     $("#summary-duration").textContent = clock(Math.round(recording.duration));
     $("#record-counter").textContent = `${state.index + 1} / ${state.recordings.length}`;
     showTranscript(recording);
-    editor.placeholder = listening ? "Hãy nói, chữ sẽ hiện ở đây…" : placeholder(recording);
+    editor.placeholder = listening && state.analysis === "auto" ? "Hãy nói, chữ sẽ hiện ở đây…"
+      : recording.analysis && recording.analysis !== "auto" && !recording.busy && !recording.failed
+        ? "Nhập văn bản để tạo giọng đọc…" : placeholder(recording);
     restoreButton.hidden = Boolean(recording.transcript) || !recording.original;
     showSound(recording);
     const [low, high] = layout.barHeights;
@@ -445,8 +500,28 @@ function mount(name) {
     if (key) icon.src = picture(key);
     soundTitle.hidden = !soundTitle.textContent.trim();
     soundTitle.dataset.tip = sound && !sound.speech ? `Gần nhất: ${sound.candidates.join(", ")}` : "";
-    for (const part of ["voice", "noise", "animal"]) {
+    const result = recording?.results[recording.analysis];
+    const scores = new Map();
+    if (recording?.analysis === "auto" && result) {
+      for (const event of result.events) {
+        scores.set(event.label, Math.max(scores.get(event.label) ?? 0, event.score));
+      }
+      soundTitle.textContent = "Độ tin cậy từng âm";
+      soundTitle.hidden = false;
+    } else if (recording?.analysis === "bird" && result) {
+      for (const bird of result.detected) scores.set(bird.label, bird.score);
+    }
+    const ranked = [...scores].sort((a, b) => b[1] - a[1]);
+    $("#name-voice").textContent = "Giọng nói";
+    for (const [i, part] of ["voice", "noise", "animal"].entries()) {
       if (!$(`#stat-${part}`)) continue;  // bản điện thoại không có dòng động vật
+      if (recording?.analysis === "auto" || recording?.analysis === "bird") {
+        const [label, score] = ranked[i] ?? ["", 0];
+        $("#name-" + part).textContent = label;
+        $("#stat-" + part).textContent = label ? Math.round(score * 100) + "%" : "–";
+        $("#bar-" + part).style.width = score * 100 + "%";
+        continue;
+      }
       const share = sound?.shares[part];
       $(`#stat-${part}`).textContent = share === undefined ? "–" : `${share}%`;
       $(`#bar-${part}`).style.width = `${share ?? 0}%`;
@@ -852,6 +927,7 @@ function mount(name) {
 
   on(homeButton, "click", () => {
     closePopovers();
+    openResults(false);
     menu.stop();
     stopPlaying();
     body.classList.remove("has-recorded");
@@ -899,8 +975,7 @@ function mount(name) {
     }
     let capture;
     try {
-      // Thẻ Phân loại âm thanh đang cắm thì giữ nguyên tạp âm để phân loại.
-      capture = await record({ clean: !state.connected.sound, onText });
+      capture = await record({ clean: false, onText: state.analysis === "auto" ? onText : null });
     } catch {
       notify("Không dùng được micro. Hãy cấp quyền micro cho trang, hoặc tải tệp lên.");
       return;
@@ -934,7 +1009,7 @@ function mount(name) {
       view.show();
     }
     await waveform;
-    await analyze(recording, Boolean(text || recording.original));
+    await analyze(recording, state.analysis);
   }
 
   on(mic, "click", async () => {
@@ -1009,7 +1084,7 @@ function mount(name) {
     settle?.();
     stopPlaying();
   });
-  view = { show, showTranscript, showPlayer, showProgress, showOptions, showRecording, openRecordings, unmount: () => controller.abort() };
+  view = { show, openResults, showTranscript, showPlayer, showProgress, showOptions, showRecording, openRecordings, unmount: () => controller.abort() };
   setMode(state.mode);
   showOptions();
   show();
